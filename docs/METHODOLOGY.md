@@ -1,0 +1,303 @@
+# Methodology
+
+How Headroom calculates what a model needs and which GPUs hold it: the formulas, the defaults, how
+context limits are read, what was checked against real files, and what is not modelled. The same
+content is summarised on the site's [Methodology page](https://headroom.arnavparashar.workers.dev/methodology/).
+
+Every figure is labelled **exact**, **approximate**, an **upper bound** or a **lower estimate**, or is
+reported as unavailable with a reason. Where the data to compute a figure is missing, it is marked
+unavailable; nothing is filled in with a guess.
+
+## Formulas
+
+`T` is context tokens, `t` the number of GPUs, `B` the batch size.
+
+### Weights
+
+    weight bytes = parameters x bpw / 8
+
+`parameters` is the Hub's safetensors total (recounted from the tensor headers
+when it disagrees with the Hub's per-dtype counts), minus tensors that are never
+loaded: a stored `lm_head.weight` when the config ties it to the input
+embedding, GPT-2's causal-mask buffers, and the k/v projections of Gemma 4
+layers that reuse another layer's KV. With `include_mtp` off, the MTP weights
+are subtracted too. They are measured from the headers as tensors in layers
+past `num_hidden_layers` (DeepSeek V3, GLM-4.7, GLM-5) or under an `mtp.`
+prefix (Qwen3.5, Nemotron-H, DeepSeek V4). If a config declares MTP layers and
+the checkpoint stores none, the count is 0 and there is nothing to toggle.
+
+MXFP4 checkpoints (gpt-oss) are only partly quantized, so they are sized from
+their own per-dtype counts:
+
+    bytes = MXFP4 values x 4.25 / 8 + the other tensors at their stored precision
+
+### KV cache
+
+Elements per layer for one sequence, summed over all layers:
+
+| Layer type | Elements | Notes |
+|---|---|---|
+| full | `2 x num_kv_heads x head_dim x T` | keys and values |
+| sliding window | `2 x num_kv_heads x head_dim x min(T, window)` | |
+| chunked | `2 x num_kv_heads x head_dim x min(T, chunk)` | approximate |
+| MLA | `(kv_lora_rank + qk_rope_head_dim) x T` | |
+| MLA + indexer, DeepSeek V3.2 | the MLA figure, plus `index_head_dim x T` keys and `index_head_dim / 128 x T` scales | keys are FP8 and scales FP32, whatever the KV precision |
+| MLA + indexer, GLM-5 | the MLA figure, plus `index_head_dim x T` keys **only in layers that run an indexer** | keys at the chosen KV precision, as the transformers cache stores them; **upper bound**, because a serving engine may store them as FP8 |
+| linear attention / recurrent | 0 | approximate: the fixed state is not counted |
+| no cache | 0 | exact: a layer with no attention state (Nemotron-H MoE and MLP layers; Gemma 4 layers that reuse another layer's KV) |
+| unknown | the whole KV figure is unavailable | DeepSeek V4's compressed attention is marked this way |
+
+Full and sliding layers may carry their own `num_kv_heads` and `head_dim`, which
+replace the model's. Only Gemma 4 sets them: its full layers use
+`global_head_dim` (512) and, when `attention_k_eq_v` is true,
+`num_global_key_value_heads`. Elements are summed per KV-head count, and each
+group is split across GPUs by its own head count. In GLM-5 `indexer_types`
+says which layers hold indexer keys (21 of 78 in GLM-5.2; every layer in
+GLM-5, whose config has no `indexer_types`).
+
+Hybrid models count only layers with a growing cache: Qwen3.5 and Qwen3-Next
+(3 Gated DeltaNet layers, then 1 full), Nemotron-H (Mamba layers keep a fixed
+state; attention layers cache K and V). The fixed-state warning stays.
+
+    KV bytes = elements x B x bits / 8
+
+`bits` is 32, 16, 8 or 4 (the indexer's parts keep their own). `head_dim` is
+`hidden_size / num_attention_heads` where the config does not give it. The index
+key layout follows
+[DeepSeek's inference code](https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/inference/model.py).
+
+### Fit under tensor parallelism
+
+    per-GPU weights  = weight bytes / t
+    per-GPU KV       = per-head KV x max(1, num_kv_heads / t) / num_kv_heads
+                       (each head-count group by its own num_kv_heads)
+                       + the whole MLA cache and indexer keys (not split)
+    per-GPU overhead = overhead_gib_per_gpu x 2^30
+
+    fits if weights + KV + overhead <= memory_gib x 2^30 x usable_fraction
+
+`t > 1` is allowed only if `num_attention_heads` divides by `t`, and the KV
+heads can be split (`num_kv_heads % t == 0`) or replicated
+(`t % num_kv_heads == 0`). The counts tried are the GPU's `allowed_counts`.
+
+### Max context
+
+The largest `T` that passes the fit at a given GPU count, found by binary
+search, capped at the higher of `max_position_embeddings` and the extended
+limit. A second figure capped at the native length (or, for models with a model
+card entry, the default limit) is given when that is lower.
+
+### Decode speed ceiling
+
+An upper bound on tokens per second over all sequences. It is **not** a
+prediction.
+
+    tokens/s = B x per-GPU bandwidth / per-GPU bytes read per step
+    per-GPU bytes = active weight bytes / t + that GPU's KV read
+
+- Bandwidth is `memory_bandwidth_gbps x 1e9`.
+- Active parameters, for MoE:
+  `(total - MTP - vision - untied input embedding) - (experts - experts_per_token) x matrices x expert_input_size x expert_intermediate_size x moe_layers`.
+  `matrices` is 3 (gate, up, down), or 2 for Nemotron-H whose experts have no
+  gate; `expert_input_size` is `hidden_size`, or `moe_latent_size` for
+  Nemotron-H's latent MoE. This is an estimate. Gemma 4 models with per-layer
+  input embeddings get no estimate (their lookup table is not read in full).
+- Input embedding: a decode step reads one row of it but all of `lm_head`, so with untied
+  embeddings the input embedding table is left out of the active parameters (it stays in the
+  weight memory). With tied embeddings the one matrix is counted once, as the output layer.
+  `input_embedding_params` is measured from the safetensors headers (0 when tied); the 13
+  repositories where no single input embedding tensor can be identified (the
+  DeepSeek ESFT adapters and an MTP-only Nemotron checkpoint) keep it in the count, are marked approximate and say so. For an
+  MXFP4 checkpoint it is skipped at its stored precision (BF16), the inactive experts at
+  MXFP4. Position embeddings (GPT-2's `wpe`, OPT's) are not separated. 
+  `python -m scraper --rebuild all` re-measures every record.
+- MTP layers the config does not declare: Qwen3-Next's checkpoint stores one (`mtp.*`) that
+  transformers ignores on load (`modeling_qwen3_next.py:1039`). They are counted from the
+  tensor names (`MTP_IN_CHECKPOINT` in `scraper/normalize.py`) and treated like declared MTP
+  layers; left in, the layer's 512 experts counted as active and the estimate was 5.21B.
+- Checking the estimate: `data/stated_active_params.json` holds the active counts that model
+  cards state (read on 2026-12-15, with the card's own wording and rounding). The "differs by
+  more than 15%" warning compares with that figure first and with the `A3B` in the name only if
+  the card states none. Cards round: Qwen3-Next's "3B activated" against our 3.56B (its lm_head
+  alone is 0.31B) and LFM2.5-24B-A2B's "2B" against 2.45B, which is the figure on its MLX
+  conversion's card, still warn and quote the card. `Nemotron-Labs-TwoTower` (two towers
+  under one tower's config) is unsupported.
+- Vision-language models: the vision encoder and the projector into the language model stay
+  in the weight memory (servers load them) but are left out of the active parameters,
+  because they run only while an image is read, not in a decode step. `vision_params` is
+  measured from the safetensors tensor headers (names in `scraper/params.py`
+  `VISION_PREFIXES`, taken from the 191 multimodal repositories); if the vision tensors
+  are in a packed quantization or the headers cannot be read, the model has no active
+  count rather than a guess. A model's real GGUF file is the text model only, so its
+  active share is taken of the parameters outside the encoder. Audio encoders are not
+  separated out. `python -m scraper --rebuild multimodal` re-measures them.
+- The KV read is the GPU's KV heads for normal attention, and the whole cache
+  for MLA.
+- With DeepSeek Sparse Attention one step reads the latent cache for
+  `min(T, index_topk)` tokens and the indexer keys for all `T`. Memory still
+  stores all `T` for both.
+
+## Defaults
+
+| Setting | Default | Source or reason |
+|---|---|---|
+| `usable_fraction`, NVIDIA and AMD | 0.92 | [vLLM through v0.33.0](https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py); unset from v0.34 |
+| `usable_fraction`, Apple above 36 GiB | 0.75 | community-reported, not documented by Apple |
+| `usable_fraction`, Apple 36 GiB and below | 0.67 | community-reported, not documented by Apple |
+| `overhead_gib_per_gpu` | 1.0 GiB | approximate; inside the usable budget, the way vLLM accounts for it |
+| `include_mtp` | on | the published checkpoint includes the MTP weights |
+| `batch` | 1 | |
+| `kv_bits` | 16 | |
+| Context length (web page) | 4096 | |
+| Weight format (web page) | the model's published format, if the record shows it; otherwise you choose | |
+
+On a Mac, the real memory limit can be read from
+`recommendedMaxWorkingSetSize` (llama.cpp prints it at startup) and raised with
+`sudo sysctl iogpu.wired_limit_mb=N`.
+
+### Bits per weight
+
+| Format | bpw | Exactness |
+|---|---|---|
+| FP32 | 32 | exact |
+| BF16, FP16 | 16 | exact |
+| FP8, INT8 | 8 | exact |
+| GGUF Q8_0 | 8.5 | lower estimate |
+| GGUF Q6_K | 6.5625 | lower estimate |
+| GGUF Q5_K | 5.5 | lower estimate |
+| GGUF Q4_K, Q4_0 | 4.5 | lower estimate |
+| GGUF Q5_K_M | 5.7036 | lower estimate |
+| GGUF Q4_K_M | 4.8944 | lower estimate |
+| AWQ 4-bit, GPTQ 4-bit (group 128) | 4.15625 | approximate |
+| MXFP4 (its quantized part only) | 4.25 | approximate overall |
+
+"Exact" means exact for a tensor stored entirely in that format; real runtimes
+may keep some tensors at higher precision. **Every GGUF format is a lower estimate** when
+no real file is known, even Q8_0 and Q6_K: the block sizes are exact, but a file also holds a
+header and the tokenizer and keeps some tensors at higher precision (see Validation below).
+
+**Real GGUF files.** `python -m scraper.gguf` asks the Hub API (sizes only, nothing is
+downloaded) for GGUF repositories that declare themselves a quantization of each model
+(`base_model:quantized:<repo>`), reads the size of every quantization file in the one it
+picks, and writes `data/gguf_files.json`: repository, file name, quantization, bytes and
+URL. The repository is chosen in this order: the model's own organisation, then
+`ggml-org`, then the most downloaded. A candidate's name must end with the model's name,
+and its GGUF parameter count must be 0.6 to 1.1 times ours (vision encoders and MTP
+weights are separate files, so it can be lower). Encoder, draft, adapter and `imatrix`
+files are skipped, sharded files are summed, incomplete shard sets are dropped, and a file
+whose bits per weight is not within 0.85 to 1.35 times the table figure of its format is
+dropped as not being this model's weights. When the selected format is a GGUF quantization
+the model has a file for, the weights are that file's size, **approximate** (the page cites
+the file; decode reads the active share of it), and the multi-token-prediction switch has
+no effect, because the file holds the text model only. Otherwise the table figure is used and
+labelled **lower estimate**.
+
+**What "lower estimate" means, and what it does not.** Every one of the 16 files measured in the five
+repositories under Validation below came out larger than the table figure, by 0.1% to
+15%, so the figure is read as a floor. That rests on 16 measured files from five repositories; it is **not a
+guaranteed bound**, and a quantization recipe that stores tensors more cheaply than the
+table assumes could break it. A total built from a lower estimate and exact figures is a
+lower estimate; with an upper bound it is approximate (the two point in opposite
+directions). GGUF block layouts are from
+[llama.cpp v1.1.1](https://github.com/ggml-org/llama.cpp/blob/v1.1.1/ggml/src/ggml-common.h),
+and the two `_M` mixes are its
+[measurements on Llama-3.1-8B](https://github.com/ggml-org/llama.cpp/blob/v1.1.1/tools/quantize/README.md).
+MXFP4 is from the
+[OCP MX specification v1.1](https://www.opencompute.org/wp-content/uploads/2026/10/OCP_MicroXcaling_Spec_v1.1.0.pdf),
+page 10.
+
+### Units
+
+- GPU and Apple memory (`memory_gib`) is binary GiB (2^30 bytes), although
+  vendors write "GB".
+- Memory bandwidth is decimal GB/s.
+- The driver-reserved part of memory is not modelled separately;
+  `usable_fraction` covers it.
+
+## Context limits
+
+- **Default limit**: `max_position_embeddings` in the config.
+- **Native limit**: the trained length, where a model card states it.
+- **Pre-YaRN length** (or **pre-scaling length** for llama3 scaling): the
+  `original_max_position_embeddings` in the config's `rope_scaling`, used when
+  no card states a native limit. It is labelled this way because it comes from
+  the scaling settings, not from a statement about training.
+- **Extended limit**: what the model reaches with YaRN or another rope scaling.
+
+A context above `max_position_embeddings` is still computed, with a warning that
+gives the native and extended limits and their source, where known. Where a
+model card says the extension must be switched on, the warning gives the
+settings and the card's caveat.
+
+For Qwen3 4B, 8B, 14B and 32B the
+[model cards](https://huggingface.co/Qwen/Qwen3-8B) give 32,768 native and
+131,072 with YaRN, while the config's default limit is 40,960 (32,768 output +
+8,192 prompt). Nothing is warned up to 40,960. Above it, YaRN must be enabled
+(`rope_type` yarn, `factor` 4.0, `original_max_position_embeddings` 32768), and
+the cards say static YaRN may hurt quality on shorter texts.
+
+## Validation against real files
+
+`data/validation.json` holds what was checked and how. Nothing is downloaded for these checks.
+
+### GGUF weight sizes (done)
+
+`python -m validation.weights` asks the Hugging Face API for the size of every `.gguf` file and for the GGUF's own parameter count (`gguf.total`), and compares `bytes × 8 ÷ parameters` with the bits per weight in `engine/formats.py`.
+Five repositories were read: Qwen3-4B, Gemma 3 4B, Qwen3.5-4B, Nemotron-3-Nano-4B and Moonlight-16B-A3B.
+
+| Format | Result | Reading |
+|---|---|---|
+| FP16, BF16 | within 0.2% | file header and tokenizer only |
+| Q8_0 | within 0.3% | the file adds a header and tokenizer; the table figure is a lower estimate |
+| Q6_K | 0.2% on Qwen3-4B, 8.3% on Moonlight | a few tensors are kept at higher precision |
+| Q4_0 | 1.2% on Moonlight | |
+| Q5_K_M, Q4_K_M | 0.8% to 15% below the file | see below |
+
+**Q4_K_M and Q5_K_M are approximate, and the spread is real.** Our 4.8944 and 5.7036 bits per weight were measured on Llama-3.1-8B. Q4_K_M files observed here: 4.97 (Qwen3-4B, our figure 1.5% low), 5.13 (Gemma 3 4B, 4.7% low), 5.28 (Moonlight, 7.3% low), 5.71 (Nemotron-3-Nano-4B, 14.3% low) and 5.77 (Qwen3.5-4B, 15.1% low). The two largest gaps are hybrid models with linear-attention or state-space layers. The cause was not checked (it needs the tensor list inside the file, which means downloading part of it), so treat the explanation as a guess: those layers probably keep tensors at higher precision than Q4_K.
+For these architectures the Q4_K_M figure can be 15% too low. That is why the table figure is labelled a lower estimate, and why a real file is used when one exists.
+
+Formats we do not list (Q2_K, Q3_K_*, Q4_K_S, Q5_0, Q5_K_S, IQ*) are recorded with their observed bits per weight and no comparison.
+
+**Parameter counts.** For Qwen3-4B, Nemotron-3-Nano-4B and Moonlight our count equals the GGUF's, to within 1,728 weights. Qwen3.5-4B differs by 333.5 million: our count covers the whole checkpoint, vision tower included (the GGUF keeps that in a separate `mmproj` file of 675.6 MB, about 338 million 16-bit weights), and the 120.6 million MTP weights sit in a separate `mtp` file.
+Gemma 3 4B is not in our model list (its configuration is gated), so only the observed figures are recorded for it.
+
+### KV cache (not done yet)
+
+The plan is a cut-down model per layer type, built from the real `config.json` with random weights on CPU, run for T tokens, with the bytes in the transformers cache summed and compared with our engine.
+It needs PyTorch. The copy installed in the system Python and a fresh CPU wheel from PyPI in an isolated venv were both blocked by a Windows Application Control policy (WinError 4551), which was not worked around, so **the KV check has not run** and the KV figures are validated only by the hand-computed golden tests in `tests/test_engine.py` and the transformers source citations in `scraper/normalize.py`.
+
+### RTX 3050 6GB Laptop bandwidth
+
+NVIDIA publishes no bandwidth for this part and gives its memory width only as the range "64 - 128-bit" for the whole RTX 3050 Laptop family. `data/gpus.json` holds **168 GB/s, labelled derived**:
+
+    bus width  = 3 GDDR6 chips (6 GiB = 3 x 2 GB) x 32 bits = 96 bits
+    data rate  = max memory clock 7001 MHz (nvidia-smi -q -d CLOCK, measured on this machine) x 2 = 14 Gbps
+    bandwidth  = 96 x 14 / 8 = 168 GB/s
+
+The doubling is the double-data-rate formula in NVIDIA's blog "How to Implement Performance Metrics in CUDA C/C++" and assumes nvidia-smi reports the same clock. It is a peak figure: laptop power limits can lower real clocks. The derivation is in the entry's notes and in `data/validation.json`.
+
+## Known limitations
+
+- No prefill or activation modelling beyond the fixed overhead.
+- Speed is a ceiling, not a prediction.
+- Multi-node setups are not modelled.
+- Embeddings and `lm_head` kept at higher precision than the chosen format are
+  not modelled.
+- The fixed state of recurrent and linear-attention layers is excluded.
+- Scale and zero-point overhead of an 8-bit or 4-bit KV cache is not modelled.
+- Scale tensors stored beside FP8 weights are not counted (for example 166 MB
+  on DeepSeek V3.2).
+- Sliding-window layers assume the runtime keeps only the window. One that
+  allocates the full context uses more.
+- Under tensor parallelism, weights are split evenly; replicated embeddings and
+  norms are ignored.
+- Gated models need `HF_TOKEN` and accepted licences. A gated repository the
+  token cannot open is dropped and listed in `data/dropped.json`.
+- Models dropped for unusable weights (NVFP4, MLX, packed FP4, no safetensors)
+  are not offered at all; they are listed in `data/dropped.json`.
+- DeepSeek V4's compressed-attention cache and the Gemma 4 per-layer-embedding
+  lookup tables are not modelled.
+- Nemotron-H's Mamba state and the Gated DeltaNet state of Qwen3.5 are fixed
+  size and excluded; Gemma 4's sliding layers, like all others, count the
+  window rather than window minus one token.
+- Cost is not included.
