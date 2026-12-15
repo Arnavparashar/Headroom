@@ -22,8 +22,8 @@
     "multi_gpu": true,
     "allowed_counts": [1, 2],
     "usable_fraction": 0.92,
-    "source_url": "https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-v2.1.pdf",
-    "notes": "Source is NVIDIA's Ada architecture whitepaper: the product web page lists 24 GB but no bandwidth figure. usable_fraction 0.92: vLLM default through v0.33 (https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py). Releases v0.11.0 and v0.14.0 used 0.9; from v0.34 it is unset."
+    "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+    "notes": "Source is NVIDIA's Ada GPU architecture whitepaper (Table 1, page 13 of the document, and Appendix A Table 2, page 30: 24 GB GDDR6X, 384-bit, 21 Gbps, 1008 GB/s; the old Data-Center/l4 address of this whitepaper now redirects here): the product web page lists 24 GB but no bandwidth figure. usable_fraction 0.92: vLLM default through v0.33 (https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py). Releases v0.11.0 and v0.14.0 used 0.9; from v0.34 it is unset."
   },
   {
     "id": "rtx-5090",
