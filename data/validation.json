@@ -456,14 +456,14 @@
   },
   "gpu_bandwidth_measured": {
     "gpu": "rtx-3050-6gb-laptop",
-    "label": "measured on this machine (upper bound)",
-    "command": "nvidia-smi -q -d CLOCK",
+    "label": "derived (memory clock measured on this machine; bus width derived from the memory size)",
+    "clock_command": "nvidia-smi -q -d CLOCK",
     "max_memory_clock_mhz": 7001,
-    "bus_width_bits_used": 128,
-    "bus_width_source": "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/ (RTX 3050 Laptop GPU: '64 - 128-bit'; not split by 4 GB / 6 GB, so 128 is the top of the range)",
-    "formula": "clock x (width / 8) x 2 for double data rate: 7001e6 x 16 x 2 / 1e9",
-    "formula_source": "https://developer.nvidia.com/blog/how-implement-performance-metrics-cuda-cc/",
-    "gb_per_s": 224.03,
-    "assumption": "nvidia-smi reports the same memory clock as the formula's; if the real width is below 128 bits the true bandwidth is lower."
+    "data_rate_gbps": 14,
+    "data_rate_derivation": "7001 MHz x 2 for double data rate = 14.0 Gbps (formula: https://developer.nvidia.com/blog/how-implement-performance-metrics-cuda-cc/); assumes nvidia-smi reports the same clock as the formula",
+    "bus_width_bits": 96,
+    "bus_width_derivation": "6 GiB on GA107 = 3 GDDR6 chips x 2 GB, 32-bit interface each: 3 x 32 = 96 bits. NVIDIA states only '64 - 128-bit' for the RTX 3050 Laptop family (https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/); 96 is inside it.",
+    "formula": "96 x 14 / 8",
+    "gb_per_s": 168
   }
 }

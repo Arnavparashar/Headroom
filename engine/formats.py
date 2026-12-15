@@ -4,6 +4,12 @@ GGUF block layouts come from llama.cpp v1.1.1:
 https://github.com/ggml-org/llama.cpp/blob/v1.1.1/ggml/src/ggml-common.h
 (bytes per block x 8 / weights per block; QK8_0 = QK4_0 = 32, QK_K = 256).
 
+Every GGUF format is APPROXIMATE, even Q8_0 and Q6_K. The block sizes are exact, but a
+GGUF file is not made of one block type: it adds a header and the tokenizer and keeps some
+tensors at higher precision. Measured against real files (validation/weights.py,
+data/validation.json) Q8_0 and Q6_K come out within about 0.3% on most models, but the figure is
+a size per block, not a size per file.
+
 Q4_K_M and Q5_K_M mix tensor types, so their average depends on the model. The
 values used are llama.cpp's measurements on Llama-3.1-8B:
 https://github.com/ggml-org/llama.cpp/blob/v1.1.1/tools/quantize/README.md
@@ -50,15 +56,15 @@ FORMATS = {
         WeightFormat("FP8", "FP8", 8, EXACT),
         WeightFormat("INT8", "INT8", 8, EXACT),
         # block_q8_0: 2-byte scale + 32 x int8 = 34 bytes / 32 weights
-        WeightFormat("Q8_0", "GGUF Q8_0", 34 * 8 / 32, EXACT),
+        WeightFormat("Q8_0", "GGUF Q8_0", 34 * 8 / 32, APPROXIMATE),
         # block_q6_K: 128 + 64 + 16 + 2 = 210 bytes / 256 weights
-        WeightFormat("Q6_K", "GGUF Q6_K", 210 * 8 / 256, EXACT),
+        WeightFormat("Q6_K", "GGUF Q6_K", 210 * 8 / 256, APPROXIMATE),
         # block_q5_K: 2x2 + 12 + 128 + 32 = 176 bytes / 256 weights
-        WeightFormat("Q5_K", "GGUF Q5_K", 176 * 8 / 256, EXACT),
+        WeightFormat("Q5_K", "GGUF Q5_K", 176 * 8 / 256, APPROXIMATE),
         # block_q4_K: 2x2 + 12 + 128 = 144 bytes / 256 weights
-        WeightFormat("Q4_K", "GGUF Q4_K", 144 * 8 / 256, EXACT),
+        WeightFormat("Q4_K", "GGUF Q4_K", 144 * 8 / 256, APPROXIMATE),
         # block_q4_0: 2-byte scale + 16 = 18 bytes / 32 weights
-        WeightFormat("Q4_0", "GGUF Q4_0", 18 * 8 / 32, EXACT),
+        WeightFormat("Q4_0", "GGUF Q4_0", 18 * 8 / 32, APPROXIMATE),
         WeightFormat("Q5_K_M", "GGUF Q5_K_M", 5.7036, APPROXIMATE),
         WeightFormat("Q4_K_M", "GGUF Q4_K_M", 4.8944, APPROXIMATE),
         WeightFormat("AWQ_4BIT", "AWQ 4-bit (group 128)", _GROUPED_4BIT, APPROXIMATE),

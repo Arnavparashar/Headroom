@@ -240,17 +240,19 @@ On a Mac, the real memory limit can be read from
 | FP32 | 32 | exact |
 | BF16, FP16 | 16 | exact |
 | FP8, INT8 | 8 | exact |
-| GGUF Q8_0 | 8.5 | exact |
-| GGUF Q6_K | 6.5625 | exact |
-| GGUF Q5_K | 5.5 | exact |
-| GGUF Q4_K, Q4_0 | 4.5 | exact |
+| GGUF Q8_0 | 8.5 | approximate |
+| GGUF Q6_K | 6.5625 | approximate |
+| GGUF Q5_K | 5.5 | approximate |
+| GGUF Q4_K, Q4_0 | 4.5 | approximate |
 | GGUF Q5_K_M | 5.7036 | approximate |
 | GGUF Q4_K_M | 4.8944 | approximate |
 | AWQ 4-bit, GPTQ 4-bit (group 128) | 4.15625 | approximate |
 | MXFP4 (its quantized part only) | 4.25 | approximate overall |
 
 "Exact" means exact for a tensor stored entirely in that format; real runtimes
-may keep some tensors at higher precision. GGUF block layouts are from
+may keep some tensors at higher precision. **Every GGUF format is approximate**, even Q8_0 and
+Q6_K: the block sizes are exact, but a file also holds a header and the tokenizer and keeps some
+tensors at higher precision (see Validation below). GGUF block layouts are from
 [llama.cpp v1.1.1](https://github.com/ggml-org/llama.cpp/blob/v1.1.1/ggml/src/ggml-common.h),
 and the two `_M` mixes are its
 [measurements on Llama-3.1-8B](https://github.com/ggml-org/llama.cpp/blob/v1.1.1/tools/quantize/README.md).
@@ -300,7 +302,7 @@ Five repositories were read: Qwen3-4B, Gemma 3 4B, Qwen3.5-4B, Nemotron-3-Nano-4
 | Format | Result | Reading |
 |---|---|---|
 | FP16, BF16 | within 0.2% | file header and tokenizer only |
-| Q8_0 | within 0.3% | exact format; the file adds a header and tokenizer |
+| Q8_0 | within 0.3% | the file adds a header and tokenizer; labelled approximate |
 | Q6_K | 0.2% on Qwen3-4B, 8.3% on Moonlight | a few tensors are kept at higher precision |
 | Q4_0 | 1.2% on Moonlight | |
 | Q5_K_M, Q4_K_M | 0.8% to 15% below the file | see below |
@@ -320,7 +322,13 @@ It needs PyTorch. The copy installed in the system Python and a fresh CPU wheel 
 
 ### RTX 3050 6GB Laptop bandwidth
 
-NVIDIA publishes no bandwidth for this part and gives its memory width only as the range "64 - 128-bit" for the whole RTX 3050 Laptop family. `data/gpus.json` therefore holds 224.03 GB/s as an **upper bound measured on this machine**: the max memory clock from `nvidia-smi -q -d CLOCK` (7001 MHz) times 128 bits, times 2 for double data rate (the formula in NVIDIA's blog "How to Implement Performance Metrics in CUDA C/C++"). If the real 6GB part is narrower than 128 bits, the true figure is lower, so its decode ceiling is an upper bound twice over.
+NVIDIA publishes no bandwidth for this part and gives its memory width only as the range "64 - 128-bit" for the whole RTX 3050 Laptop family. `data/gpus.json` holds **168 GB/s, labelled derived**:
+
+    bus width  = 3 GDDR6 chips (6 GiB = 3 x 2 GB) x 32 bits = 96 bits
+    data rate  = max memory clock 7001 MHz (nvidia-smi -q -d CLOCK, measured on this machine) x 2 = 14 Gbps
+    bandwidth  = 96 x 14 / 8 = 168 GB/s
+
+The doubling is the double-data-rate formula in NVIDIA's blog "How to Implement Performance Metrics in CUDA C/C++" and assumes nvidia-smi reports the same clock. It is a peak figure: laptop power limits can lower real clocks. The derivation is in the entry's notes and in `data/validation.json`.
 
 ## Known limitations
 

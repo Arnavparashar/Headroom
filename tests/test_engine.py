@@ -246,7 +246,9 @@ def test_format_bits_per_weight():
     }
     assert {f.id: f.bpw for f in FORMATS.values()} == expected
     approximate = {f.id for f in FORMATS.values() if f.exactness == APPROXIMATE}
-    assert approximate == {"Q4_K_M", "Q5_K_M", "AWQ_4BIT", "GPTQ_4BIT", "MXFP4"}
+    # Every GGUF format is approximate, even Q8_0 and Q6_K: a file is not one block type.
+    assert approximate == {"Q8_0", "Q6_K", "Q5_K", "Q4_K", "Q4_0", "Q5_K_M", "Q4_K_M", "AWQ_4BIT", "GPTQ_4BIT", "MXFP4"}
+    assert all(FORMATS[f].exactness == APPROXIMATE for f in FORMATS if f.startswith("Q"))
 
 
 def test_weight_bytes():
