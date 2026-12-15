@@ -101,15 +101,21 @@
 
     const tokens = u < 900 ? "" : `${Math.round(k)}K tokens`;
     let state = "Weights load first";
-    let warn = false;
     if (u >= 900) state = "The KV cache grows with the context";
-    if (over > 0 && s === 0) { state = "Out of memory on 1 GPU"; warn = true; }
+    if (over > 0 && s === 0) { state = "Out of memory on 1 GPU"; }
     if (s > 0 && s < 1) state = "A second GPU slides in";
     if (s === 1) state = "Fits on 2 GPUs";
     if (tokens !== lastTokens) { hud.tokens.textContent = tokens || "weights"; lastTokens = tokens; }
     if (state !== lastState) {
-      hud.state.textContent = state;
-      hud.state.classList.toggle("warn", warn);
+      // the GPU count, when the line has one, is the orange part
+      const parts = state.split(/(\d+ GPUs?)/);
+      hud.state.replaceChildren(...parts.filter(Boolean).map((text, i) => {
+        if (!/^\d+ GPUs?$/.test(text)) return document.createTextNode(text);
+        const n = document.createElement("span");
+        n.className = "n";
+        n.textContent = text;
+        return n;
+      }));
       lastState = state;
     }
   }

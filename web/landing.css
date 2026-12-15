@@ -5,7 +5,7 @@
   text-align: center; padding: 28px var(--page-pad) 40px; gap: 0;
 }
 .hero-title {
-  font: 800 clamp(3.4rem, min(15.5vw, 19vh), 10rem)/0.86 var(--font-head); letter-spacing: -0.065em; margin: 0;
+  font: 800 clamp(3.4rem, min(15.5vw, 19vh), 10rem)/0.86 var(--font-head); letter-spacing: -0.005em; margin: 0;
 }
 .hero-title .q { color: var(--accent); }
 .hero-sub { max-width: 40ch; font-size: clamp(1.02rem, 2.6vw, 1.3rem); color: var(--muted); margin: 14px auto 0; text-wrap: balance; }
@@ -18,15 +18,19 @@
 }
 .hud {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; align-items: baseline;
-  font: 500 0.85rem/1.3 var(--font-mono); color: var(--muted); margin-top: 10px; min-height: 2.6em; text-align: left;
+  font: 500 0.85rem/1.3 var(--font-mono); color: var(--muted); margin-top: 10px; text-align: left;
+  padding: 0 5%;   /* the bars span 16..304 of the 320-wide canvas: the legend lines up with their edges */
 }
 .hud .legend { display: inline-flex; gap: 14px; align-items: center; }
 .hud .sw { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
 .hud .sw.w { background: var(--text); }
 .hud .sw.k { background: var(--accent); }
-.hud .tokens { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 14ch; text-align: right; }
-.hud .state { order: 3; flex: 1 0 100%; text-align: center; }
-.hud .state.warn { color: var(--accent-text); }
+.hud .tokens { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; margin-left: auto; white-space: nowrap; text-align: right; }
+.hud .state {
+  order: 3; flex: 1 0 100%; text-align: center; margin-top: 8px; min-height: 1.3em;
+  font: 700 clamp(1.3rem, 4.2vw, 1.9rem)/1.2 var(--font-head); letter-spacing: -0.02em; color: var(--text);
+}
+.hud .state .n { color: var(--accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .section { padding: 72px 0 0; }
