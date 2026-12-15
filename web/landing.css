@@ -2,7 +2,7 @@
 .hero {
   min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h));
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 28px 0 40px; gap: 0;
+  text-align: center; padding: 28px var(--page-pad) 40px; gap: 0;
 }
 .hero-title {
   font: 800 clamp(3.4rem, min(15.5vw, 19vh), 10rem)/0.86 var(--font-head); letter-spacing: -0.065em; margin: 0;
@@ -51,6 +51,6 @@
 @media (max-width: 760px) {
   .steps, .stats, .trust { grid-template-columns: 1fr; }
   .section { padding-top: 48px; }
-  .hero { padding-top: 20px; }
+  .hero { padding-top: 20px; padding-bottom: 32px; }
   .labels-list li { grid-template-columns: 8.5rem 1fr; }
 }
