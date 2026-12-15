@@ -59,7 +59,7 @@ QWEN3_8B = dense([FULL] * 36)
 
 # ---------------------------------------------------------------- KV cache
 
-def test_qwen3_8b_kv_matches_raschka():
+def test_qwen3_8b_kv_by_hand():
     # per token: 36 layers x 2 (K and V) x 8 KV heads x 128 = 73,728
     elements = kv_elements(QWEN3_8B, 1)
     assert elements.value == 73_728

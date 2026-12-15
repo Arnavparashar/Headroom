@@ -11,14 +11,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="About · Headroom">
 <meta property="og:description" content="Who Headroom is for, where it comes from and how it is licensed.">
-<meta property="og:image" content="/og-image.png">
+<meta property="og:image" content="https://headroom-llm.pages.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Headroom: know if your model fits before you rent the GPU">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="About · Headroom">
 <meta name="twitter:description" content="Who Headroom is for, where it comes from and how it is licensed.">
-<meta name="twitter:image" content="/og-image.png">
+<meta name="twitter:image" content="https://headroom-llm.pages.dev/og-image.png">
 <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
@@ -41,9 +41,6 @@
 <p class="lede">Know if your model fits before you rent the GPU.</p>
 <p>Headroom answers one question for open-weight language models: how much memory does it need at the context you want, and which GPUs hold it. It reports weights, KV cache, the number of GPUs, the longest usable context and a decode-speed ceiling, and it says how much to trust each number.</p>
 
-<h2 id="credit">Credit</h2>
-<p>Headroom builds on the idea of <a href="https://sebastianraschka.com/" rel="noopener noreferrer">Sebastian Raschka's</a> LLM memory calculator: pick a model, see what it needs. It differs in reading each model's real files, modelling each architecture's attention layer by layer, and labelling every figure.</p>
-
 <h2 id="scope">Scope</h2>
 <ul>
   <li>Inference only. Training, cost, prefill time and offload are not covered.</li>
@@ -51,7 +48,7 @@
 </ul>
 
 <h2 id="licence">Licence</h2>
-<p id="licence-text">The code licence has not been chosen yet. The self-hosted fonts (Inter, Inter Tight and JetBrains Mono) are under the SIL Open Font License; their licence files are published next to them in <code>/fonts/</code>. Model and GPU figures come from public sources, each cited.</p>
+<p id="licence-text">The code is released under the MIT licence, copyright 2026 Arnav Parashar: <a href="https://github.com/Arnavparashar/Headroom/blob/main/LICENSE" rel="noopener noreferrer">the licence text</a>. The self-hosted fonts (Inter, Inter Tight and JetBrains Mono) are under the SIL Open Font License; their licence files are published next to them in <code>/fonts/</code>. Model and GPU figures come from public sources, each cited.</p>
 
 <h2 id="source">Source code</h2>
 <p>The project is on <a href="https://github.com/Arnavparashar/Headroom" rel="noopener noreferrer">GitHub</a>. If a number looks wrong, <a class="report-link" href="https://github.com/Arnavparashar/Headroom/issues/new?title=Wrong%20number%3A%20&amp;body=Model%20and%20settings%20%28the%20calculator%27s%20address%20bar%20has%20a%20link%20that%20restores%20them%29%3A%0A%0AWhich%20number%20looks%20wrong%3A%0A%0AWhat%20it%20should%20be%2C%20and%20where%20you%20checked%3A%0A">report it there</a>: say which model and settings, and where you checked.</p>
@@ -66,8 +63,7 @@
       <a href="/about/">About</a>
       <a href="/about/#licence">Licence</a>
     </nav>
-    <p>Headroom is inspired by <a href="https://sebastianraschka.com/" rel="noopener noreferrer">Sebastian Raschka's</a> LLM memory calculator.
-    Inference only; every figure carries its label. Sizes are computed from each model's published files and configuration.</p>
+    <p>Inference only; every figure carries its label. Sizes are computed from each model's published files and configuration.</p>
   </div>
 </footer>
 </body>

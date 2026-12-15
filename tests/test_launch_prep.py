@@ -22,13 +22,19 @@ def test_every_github_link_uses_the_project_address():
         assert 'class="report-link"' in text and "Report a wrong number" in text, page
 
 
-def test_launch_placeholders_are_all_in_site_config():
+def test_launch_values_are_in_site_config_and_none_is_left_as_a_todo():
     config = apply_site.load()
     assert config["github_url"] == GITHUB
-    # The two undecided values are marked TODO there and nowhere else.
-    assert apply_site.is_todo(config["preview_image_url"]) and apply_site.is_todo(config["licence"])
+    assert config["licence"] == "MIT"
+    assert config["preview_image_url"] == "https://headroom-llm.pages.dev/og-image.png"
+    assert apply_site.main(["--todo"]) == 0
+    licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert licence.startswith("MIT License") and "Copyright (c) 2026 Arnav Parashar" in licence
     for page in (ROOT / "web").rglob("*.html"):
-        assert "TODO" not in page.read_text(encoding="utf-8"), page
+        text = page.read_text(encoding="utf-8")
+        assert "TODO" not in text, page
+        assert 'content="https://headroom-llm.pages.dev/og-image.png"' in text, page
+    assert "released under the MIT licence" in (ROOT / "web" / "about" / "index.html").read_text(encoding="utf-8")
 
 
 def test_the_content_security_policy_is_strict():
@@ -51,3 +57,9 @@ def test_the_weekly_workflow_is_not_enabled_and_uses_the_secret():
     assert not re.search(r"^\s*schedule:", text, re.M), "the schedule must stay commented out until launch"
     assert "secrets.HF_TOKEN" in text
     assert "git diff --cached --quiet" in text      # commits only if the data changed
+
+
+def test_no_page_credits_or_names_an_inspiration():
+    for page in (ROOT / "web").rglob("*.html"):
+        text = page.read_text(encoding="utf-8").lower()
+        assert "inspired by" not in text and 'id="credit"' not in text, page

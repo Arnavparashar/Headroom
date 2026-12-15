@@ -68,7 +68,7 @@ const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if
   check(["exact", "approximate", "upper bound", "lower estimate", "unavailable"].every((l) => trust.includes(l)), "five trust labels on the landing page");
   check(await land.locator('a[href="/methodology/"]').count() >= 2, "links to the methodology");
   const foot = await text(land, "footer");
-  check(["GitHub", "Methodology", "About", "Raschka", "Licence"].every((w) => foot.includes(w)), "footer: GitHub, Methodology, About, credit, licence");
+  check(["GitHub", "Methodology", "About", "Report a wrong number", "Licence"].every((w) => foot.includes(w)) && !/inspired|credit/i.test(foot), "footer: GitHub, Methodology, About, report link, licence, no credit line");
   check(await land.locator('head meta[property="og:image"]').count() === 1 && await land.locator('head meta[property="og:title"]').count() === 1 && await land.locator('head meta[name="description"]').count() === 1 && await land.locator('head link[rel="icon"]').count() === 1, "link-preview tags and favicon");
   check((await land.request.get(BASE + "/favicon.svg")).ok() && (await land.request.get(BASE + "/og-image.png")).ok(), "favicon and preview image are served");
   await land.click("#how-link");
@@ -107,7 +107,7 @@ const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if
       check(["Weights", "KV cache", "decode", "exact", "lower estimate"].every((w) => t.toLowerCase().includes(w.toLowerCase())), "methodology: formulas and the five labels");
       check(await p.locator("#format-table tr").count() >= 10, "methodology: format table is filled from the API");
     }
-    if (path === "/about/") check((await text(p, "main")).includes("Raschka") && (await text(p, "main")).includes("Licence"), "about: credit and licence");
+    if (path === "/about/") check((await text(p, "main")).includes("Licence") && !/credit|inspired/i.test(await text(p, "main")), "about: licence, and no credit section");
     await p.close();
   }
   const nav = await open("", { width: 1200, height: 900 }, {}, "/");

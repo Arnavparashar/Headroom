@@ -50,10 +50,13 @@ def report_url(github: str) -> str:
     return f"{github}/issues/new?title={quote('Wrong number: ')}&body={quote(REPORT_BODY)}"
 
 
-def licence_text(licence: str) -> str:
+def licence_text(licence: str, github: str) -> str:
     if is_todo(licence):
         return f"The code licence has not been chosen yet. {FONTS}"
-    return f"The code is released under the {escape(licence)} licence. {FONTS}"
+    return (
+        f'The code is released under the {escape(licence)} licence, copyright 2026 Arnav Parashar: '
+        f'<a href="{escape(github)}/blob/main/LICENSE" rel="noopener noreferrer">the licence text</a>. {FONTS}'
+    )
 
 
 def apply(text: str, config: dict) -> str:
@@ -66,7 +69,7 @@ def apply(text: str, config: dict) -> str:
         lambda m: m[1] + escape(image) + m[2], text,
     )
     text = re.sub(
-        r'(<p id="licence-text">).*?(</p>)', lambda m: m[1] + licence_text(config["licence"]) + m[2], text, flags=re.S,
+        r'(<p id="licence-text">).*?(</p>)', lambda m: m[1] + licence_text(config["licence"], github) + m[2], text, flags=re.S,
     )
     return text
 
