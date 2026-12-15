@@ -510,6 +510,8 @@ def test_gemma4_26b_a4b_sliding_and_full_layers_differ_in_head_shape():
     model = fixture_record("gemma4_26b_a4b")
     # 25 sliding layers (window 1,024): 2 x 8 KV heads x 256 = 4,096 per token each.
     # 5 full layers (head_dim 512, 2 KV heads as attention_k_eq_v is true): 2 x 2 x 512 = 2,048.
+    # The leading 2 stays with attention_k_eq_v: K and V are separate tensors in the cache
+    # (modeling_gemma4.py:1212-1222 and cache_utils.py:136-137), so halving would be wrong.
     assert kv_elements(model, 1).value == 25 * 4_096 + 5 * 2_048 == 112_640
     # 32K tokens: sliding layers stop at 1,024 tokens, full layers keep growing.
     result = kv_elements(model, 32_768)
@@ -570,6 +572,9 @@ def test_glm5_shared_indexer_layers_hold_no_indexer_keys():
 
 
 def test_glm5_speed_reads_index_keys_only_where_they_are_held():
+    # Shared layers (57 of 78) reuse the previous indexer layer's top-k and attend over
+    # only those tokens (modeling_glm_moe_dsa.py:504-527), so ALL 78 layers read just
+    # min(T, index_topk) latent entries; only the 21 indexer layers also scan keys.
     model = fixture_record("glm5_2")
     settings = Settings(format_id="BF16", context_tokens=4_096)
     # Latent: 44,928 x 4,096 = 184,025,088 elements, 2 bytes, only top_k 2,048 of 4,096 tokens read.

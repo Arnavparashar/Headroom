@@ -41,6 +41,13 @@ def kv_bytes_read(model: dict, settings: Settings, count: int = 1) -> Result:
     Usually all the cache it holds. With DeepSeek Sparse Attention the index
     keys are all scanned, but the latent cache is read only for the index_topk
     selected tokens. Counting more than is read would break the upper bound.
+
+    GLM-5 layers marked "shared" have no indexer and hold no indexer keys, but they do
+    not attend over every cached token: they reuse the top-k indices of the previous
+    full layer (modeling_glm_moe_dsa.py:504-507, `topk_indices = prev_topk_indices`),
+    build the mask from them (:509-514, masking_utils.py:1593-1618) and pass them to the
+    attention (`indices=topk_indices`, :527). So every layer reads min(T, index_topk)
+    latent entries, and only the layers with an indexer also scan indexer keys.
     """
     elements = kv_elements(model, settings.context_tokens)
     if not elements.available:

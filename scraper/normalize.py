@@ -365,8 +365,12 @@ def _gemma4_layers(r: _Reader, layers: int, warnings: list[str]) -> list[dict]:
     layer of the same type. cache_utils.py:2246-2250 turns "reuse" layers into a
     DummyLayer that stores nothing. modeling_gemma4.py:1146-1157 (head_dim and KV heads from
     per_layer_config, is_kv_shared_layer), 1207-1224 (a reusing layer reads shared_kv_states;
-    others call cache.update(key_states, value_states), both stored even when
-    attention_k_eq_v makes the value a copy of the key, lines 1211-1212).
+    others call cache.update(key_states, value_states) at line 1222). With
+    attention_k_eq_v there is no v_proj, so value_states starts as the same projection as
+    the key (line 1212), but k_norm plus rotary (1214-1216) and v_norm (1218) make them
+    two different tensors, and DynamicLayer.update (cache_utils.py:136-137, inherited by
+    DynamicSlidingWindowLayer, line 196) concatenates `self.keys` and `self.values`
+    separately. So K and V are both stored: the full-layer cache is 2 x heads x head_dim.
     """
     if r.config.get("use_bidirectional_attention") == "all":
         raise UnsupportedArchitecture("bidirectional (embedding) Gemma 4 is not supported")
