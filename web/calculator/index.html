@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator · Headroom</title>
+<meta name="description" content="Pick an open model, set your context and precision, and see which GPUs fit it: weights, KV cache, GPU count, longest context and decode ceiling.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="Headroom">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculator · Headroom">
+<meta property="og:description" content="Pick an open model, set your context and precision, and see which GPUs fit it: weights, KV cache, GPU count, longest context and decode ceiling.">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Headroom: know if your model fits before you rent the GPU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calculator · Headroom">
+<meta name="twitter:description" content="Pick an open model, set your context and precision, and see which GPUs fit it: weights, KV cache, GPU count, longest context and decode ceiling.">
+<meta name="twitter:image" content="/og-image.png">
+<link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/calculator.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Headroom, home"><img src="/favicon.svg" alt="" width="26" height="26">Headroom</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/calculator/" aria-current="page">Calculator</a>
+      <a href="/methodology/">Methodology</a>
+      <a href="/about/">About</a>
+    </nav>
+  </div>
+</header>
+<div class="summary-bar" id="summary-bar" role="region" aria-label="Your selection">
+  <div class="wrap summary-inner">
+    <a class="sum model" id="sum-model" href="#step1" title="Change the model"><span class="k">Model</span><span class="v" id="sum-model-v">None yet</span></a>
+    <a class="sum" href="#step2"><span class="k">Precision</span><span class="v" id="sum-prec">–</span></a>
+    <a class="sum" href="#step2"><span class="k">Context</span><span class="v" id="sum-ctx">–</span></a>
+    <a class="sum" href="#step2"><span class="k">Batch</span><span class="v" id="sum-batch">1</span></a>
+    <a class="sum" href="#step3"><span class="k">GPU</span><span class="v" id="sum-gpu">Any</span></a>
+    <button type="button" id="copy-link" class="btn copy" title="Copy the address of this page; it holds every setting">Copy link</button>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+<div class="wrap">
+<div id="fatal" class="notice error" role="alert" hidden></div>
+<div id="link-problems" class="notice error" role="alert" hidden></div>
+
+<section class="card step" id="step1" aria-labelledby="step1-h">
+  <div class="step-head"><span class="step-no" aria-hidden="true">1</span><h2 id="step1-h">Find a model</h2><span class="kbd-hint" aria-hidden="true"><kbd id="kbd-key">Ctrl</kbd> <kbd>K</kbd></span></div>
+  <div class="search-panel" id="search-panel">
+    <div class="search-box">
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" width="20" height="20"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <label class="sr-only" for="model-search">Search models</label>
+      <input id="model-search" type="text" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list"
+        autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
+        placeholder="Search models, for example qwen3 8b, llama, moe, fp8">
+      <button type="button" id="search-clear" class="clear" aria-label="Clear search" hidden>&times;</button>
+      <button type="button" id="search-close" class="close-search" aria-label="Close search">Close</button>
+    </div>
+    <details class="filters-box" id="filters-box" open><summary id="filters-title">Filters</summary><div class="filters" id="filters" role="group" aria-label="Filters"></div></details>
+    <div class="results-meta"><span id="results-status" role="status" aria-live="polite">Loading models…</span><button type="button" id="clear-filters" class="linklike" hidden>Clear filters</button></div>
+    <div class="results-area" id="results-area">
+      <div id="start-panel" class="start-panel" hidden>
+        <div class="chip-row"><h3>Popular</h3><div id="popular" class="chips"></div></div>
+        <div class="chip-row" id="recent-row" hidden><h3>Recently used</h3><div id="recent" class="chips"></div></div>
+        <button type="button" id="browse" class="btn">Browse all models</button>
+      </div>
+      <ul id="results" class="results" role="listbox" aria-label="Models" hidden></ul>
+      <div id="empty" class="empty" hidden><b>No models match.</b> <button type="button" id="empty-clear" class="linklike">Clear filters</button></div>
+    </div>
+  </div>
+  <div id="selected" class="selected" hidden></div>
+  <input id="model" type="hidden">
+  <details id="model-details" class="model-details"><summary>Model details</summary><div id="model-panel" class="panel" aria-live="polite"></div></details>
+</section>
+
+<section class="card step" id="step2" aria-labelledby="step2-h">
+  <div class="step-head"><span class="step-no" aria-hidden="true">2</span><h2 id="step2-h">Set it up</h2></div>
+  <form id="inputs" autocomplete="off">
+    <div class="setup">
+      <div class="field ctx-field">
+        <div class="field-head"><label for="ctx-range">Context length</label><span class="ctx-read"><input id="ctx" type="text" inputmode="numeric" aria-label="Context length in tokens"><span class="unit-t">tokens</span></span></div>
+        <input id="ctx-range" type="range" min="0" max="1000" step="1" value="0" aria-label="Context length slider">
+        <div id="presets" class="chips presets" role="group" aria-label="Context presets"></div>
+        <div id="preset-note" class="hint"></div>
+        <div id="context-warning" class="notice warn" role="status" hidden></div>
+      </div>
+      <div class="field">
+        <span class="label" id="prec-label">Precision</span>
+        <div id="precision" class="segmented" role="group" aria-labelledby="prec-label">
+          <button type="button" data-prec="full" aria-pressed="false">Full</button>
+          <button type="button" data-prec="8" aria-pressed="false">8-bit</button>
+          <button type="button" data-prec="4" aria-pressed="false">4-bit</button>
+        </div>
+        <div id="prec-note" class="hint"></div>
+      </div>
+      <div class="field">
+        <label for="batch">Batch size</label>
+        <input id="batch" type="text" inputmode="numeric" placeholder="1" aria-describedby="batch-hint">
+        <div id="batch-hint" class="hint">Sequences served at once.</div>
+      </div>
+    </div>
+    <details id="advanced" class="advanced">
+      <summary>Advanced</summary>
+      <div class="adv-grid">
+        <div class="field">
+          <label for="fmt">Exact weight format
+            <button type="button" id="fmt-info" class="info" aria-expanded="false" aria-controls="fmt-help" aria-label="About this weight format" title="About this weight format">i</button></label>
+          <select id="fmt"></select>
+          <div id="fmt-help" class="help" hidden><div id="fmt-note"></div><div id="fmt-embed"></div></div>
+        </div>
+        <div class="field"><label for="kv">KV-cache bits</label><select id="kv"></select></div>
+        <div class="field"><label for="overhead">Overhead per GPU (GiB)</label><input id="overhead" type="text" inputmode="decimal" placeholder="default 1.0"></div>
+        <div class="field"><label for="uf">Usable fraction override</label><input id="uf" type="text" inputmode="decimal"><div id="uf-note" class="hint"></div></div>
+        <div id="mtp-field" class="field check" hidden><label><input id="mtp" type="checkbox" checked> Include MTP weights in weight memory</label></div>
+      </div>
+    </details>
+  </form>
+</section>
+
+<section class="card step" id="step3" aria-labelledby="step3-h">
+  <div class="step-head"><span class="step-no" aria-hidden="true">3</span><h2 id="step3-h">The answer</h2>
+    <div class="units" role="group" aria-label="Units"><button type="button" class="chip" data-unit="gib">GiB</button><button type="button" class="chip" data-unit="gb">GB</button></div></div>
+  <p id="answer" class="answer" role="status" aria-live="polite">Pick a model to see if it fits.</p>
+  <div id="results-error" class="notice error" hidden></div>
+  <p id="settings-summary" class="settings-summary" hidden></p>
+  <div id="totals" class="totals"></div>
+  <h3 id="warnings-title" hidden>Warnings</h3>
+  <ul id="warnings" class="warnings"></ul>
+  <details id="assumptions-box" class="assumptions" hidden>
+    <summary id="assumptions-title">Assumptions</summary>
+    <ul id="assumptions" class="warnings"></ul>
+  </details>
+</section>
+
+<section class="card" id="gpus" aria-labelledby="gpus-h">
+  <div class="card-head">
+    <h2 id="gpus-h">GPUs</h2>
+    <div class="gpu-tools">
+      <label for="gpu">My GPU</label>
+      <select id="gpu"></select>
+      <label for="sort">Sort by</label>
+      <select id="sort"></select>
+      <button type="button" id="sort-dir" class="chip" aria-label="Reverse sort order">▲</button>
+    </div>
+  </div>
+  <div id="gpu-filters" class="chips gpu-filters" role="group" aria-label="GPU filters"></div>
+  <table id="fit">
+    <thead><tr></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+</div>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="https://github.com/" rel="noopener noreferrer">GitHub</a>
+      <a href="/methodology/">Methodology</a>
+      <a href="/about/">About</a>
+      <a href="/about/#licence">Licence</a>
+    </nav>
+    <p>Headroom is inspired by <a href="https://sebastianraschka.com/" rel="noopener noreferrer">Sebastian Raschka's</a> LLM memory calculator.
+    Inference only; every figure carries its label. Sizes are computed from each model's published files and configuration.</p>
+  </div>
+</footer>
+<script src="/grouping.js"></script>
+<script src="/search.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Headroom</title>
+<meta name="description" content="Who Headroom is for, where it comes from and how it is licensed.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="Headroom">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About · Headroom">
+<meta property="og:description" content="Who Headroom is for, where it comes from and how it is licensed.">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Headroom: know if your model fits before you rent the GPU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About · Headroom">
+<meta name="twitter:description" content="Who Headroom is for, where it comes from and how it is licensed.">
+<meta name="twitter:image" content="/og-image.png">
+<link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Headroom, home"><img src="/favicon.svg" alt="" width="26" height="26">Headroom</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/calculator/">Calculator</a>
+      <a href="/methodology/">Methodology</a>
+      <a href="/about/" aria-current="page">About</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="wrap prose">
+<h1>About Headroom</h1>
+<p class="lede">Know if your model fits before you rent the GPU.</p>
+<p>Headroom answers one question for open-weight language models: how much memory does it need at the context you want, and which GPUs hold it. It reports weights, KV cache, the number of GPUs, the longest usable context and a decode-speed ceiling, and it says how much to trust each number.</p>
+
+<h2 id="credit">Credit</h2>
+<p>Headroom builds on the idea of <a href="https://sebastianraschka.com/" rel="noopener noreferrer">Sebastian Raschka's</a> LLM memory calculator: pick a model, see what it needs. It differs in reading each model's real files, modelling each architecture's attention layer by layer, and labelling every figure.</p>
+
+<h2 id="scope">Scope</h2>
+<ul>
+  <li>Inference only. Training, cost, prefill time and offload are not covered.</li>
+  <li>Open models published on Hugging Face by the organisations listed in the calculator.</li>
+</ul>
+
+<h2 id="licence">Licence</h2>
+<p>The code licence has not been chosen yet. The self-hosted fonts (Inter, Inter Tight and JetBrains Mono) are under the SIL Open Font License; their licence files are published next to them in <code>/fonts/</code>. Model and GPU figures come from public sources, each cited.</p>
+
+<h2 id="source">Source code</h2>
+<p>The project is on <a href="https://github.com/" rel="noopener noreferrer">GitHub</a>.</p>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="https://github.com/" rel="noopener noreferrer">GitHub</a>
+      <a href="/methodology/">Methodology</a>
+      <a href="/about/">About</a>
+      <a href="/about/#licence">Licence</a>
+    </nav>
+    <p>Headroom is inspired by <a href="https://sebastianraschka.com/" rel="noopener noreferrer">Sebastian Raschka's</a> LLM memory calculator.
+    Inference only; every figure carries its label. Sizes are computed from each model's published files and configuration.</p>
+  </div>
+</footer>
+</body>
+</html>

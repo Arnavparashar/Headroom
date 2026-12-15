@@ -282,19 +282,27 @@ def test_context_warning_has_its_own_field(client):
 
 # ---------------------------------------------------------------- app
 
-def test_the_ui_is_served():
-    real = TestClient(app)
-    page = real.get("/")
-    assert page.status_code == 200 and 'src="app.js"' in page.text
+def test_the_site_is_served():
+    real = TestClient(app, follow_redirects=False)
+    assert real.get("/").status_code == 200 and 'src="/hero.js"' in real.get("/").text
+    page = real.get("/calculator/")
+    assert page.status_code == 200 and 'src="/app.js"' in page.text
+    for path in ("/methodology/", "/about/"):
+        assert real.get(path).status_code == 200
+    assert real.get("/favicon.svg").status_code == 200 and real.get("/og-image.png").status_code == 200
     assert "javascript" in real.get("/app.js").headers["content-type"]
     assert "text/css" in real.get("/style.css").headers["content-type"]
 
 
-def test_the_ui_loads_nothing_from_other_sites_and_never_builds_html_from_data():
-    script = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
-    page = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-    assert "innerHTML" not in script and "insertAdjacentHTML" not in script
-    assert 'src="http' not in page and 'rel="stylesheet" href="http' not in page
+def test_the_site_loads_nothing_from_other_sites_and_never_builds_html_from_data():
+    web = ROOT / "web"
+    for script in web.glob("*.js"):
+        text = script.read_text(encoding="utf-8")
+        assert "innerHTML" not in text and "insertAdjacentHTML" not in text, script.name
+    for page in web.glob("**/index.html"):
+        text = page.read_text(encoding="utf-8")
+        assert 'src="http' not in text and 'rel="stylesheet" href="http' not in text, page
+
 
 def test_static_files_are_served_at_root(client):
     assert "placeholder" in client.get("/").text

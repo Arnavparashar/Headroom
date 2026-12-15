@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology · Headroom</title>
+<meta name="description" content="Every formula, source and limit behind Headroom's memory, GPU-fit and decode-speed figures.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="Headroom">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Methodology · Headroom">
+<meta property="og:description" content="Every formula, source and limit behind Headroom's memory, GPU-fit and decode-speed figures.">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Headroom: know if your model fits before you rent the GPU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Methodology · Headroom">
+<meta name="twitter:description" content="Every formula, source and limit behind Headroom's memory, GPU-fit and decode-speed figures.">
+<meta name="twitter:image" content="/og-image.png">
+<link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Headroom, home"><img src="/favicon.svg" alt="" width="26" height="26">Headroom</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/calculator/">Calculator</a>
+      <a href="/methodology/" aria-current="page">Methodology</a>
+      <a href="/about/">About</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="wrap prose">
+<h1>Methodology</h1>
+<p class="lede">How every figure is computed, where its inputs come from, and what is left out.</p>
+
+<h2 id="labels">How much to trust a figure</h2>
+<p>Every number carries one of five labels. They are never merged silently: when two figures are combined, the result takes the weaker label.</p>
+<ul class="labels">
+  <li><span class="badge">exact</span><span>Follows from the model's published files and a stated formula.</span></li>
+  <li><span class="badge">approximate</span><span>Close, with a known simplification written next to it.</span></li>
+  <li><span class="badge">upper bound</span><span>The real figure is this or lower, for example a speed ceiling.</span></li>
+  <li><span class="badge">lower estimate</span><span>The real figure is likely this or higher, for example a GGUF size with no real file to measure.</span></li>
+  <li><span class="badge">unavailable</span><span>Not computed, and the page says why. A missing value is never replaced by a guess.</span></li>
+</ul>
+
+<h2 id="sources">Where the numbers come from</h2>
+<ul>
+  <li><b>Models:</b> each repository's <code>config.json</code> and safetensors metadata on Hugging Face. Architecture rules are read from the transformers 5.27.1 modeling code, and the code comments cite the file and line.</li>
+  <li><b>GPUs:</b> the manufacturer's own specification pages or whitepapers, with the address stored beside every GPU.</li>
+  <li><b>Context limits:</b> the config where it states one, otherwise the model card at a pinned revision, with a link.</li>
+</ul>
+
+<h2 id="calc">How this is calculated</h2>
+<h3>Weights</h3>
+    <p class="formula" data-name="weights">weight bytes = parameters × bits per weight ÷ 8</p>
+    <ul>
+      <li>The parameter count comes from the repository's safetensors metadata. If it cannot be trusted (for example bitsandbytes checkpoints), weights are unavailable.</li>
+      <li>Multimodal counts include the vision and audio encoders.</li>
+      <li>Multi-token-prediction (MTP) weights are included unless you switch them off.</li>
+      <li>A native FP8 checkpoint keeps some tensors above 8 bits, so its FP8 figure is marked approximate.</li>
+      <li>MXFP4 checkpoints (such as gpt-oss) are sized in two parts, from the checkpoint's own counts: the packed weights at 4.25 bits and the rest as stored. The 4.25 bits (32 values of 4 bits plus an 8-bit scale) is from the <a href="https://www.opencompute.org/wp-content/uploads/2026/10/OCP_MicroXcaling_Spec_v1.1.0.pdf" target="_blank" rel="noopener noreferrer">OCP MX specification</a>.</li>
+      <li><b>GGUF formats:</b> when a GGUF repository of the model exists on Hugging Face, the weights are the real size of that quantization's file (labelled approximate, with the file cited): first the model's own organisation's repository, then ggml-org, then the most downloaded one. The file holds the text model only; vision encoders and MTP weights are separate files and are not counted. Without such a file the format's bits per weight above is used and labelled <b>lower estimate</b>: every real file measured here (16 files in five repositories) was larger than that figure, but that is a small sample and not a guaranteed bound.</li>
+      <li id="embedding-note"></li>
+    </ul>
+    <table class="plain"><thead><tr><th>Format</th><th>Bits per weight</th><th>Label</th></tr></thead><tbody id="format-table"></tbody></table>
+    <p>GGUF block sizes are from <a href="https://github.com/ggml-org/llama.cpp/blob/v1.1.1/ggml/src/ggml-common.h" target="_blank" rel="noopener noreferrer">llama.cpp v1.1.1</a>. Q4_K_M and Q5_K_M are <a href="https://github.com/ggml-org/llama.cpp/blob/v1.1.1/tools/quantize/README.md" target="_blank" rel="noopener noreferrer">measurements on Llama-3.1-8B</a> and vary by model. AWQ and GPTQ are 4 + 16/128 (scale) + 4/128 (zero point).</p>
+
+    <h3>KV cache</h3>
+    <p class="formula" data-name="kv cache">KV bytes = elements per sequence × batch × KV bits ÷ 8</p>
+    <p>Elements are summed layer by layer at context T:</p>
+    <table class="plain">
+      <thead><tr><th>Layer</th><th>Elements</th></tr></thead>
+      <tbody>
+        <tr><td>Full attention</td><td>2 × KV heads × head dim × T</td></tr>
+        <tr><td>Sliding window</td><td>2 × KV heads × head dim × min(T, window)</td></tr>
+        <tr><td>Chunked (approximate)</td><td>2 × KV heads × head dim × min(T, chunk size)</td></tr>
+        <tr><td>MLA</td><td>(kv_lora_rank + qk_rope_head_dim) × T, no factor of 2</td></tr>
+        <tr><td>Sparse-attention indexer (only in layers that hold one)</td><td>index_head_dim × T; DeepSeek V3.2 adds one scale per 128 values</td></tr>
+        <tr><td>Linear or recurrent</td><td>no growing cache; fixed state is not counted</td></tr>
+        <tr><td>No cache</td><td>nothing: a layer with no attention state (Nemotron-H MoE and MLP layers, Gemma 4 layers that reuse another layer's KV)</td></tr>
+        <tr><td>Unknown</td><td>the whole KV figure is unavailable</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>DeepSeek V3.2 indexer keys are always FP8 with a float32 scale, whatever KV bits you choose, as in <a href="https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/inference/model.py" target="_blank" rel="noopener noreferrer">DeepSeek's inference code</a>.</li>
+      <li>GLM-5 indexer keys follow your KV bits, as the transformers cache stores them, and the figure is an upper bound: a serving engine may store them as FP8.</li>
+      <li>Some layers have their own KV head count and head size (Gemma 4 full layers). Each group is split across GPUs by its own head count.</li>
+      <li>8-bit and 4-bit KV are approximate: their scale and zero-point overhead is not modelled.</li>
+      <li>Total = weights + KV cache. Per-GPU overhead is not part of it.</li>
+    </ul>
+
+    <h3>GPU fit</h3>
+    <p class="formula" data-name="gpu fit">per-GPU weights + per-GPU KV + overhead ≤ memory (GiB × 2³⁰) × usable fraction</p>
+    <ul>
+      <li><b>Usable fraction:</b> NVIDIA and AMD default to 0.92, the <a href="https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py" target="_blank" rel="noopener noreferrer">vLLM default through v0.33</a>. Apple defaults to 0.75, or 0.67 for 36 GB and below; these are community-reported and not documented by Apple. On a Mac the real limit is recommendedMaxWorkingSetSize, which <code>sudo sysctl iogpu.wired_limit_mb=N</code> can raise. A GPU with no confirmed value is unavailable until you set one. An override applies only to a GPU you have picked.</li>
+      <li>Memory the driver reserves is expected to fit inside the unusable share.</li>
+      <li><b>Overhead:</b> 1.0 GiB per GPU by default, approximate, and inside the usable budget.</li>
+      <li><b>Tensor parallelism over t GPUs:</b> valid only if attention heads divide by t, and KV heads either divide by t or are replicated (t is a multiple of the KV head count).</li>
+      <li>Per-GPU weights = weights ÷ t. Approximate: replicated embeddings and norms are ignored.</li>
+      <li>Per-GPU KV for normal attention = max(1, KV heads ÷ t) heads' worth.</li>
+      <li><b>MLA replication:</b> the MLA latent cache and any indexer keys are not split. Every GPU holds the full cache.</li>
+      <li>GPU counts tried: 1, 2, 4 and 8 for data-centre cards, 1 and 2 for consumer cards, 1 for Apple.</li>
+      <li>Maximum context is found by binary search, up to the model's highest limit. Where there is a lower limit too, both are shown.</li>
+    </ul>
+
+    <h3>Context limits</h3>
+    <ul>
+      <li><b>Default limit:</b> max_position_embeddings from the model's config.</li>
+      <li><b>Native limit and extended:</b> from the model card (Qwen3), each with a source link.</li>
+      <li><b>Pre-YaRN length:</b> where the config itself has rope_scaling (for example DeepSeek), the original length before scaling. The default limit already includes the scaling. For Llama-type scaling it is called the pre-scaling length.</li>
+      <li>Anything not stated is left out.</li>
+      <li>A context above the default limit is computed, with a warning.</li>
+    </ul>
+
+    <h3>Decode speed ceiling</h3>
+    <p class="formula" data-name="decode ceiling">tokens/s = batch × bandwidth of one GPU ÷ bytes one GPU reads per step</p>
+    <p class="formula" data-name="decode ceiling">bytes per step = active parameters × bits per weight ÷ 8 ÷ t + that GPU's KV read</p>
+    <ul>
+      <li>This is a <b>ceiling, not a prediction</b>. Real throughput is lower, often much lower. Bandwidth is decimal (GB/s × 10⁹).</li>
+      <li>It assumes perfect bandwidth use and no communication cost between GPUs.</li>
+      <li>Sparse attention (DeepSeek V3.2, GLM-5): each step reads the latent cache for min(T, index_topk) tokens in every layer and the indexer keys for all T in the layers that hold them. Memory still stores all T for both.</li>
+      <li>Mixture-of-experts: active parameters are estimated as total − (experts − experts per token) × matrices per expert (3; 2 for Nemotron-H) × expert input size × expert size × MoE layers. MTP weights are taken off first. With batch above 1, more experts are read, so this is a lower bound on the weights read.</li>
+    </ul>
+
+    <h3>What is not included</h3>
+    <ul>
+      <li>Prefill time, time to first token and request scheduling.</li>
+      <li>Activation buffers, memory fragmentation and runtime block allocation beyond the flat overhead.</li>
+      <li>Communication under tensor parallelism; pipeline, expert or data parallelism; multiple nodes.</li>
+      <li>CPU or disk offload, prefix caching and speculative decoding.</li>
+      <li>The fixed state of linear or recurrent layers, and quantized KV-cache scales.</li>
+      <li>Cost.</li>
+    </ul>
+  
+<h2 id="limits">Known limits</h2>
+<ul>
+  <li>The decode speed is a ceiling, not a prediction, and ignores communication between GPUs.</li>
+  <li>Hybrid models (Mamba or linear-attention layers) keep a fixed-size state that is not counted; their KV figure is labelled approximate.</li>
+  <li>Models whose architecture is not understood are listed as unsupported or unavailable, with the reason, instead of guessed.</li>
+</ul>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="https://github.com/" rel="noopener noreferrer">GitHub</a>
+      <a href="/methodology/">Methodology</a>
+      <a href="/about/">About</a>
+      <a href="/about/#licence">Licence</a>
+    </nav>
+    <p>Headroom is inspired by <a href="https://sebastianraschka.com/" rel="noopener noreferrer">Sebastian Raschka's</a> LLM memory calculator.
+    Inference only; every figure carries its label. Sizes are computed from each model's published files and configuration.</p>
+  </div>
+</footer>
+<script src="/methodology.js"></script>
+</body>
+</html>

@@ -145,16 +145,39 @@ record says so in a warning.
 
 ## Web page and API
 
-`web/` is plain HTML, CSS and JavaScript, with no build step. Inputs are kept in
-the address bar, so a link restores the view. "Max" fills the model's default
+`web/` is plain HTML, CSS and JavaScript, with no build step. The site is called
+Headroom and has four pages, each a directory index so the links need no routing:
+
+| Page | Files |
+|---|---|
+| `/` landing page, with the animated pixel scene | `index.html`, `landing.css`, `landing.js`, `hero.js` |
+| `/calculator/` | `calculator/index.html`, `calculator.css`, `app.js`, `search.js`, `grouping.js` |
+| `/methodology/` | `methodology/index.html`, `methodology.js` |
+| `/about/` | `about/index.html` |
+
+`style.css` holds the tokens, fonts, header, footer and components shared by all
+of them. Old links of the form `/?model=...` are sent on to `/calculator/`.
+
+The calculator keeps every input in the address bar, so a link restores the view
+(`model`, `ctx`, `batch`, `fmt`, `kv`, `overhead`, `gpu`, `uf`, `mtp`, `unit`,
+and for the table `sort`, `dir`, `cat`, `fits`). "Max" fills the model's default
 limit (`max_position_embeddings`).
 
-The model box searches as you type and lists every match, grouped by
-organisation. Inside an organisation, the variants of one model sit together
-under its name (base, instruct, quantized: `Qwen3-4B-Instruct-2507` and its
-`-FP8` build), each with its total parameters and weight format. Every word of
-the search must appear in the repository id, the model type or the format
-(`qwen fp8`). With nothing typed, the organisations are listed closed.
+Step 1 is a fuzzy search (`search.js`, a pure module tested with Node). Every word
+must match the repository id, or the model type, format or architecture; letters
+may be missing or swapped within a short span. Filters (organisation, size,
+architecture, format) combine with AND between groups and OR inside one. Size
+uses the parameter count of the model list. Architecture and GGUF need each
+model's record, which `/api/models` does not carry, so the page reads the records
+(about 3 MB in all) in the background the first time such a filter is used, and
+shows how far it has got. Variants of one model sit under one row. The three
+precision buttons pick a format by its bits per weight: Full is the model's own
+16-bit or 32-bit format (BF16 if it has none), 8-bit is FP8, 4-bit is Q4_K_M; the
+exact format stays under Advanced.
+
+Browser checks live in `tests/browser/` (`python tests/browser/run.py`). They need
+Node, the `playwright-core` package (on `NODE_PATH`) and a Chromium build (set
+`CHROMIUM` to its executable).
 
 Interactive API docs are at http://127.0.0.1:8000/docs. Nothing contacts
 Hugging Face while serving.
