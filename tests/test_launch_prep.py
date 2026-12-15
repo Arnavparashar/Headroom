@@ -6,6 +6,8 @@ from pathlib import Path
 
 from scripts import apply_site
 
+LIVE = "https://headroom.arnav-parashar2000.workers.dev"
+
 ROOT = Path(__file__).parent.parent
 GITHUB = "https://github.com/Arnavparashar/Headroom"
 
@@ -27,14 +29,18 @@ def test_launch_values_are_in_site_config_and_none_is_left_as_a_todo():
     config = apply_site.load()
     assert config["github_url"] == GITHUB
     assert config["licence"] == "MIT"
-    assert config["preview_image_url"] == "https://headroom-llm.pages.dev/og-image.png"
+    assert config["site_url"] == LIVE
+    assert config["preview_image_url"] == LIVE + "/og-image.png"
     assert apply_site.main(["--todo"]) == 0
     licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
     assert licence.startswith("MIT License") and "Copyright (c) 2026 Arnav Parashar" in licence
     for page in (ROOT / "web").rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         assert "TODO" not in text, page
-        assert 'content="https://headroom-llm.pages.dev/og-image.png"' in text, page
+        assert f'content="{LIVE}/og-image.png"' in text, page
+        path = apply_site.page_path(page)
+        assert f'<link rel="canonical" href="{LIVE}{path}">' in text and f'<meta property="og:url" content="{LIVE}{path}">' in text, page
+        assert "pages.dev" not in text, page
     assert "released under the MIT licence" in (ROOT / "web" / "about" / "index.html").read_text(encoding="utf-8")
 
 

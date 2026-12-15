@@ -3,6 +3,7 @@
 The pages are plain HTML (they need no build step and no script to show their links), so these
 few values are written into them. site.config.json is the one place to edit.
 
+    site_url           the site's own address: each page's canonical link and og:url
     github_url         the footer's GitHub link, the About page, and "Report a wrong number"
     preview_image_url  og:image and twitter:image. While it is a TODO the pages keep the relative
                        /og-image.png, which works on the site but not for the link previews other
@@ -59,8 +60,21 @@ def licence_text(licence: str, github: str) -> str:
     )
 
 
-def apply(text: str, config: dict) -> str:
+def page_path(page: Path) -> str:
+    """The address path a page is served at: web/index.html is /, web/about/index.html is /about/."""
+    rel = page.relative_to(ROOT / "web").parent.as_posix()
+    return "/" if rel == "." else f"/{rel}/"
+
+
+def apply(text: str, config: dict, path: str = "/") -> str:
     github = config["github_url"].rstrip("/")
+    if not is_todo(config["site_url"]):
+        url = escape(config["site_url"].rstrip("/") + path)
+        text = re.sub(r'[ \t]*<link rel="canonical" href="[^"]*">\r?\n|[ \t]*<meta property="og:url" content="[^"]*">\r?\n', "", text)
+        text = re.sub(
+            r'(<meta property="og:type" content="website">)(\r?\n)',
+            lambda m: f'<link rel="canonical" href="{url}">{m[2]}<meta property="og:url" content="{url}">{m[2]}' + m[1] + m[2], text,
+        )
     text = re.sub(r'(<a href=")[^"]*(" rel="noopener noreferrer">GitHub</a>)', lambda m: m[1] + github + m[2], text)
     text = re.sub(r'(<a class="report-link" href=")[^"]*(")', lambda m: m[1] + escape(report_url(github)) + m[2], text)
     image = "/og-image.png" if is_todo(config["preview_image_url"]) else config["preview_image_url"]
@@ -89,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     changed = []
     for page in PAGES:
         old = page.read_bytes().decode("utf-8")
-        new = apply(old, config)
+        new = apply(old, config, page_path(page))
         if new != old:
             changed.append(page)
             if not args.check:

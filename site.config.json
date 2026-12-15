@@ -1,6 +1,7 @@
 {
   "_about": "The places a launch value is filled in. Edit this file, then run: python -m scripts.apply_site. A value that starts with TODO is not decided yet; `python -m scripts.apply_site --todo` lists them.",
+  "site_url": "https://headroom.arnav-parashar2000.workers.dev",
   "github_url": "https://github.com/Arnavparashar/Headroom",
-  "preview_image_url": "https://headroom-llm.pages.dev/og-image.png",
+  "preview_image_url": "https://headroom.arnav-parashar2000.workers.dev/og-image.png",
   "licence": "MIT"
 }
