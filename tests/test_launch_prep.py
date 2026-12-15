@@ -6,7 +6,7 @@ from pathlib import Path
 
 from scripts import apply_site
 
-LIVE = "https://headroom.arnav-parashar2000.workers.dev"
+LIVE = "https://headroom.arnavparashar.workers.dev"
 
 ROOT = Path(__file__).parent.parent
 GITHUB = "https://github.com/Arnavparashar/Headroom"

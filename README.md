@@ -5,7 +5,7 @@ fastest it could decode there. A scraper, a hand-kept GPU table, a calculation
 engine (Python, and a JavaScript port that runs in the browser) and a web page
 that needs no server: the site is static files.
 
-Live: https://headroom.arnav-parashar2000.workers.dev (Cloudflare Workers, static assets from `web/`;
+Live: https://headroom.arnavparashar.workers.dev (Cloudflare Workers, static assets from `web/`;
 see `wrangler.jsonc`). The address is set once, in `site.config.json`.
 
 Every figure is labelled **exact**, **approximate**, an **upper bound** or a
