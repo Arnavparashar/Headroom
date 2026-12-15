@@ -216,6 +216,8 @@ Browser checks live in `tests/browser/` (`python tests/browser/run.py`). They se
 `web/_headers`) and fail if a page makes a request that is refused or a file is missing. They need
 Node, the `playwright-core` package (on `NODE_PATH`) and a Chromium build (set
 `CHROMIUM` to its executable).
+To check a deployed site instead, run `node tests/browser/ui.js <screenshots-folder>` with `SITE_URL` set to its address.
+
 
 ### Estimate requests and messages
 

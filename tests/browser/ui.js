@@ -2,7 +2,7 @@
 // server started by run.py. Needs playwright-core (NODE_PATH) and a Chromium build (CHROMIUM).
 const { chromium } = require("playwright-core");
 const exe = process.env.CHROMIUM || (process.env.LOCALAPPDATA + "/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-win64/chrome-headless-shell.exe");
-const BASE = "http://127.0.0.1:8766";
+const BASE = (process.env.SITE_URL || "http://127.0.0.1:8766").replace(/\/$/, "");   // SITE_URL: check a deployed site instead of the local one
 const shots = process.argv[2];
 let failures = 0;
 const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) failures++; };
