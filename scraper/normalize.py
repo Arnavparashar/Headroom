@@ -14,10 +14,22 @@ NESTED_KEYS = ("text_config", "llm_config", "language_config")
 WRAPPER_TEXT_TYPE = {
     "gemma3": "gemma3_text", "llama4": "llama4_text", "gemma4": "gemma4_text",
     "qwen3_5": "qwen3_5_text", "qwen3_5_moe": "qwen3_5_moe_text",
+    "qwen2_vl": "qwen2_vl_text", "qwen2_5_vl": "qwen2_5_vl_text",
+    "qwen3_vl": "qwen3_vl_text", "qwen3_vl_moe": "qwen3_vl_moe_text",
 }
+
+# Qwen2-VL and Qwen2.5-VL hub configs are flat: the language-model fields sit beside
+# vision_config. transformers splits them into a text_config of the *_text type
+# (configuration_qwen2_vl.py:169-177, configuration_qwen2_5_vl.py:192-200), so the flat dict is
+# read as that text config. Paths are src/transformers/... in v5.27.1.
+FLAT_VL_TEXT_TYPE = {"qwen2_vl": "qwen2_vl_text", "qwen2_5_vl": "qwen2_5_vl_text"}
 
 LAYER_TYPE_NAMES = {
     "full_attention": "full",
+    # Old names are remapped when a config loads: "mamba" -> "linear_attention" and "attention"
+    # -> "full_attention" (configuration_utils.py:93-99, applied at :520). IBM Granite 4.0-H
+    # configs still say "mamba" and "attention".
+    "attention": "full",
     "sliding_attention": "sliding",
     "chunked_attention": "chunked",
     "linear_attention": "linear_or_recurrent",
@@ -34,7 +46,11 @@ LAYER_TYPE_NAMES = {
     "indexed_attention": "mla",  # DeepSeek Sparse Attention: MLA latent cache + index keys
 }
 
-QWEN_WINDOW_TYPES = ("qwen2", "qwen3", "qwen3_moe")
+# qwen2_vl_text / qwen2_5_vl_text: layer_types is sliding when sliding_window is set (only if
+# use_sliding_window) and i >= max_window_layers (configuration_qwen2_vl.py:107-121,
+# configuration_qwen2_5_vl.py:130-144), the same rule as qwen2. The attention class reads
+# layer_types (modeling_qwen2_vl.py:507-508, modeling_qwen2_5_vl.py:626-627).
+QWEN_WINDOW_TYPES = ("qwen2", "qwen3", "qwen3_moe", "qwen2_vl_text", "qwen2_5_vl_text")
 # Types whose layer_types may say "sliding_attention" while use_sliding_window is off: the
 # attention class (modeling_qwen2_moe.py:226-227, modeling_smollm3.py:193-195) then ignores the
 # window but the cache would still build a sliding layer (cache_utils.py:2224-2266), so the
@@ -52,9 +68,14 @@ MLA_TYPES = ("deepseek_v3", "deepseek_v32", "deepseek_v2", "glm4_moe_lite", "glm
 # layer_past.update at modeling_falcon.py:318. Their configuration classes have no
 # sliding_window or layer_types field, so the cache layer is a full DynamicLayer
 # (cache_utils.py:2224-2242). All paths are src/transformers/... in v5.27.1.
+#
+# Qwen3-VL text decoders: Qwen3VLTextAttention (modeling_qwen3_vl.py:464-515) and
+# Qwen3VLMoeTextAttention (modeling_qwen3_vl_moe.py:257-310) cache K and V with cache.update at
+# num_key_value_heads x head_dim (:472, :265). Neither config has a sliding window
+# (configuration_qwen3_vl_moe.py:113 sets it to None), so every layer is full.
 PLAIN_FULL_TYPES = (
     "granite", "granitemoe", "olmo", "olmo2", "olmoe", "flex_olmo", "phi", "glm", "glm4",
-    "glm4_moe", "falcon",
+    "glm4_moe", "falcon", "qwen3_vl_text", "qwen3_vl_moe_text",
 )
 SPARSE_INDEXER_TYPES = ("deepseek_v32", "glm_moe_dsa")
 
@@ -116,6 +137,8 @@ def find_text_config(config: dict) -> tuple[dict, str | None, bool]:
         if isinstance(config.get(key), dict):
             sub = config[key]
             return sub, sub.get("model_type") or WRAPPER_TEXT_TYPE.get(top_type), True
+    if top_type in FLAT_VL_TEXT_TYPE:
+        return config, FLAT_VL_TEXT_TYPE[top_type], True
     return config, top_type, multimodal
 
 
@@ -156,6 +179,8 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
         kv_heads = (heads if declared_kv is None else declared_kv) if (
             r.get("new_decoder_architecture") or not multi_query
         ) else 1
+    elif model_type == "nemotron-nas":
+        kv_heads = _nas_default_kv_heads(r, heads)
     elif kv_heads is None:
         kv_heads = heads
     elif not isinstance(kv_heads, int) or kv_heads < 1:
@@ -196,7 +221,9 @@ def _rope_scaling(text: dict) -> dict | None:
     if not isinstance(rope, dict):
         return None
     kind = rope.get("rope_type") or rope.get("type")
-    if kind in (None, "default"):
+    # "mrope" (Qwen2-VL and Qwen2.5-VL) is converted to "default": multimodal position ids with
+    # no length scaling (configuration_qwen2_vl.py:130-131, configuration_qwen2_5_vl.py:153-154).
+    if kind in (None, "default", "mrope"):
         return None
     original = rope.get("original_max_position_embeddings")
     return {
@@ -233,12 +260,16 @@ def _head_dim(r: _Reader, hidden: int, heads: int) -> int:
 
 def _attention_layers(r: _Reader, layers: int, warnings: list[str]) -> list[dict]:
     special = {
+        "nemotron-nas": _nas_layers,
         "nemotron_h": _nemotron_layers,
         "gemma4_text": _gemma4_layers,
         "glm_moe_dsa": _glm_dsa_layers,
         "deepseek_v4": _deepseek_v4_layers,
     }.get(r.model_type)
     declared = r.config.get("layer_types")
+    if declared is None and r.model_type == "granitemoehybrid":
+        # layers_block_type is an alias of layer_types (configuration_granitemoehybrid.py:54).
+        declared = r.config.get("layers_block_type")
     if special is not None:
         result = special(r, layers, warnings)
     elif declared is not None:
@@ -282,6 +313,11 @@ def _derived_layers(r: _Reader, layers: int) -> list[dict]:
 
     if model_type in ("llama", "opt", "gpt2"):
         return [full] * layers
+
+    if model_type == "granitemoehybrid":
+        # configuration_granitemoehybrid.py:116-117: without layer_types every layer is
+        # "linear_attention", i.e. a Mamba layer with a fixed-size state and no growing cache.
+        return [{"type": "linear_or_recurrent"}] * layers
 
     if model_type in PLAIN_FULL_TYPES:
         # See PLAIN_FULL_TYPES. These classes do not read sliding_window or
@@ -477,6 +513,80 @@ def _nemotron_layers(r: _Reader, layers: int, warnings: list[str]) -> list[dict]
     return [dict(names[block]) for block in _nemotron_blocks(r)]
 
 
+# Llama-Nemotron (model_type "nemotron-nas", class DeciLM) is not in transformers: its repository
+# ships the modeling code (revision 387156d8d6868c19f3472fa607aa9bfc4f662333 of
+# nvidia/Llama-3_3-Nemotron-Super-49B-v1, identical in Llama-3_1-Nemotron-Ultra-253B-v1 at
+# 5b47def5b8957142d82faeb44bfad9349d02840d; Llama-3_1-Nemotron-51B-Instruct at
+# f4d9431910e03eaffbe351ede20cdbb25d9765c2 has the same rules). Every layer has its own
+# block_configs[i].attention:
+#   modeling_decilm.py:362-364 (51B file :354-356): head_dim = hidden_size // num_heads and
+#     num_key_value_heads = num_heads // n_heads_in_group, so each layer has its own KV head count;
+#   modeling_decilm.py:440 (51B :429): attention layers call past_key_value.update(K, V);
+#   variable_cache.py:83-84 (51B :83-84): a layer with attention.no_op or replace_with_linear
+#     has no cache at all;
+#   variable_cache.py:89-105: a layer with window_length gets a SlidingWindowCache or SinkCache,
+#     every other layer a StaticCache sized max_position_embeddings x its own KV heads.
+# A layer with a window or sink is refused as unknown (those caches are not modelled). The
+# reference VariableCache preallocates max_position_embeddings per layer; the calculator sizes
+# the cache by the context you give it, which is what a serving engine allocates.
+NAS_ATTENTION_KEYS = ("no_op", "replace_with_linear", "n_heads_in_group", "window_length", "num_sink_tokens")
+
+
+def _nas_blocks(r: _Reader, layers: int) -> list[dict]:
+    blocks = r.config.get("block_configs")
+    if not isinstance(blocks, list) or len(blocks) != layers:
+        raise UnsupportedArchitecture(
+            f"block_configs is missing or has {len(blocks) if isinstance(blocks, list) else 'no'} "
+            f"entries for {layers} layers"
+        )
+    attention = []
+    for block in blocks:
+        if not isinstance(block, dict) or not isinstance(block.get("attention"), dict):
+            raise UnsupportedArchitecture("a block_configs entry has no attention section")
+        attention.append(block["attention"])
+    return attention
+
+
+def _nas_layer_kv_heads(heads: int, section: dict) -> int | None:
+    group = section.get("n_heads_in_group")
+    if not isinstance(group, int) or isinstance(group, bool) or group < 1 or heads % group:
+        return None
+    return heads // group
+
+
+def _nas_default_kv_heads(r: _Reader, heads: int) -> int:
+    """The model-level KV head count: that of the first layer that has a cache.
+
+    Every cached layer carries its own count, so this is only the value the engine uses for
+    layers without an override; it is always one that really occurs.
+    """
+    for section in _nas_blocks(r, r.integer("num_hidden_layers")):
+        if not (section.get("no_op") or section.get("replace_with_linear")):
+            found = _nas_layer_kv_heads(heads, section)
+            if found is not None:
+                return found
+    raise UnsupportedArchitecture("no layer has a readable attention section")
+
+
+def _nas_layers(r: _Reader, layers: int, warnings: list[str]) -> list[dict]:
+    heads = r.integer("num_attention_heads")
+    default = _nas_default_kv_heads(r, heads)
+    result = []
+    for section in _nas_blocks(r, layers):
+        if section.get("no_op") or section.get("replace_with_linear"):
+            result.append({"type": "no_cache"})
+        elif section.get("window_length") is not None or section.get("num_sink_tokens") is not None:
+            result.append(_unknown("window or sink attention caches are not modelled"))
+        else:
+            kv = _nas_layer_kv_heads(heads, section)
+            if kv is None:
+                result.append(_unknown(
+                    f"n_heads_in_group={section.get('n_heads_in_group')!r} does not divide {heads} heads"))
+            else:
+                result.append({"type": "full", **({} if kv == default else {"num_kv_heads": kv})})
+    return result
+
+
 def _gemma4_layers(r: _Reader, layers: int, warnings: list[str]) -> list[dict]:
     """Gemma 4: sliding / full layers with their own head shapes, some layers reuse KV.
 
@@ -657,7 +767,20 @@ def _moe(r: _Reader, layers: int) -> dict | None:
         experts = r.integer("num_local_experts", "num_experts")
         inter = r.integer("intermediate_size")
         sparse = range(layers)
-    elif model_type in ("qwen3_moe", "qwen3_next", "qwen2_moe"):
+    elif model_type == "granitemoehybrid":
+        # modeling_granitemoehybrid.py:1068-1086,1100-1106: every layer, whether Mamba or
+        # attention, runs the experts (GraniteMoeHybridMoE, if num_local_experts > 0) plus one
+        # shared GraniteMoeHybridMLP (:863-880, three matrices of shared_intermediate_size).
+        # Experts: gate_up_proj (2 x intermediate_size) and down_proj (:958-970).
+        experts = r.integer("num_local_experts", minimum=0)
+        if experts == 0:
+            return None
+        inter = r.integer("intermediate_size")
+        sparse = range(layers)
+        shared_count, shared_size = 1, r.integer("shared_intermediate_size")
+    elif model_type in ("qwen3_moe", "qwen3_next", "qwen2_moe", "qwen3_vl_moe_text"):
+        # qwen3_vl_moe_text: modeling_qwen3_vl_moe.py:348-355 (the same sparse rule as qwen3_moe)
+        # and its experts at :172-.. with moe_intermediate_size; no shared expert.
         experts = r.integer("num_experts", "num_local_experts", minimum=0)
         inter = r.integer("moe_intermediate_size")
         step = r.integer("decoder_sparse_step")

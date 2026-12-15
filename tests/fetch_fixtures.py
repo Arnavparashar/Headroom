@@ -51,6 +51,16 @@ REPOS = {
     "falcon_40b": "tiiuae/falcon-40b",
     "smollm3_3b": "HuggingFaceTB/SmolLM3-3B",
     "lfm3_1_7b": "LiquidAI/LFM3-1.7B-Base",
+    # Tier B families (approved 2026-12-15)
+    "qwen2_vl_7b": "Qwen/Qwen2-VL-7B-Instruct",
+    "qwen2_5_vl_7b": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "qwen3_vl_8b": "Qwen/Qwen3-VL-8B-Instruct",
+    "qwen3_vl_235b_a22b": "Qwen/Qwen3-VL-235B-A22B-Thinking",
+    "granite_4_0_h_micro": "ibm-granite/granite-4.0-h-micro",
+    "granite_4_0_h_small": "ibm-granite/granite-4.0-h-small",
+    "nemotron_nas_super_49b": "nvidia/Llama-3_3-Nemotron-Super-49B-v1",
+    "nemotron_nas_51b": "nvidia/Llama-3_1-Nemotron-51B-Instruct",
+    "nemotron_nas_ultra_253b": "nvidia/Llama-3_1-Nemotron-Ultra-253B-v1",
     # Phase 9 families
     "lfm2_1_2b": "LiquidAI/LFM2-1.2B",
     "lfm2_8b_a1b": "LiquidAI/LFM2-8B-A1B",

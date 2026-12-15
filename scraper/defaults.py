@@ -264,6 +264,39 @@ DEFAULTS: dict[str, dict] = {
         "num_attention_heads": 16, "num_key_value_heads": 4, "max_position_embeddings": 128000,
         "head_dim": 128, "sliding_window": 256,
     },
+    # Tier B. The two Qwen2-VL text classes share one set of defaults
+    # (configuration_qwen2_vl.py:70-102, configuration_qwen2_5_vl.py:108-125).
+    "qwen2_vl_text": {
+        "hidden_size": 8192, "intermediate_size": 29568, "num_hidden_layers": 80,
+        "num_attention_heads": 64, "num_key_value_heads": 8, "max_position_embeddings": 32768,
+        "max_window_layers": 80, **_QWEN_WINDOW,
+    },
+    "qwen2_5_vl_text": {
+        "hidden_size": 8192, "intermediate_size": 29568, "num_hidden_layers": 80,
+        "num_attention_heads": 64, "num_key_value_heads": 8, "max_position_embeddings": 32768,
+        "max_window_layers": 80, **_QWEN_WINDOW,
+    },
+    # configuration_qwen3_vl.py:95-107
+    "qwen3_vl_text": {
+        "hidden_size": 4096, "intermediate_size": 22016, "num_hidden_layers": 32,
+        "num_attention_heads": 32, "num_key_value_heads": 32, "head_dim": 128,
+        "max_position_embeddings": 128000,
+    },
+    # configuration_qwen3_vl_moe.py:77-99 (head_dim is None there: hidden_size / heads, :112)
+    "qwen3_vl_moe_text": {
+        "hidden_size": 2048, "intermediate_size": 5632, "num_hidden_layers": 24,
+        "num_attention_heads": 16, "num_key_value_heads": 16, "max_position_embeddings": 128000,
+        "decoder_sparse_step": 1, "moe_intermediate_size": 1408, "num_experts_per_tok": 4,
+        "num_experts": 60,
+    },
+    # configuration_granitemoehybrid.py:69-93
+    "granitemoehybrid": {
+        "hidden_size": 4096, "intermediate_size": 11008, "num_hidden_layers": 32,
+        "num_attention_heads": 32, "max_position_embeddings": 2048, "num_local_experts": 8,
+        "num_experts_per_tok": 2, "shared_intermediate_size": 1024,
+    },
+    # Remote code (DeciLM): every field comes from config.json, its block_configs, or nothing.
+    "nemotron-nas": {},
     "opt": {
         "hidden_size": 768, "num_hidden_layers": 12, "num_attention_heads": 12,
         "max_position_embeddings": 2048,
@@ -272,12 +305,23 @@ DEFAULTS: dict[str, dict] = {
 }
 
 
+# Llama-Nemotron's own modeling code (not in transformers), at the revision this was read.
+NEMOTRON_NAS_CODE = (
+    "https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-v1/blob/"
+    "387156d8d6868c19f3472fa607aa9bfc4f662333/configuration_decilm.py"
+)
+
+
 def source_url(model_type: str) -> str:
     """URL of the transformers configuration file for `model_type`."""
     folder = {
         "gemma3_text": "gemma3", "llama4_text": "llama4", "gemma4_text": "gemma4",
         "qwen3_5_text": "qwen3_5", "qwen3_5_moe_text": "qwen3_5_moe",
+        "qwen2_vl_text": "qwen2_vl", "qwen2_5_vl_text": "qwen2_5_vl", "qwen3_vl_text": "qwen3_vl",
+        "qwen3_vl_moe_text": "qwen3_vl_moe",
     }.get(model_type, model_type)
+    if model_type == "nemotron-nas":
+        return NEMOTRON_NAS_CODE
     return (
         f"https://github.com/huggingface/transformers/blob/v{TRANSFORMERS_VERSION}"
         f"/src/transformers/models/{folder}/configuration_{folder}.py"

@@ -50708,5 +50708,4763 @@
     "shards": 1
    }
   ]
+ },
+ {
+  "repo_id": "nvidia/Llama-3_1-Nemotron-Ultra-253B-v1",
+  "gguf_repo": "DevQuasar-13/nvidia.Llama-3_1-Nemotron-Ultra-253B-v1-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 253401268288,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-v1.IQ1_S-00001-of-00004.gguf",
+    "bytes": 53650519104,
+    "shards": 4
+   },
+   {
+    "quant": "iq1_m",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-v1.IQ1_M-00001-of-00005.gguf",
+    "bytes": 58823275744,
+    "shards": 5
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-v1.IQ2_XXS-00001-of-00005.gguf",
+    "bytes": 67444536544,
+    "shards": 5
+   },
+   {
+    "quant": "q2_k",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-v1.Q2_K-00001-of-00007.gguf",
+    "bytes": 93395088608,
+    "shards": 7
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-v1.IQ3_XXS-00001-of-00008.gguf",
+    "bytes": 97617835584,
+    "shards": 8
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-v1.Q3_K_S-00001-of-00009.gguf",
+    "bytes": 109720597984,
+    "shards": 9
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-v1.Q3_K_M-00001-of-00010.gguf",
+    "bytes": 121884309056,
+    "shards": 10
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-v1.Q4_K_M-00001-of-00012.gguf",
+    "bytes": 150936876800,
+    "shards": 12
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/Llama-3_1-Nemotron-51B-Instruct",
+  "gguf_repo": "bartowski/Llama-3_1-Nemotron-51B-Instruct-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 51501015104,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq2_xxs",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-IQ2_XXS.gguf",
+    "bytes": 14037244160,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xs",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-IQ2_XS.gguf",
+    "bytes": 15522912512,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_s",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-IQ2_S.gguf",
+    "bytes": 16458193152,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-IQ2_M.gguf",
+    "bytes": 17792866560,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q2_K.gguf",
+    "bytes": 19418642688,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q2_K_L.gguf",
+    "bytes": 20444690688,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-IQ3_XS.gguf",
+    "bytes": 21566970112,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q3_K_S.gguf",
+    "bytes": 22652393728,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-IQ3_M.gguf",
+    "bytes": 23489091840,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q3_K_M.gguf",
+    "bytes": 25182345472,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q3_K_L.gguf",
+    "bytes": 27349752064,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-IQ4_XS.gguf",
+    "bytes": 27736619264,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q3_K_XL.gguf",
+    "bytes": 28269091072,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-IQ4_NL.gguf",
+    "bytes": 29300996352,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q4_0.gguf",
+    "bytes": 29344119040,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q4_K_S.gguf",
+    "bytes": 29484497152,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q4_K_M.gguf",
+    "bytes": 31037307136,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_l",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q4_K_L.gguf",
+    "bytes": 31817103616,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q4_1.gguf",
+    "bytes": 32405436672,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q5_K_S.gguf",
+    "bytes": 35558504704,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q5_K_M.gguf",
+    "bytes": 36465391872,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_l",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q5_K_L.gguf",
+    "bytes": 37113854208,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q6_K.gguf",
+    "bytes": 42258774272,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_l",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q6_K_L.gguf",
+    "bytes": 42767694080,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-Q8_0/Llama-3_1-Nemotron-51B-Instruct-Q8_0-00001-of-00002.gguf",
+    "bytes": 54731373024,
+    "shards": 2
+   },
+   {
+    "quant": "f16",
+    "file": "Llama-3_1-Nemotron-51B-Instruct-f16/Llama-3_1-Nemotron-51B-Instruct-f16-00001-of-00003.gguf",
+    "bytes": 103012399392,
+    "shards": 3
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/Llama-3_3-Nemotron-Super-49B-v1",
+  "gguf_repo": "unsloth/Llama-3_3-Nemotron-Super-49B-v1-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 49867145280,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-UD-IQ1_S.gguf",
+    "bytes": 11446492672,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-UD-IQ1_M.gguf",
+    "bytes": 12373302784,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-UD-IQ2_XXS.gguf",
+    "bytes": 13950295552,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-UD-IQ2_M.gguf",
+    "bytes": 17341914624,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-Q2_K.gguf",
+    "bytes": 18739797504,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-Q2_K_L.gguf",
+    "bytes": 18986049024,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_xl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-UD-Q2_K_XL.gguf",
+    "bytes": 19305209344,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-UD-IQ3_XXS.gguf",
+    "bytes": 19692428800,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-Q3_K_S.gguf",
+    "bytes": 21955337728,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-Q3_K_M.gguf",
+    "bytes": 24311225856,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-UD-Q3_K_XL.gguf",
+    "bytes": 24808332800,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-IQ4_XS.gguf",
+    "bytes": 26904239616,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-IQ4_NL.gguf",
+    "bytes": 28384042496,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-Q4_K_S.gguf",
+    "bytes": 28633603584,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-Q4_K_M.gguf",
+    "bytes": 30215577088,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_xl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-UD-Q4_K_XL.gguf",
+    "bytes": 30363164160,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-Q4_1.gguf",
+    "bytes": 31383625216,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-Q5_K_S.gguf",
+    "bytes": 34434588160,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-Q5_K_M.gguf",
+    "bytes": 35391610368,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_xl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-UD-Q5_K_XL.gguf",
+    "bytes": 35418152448,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-Q6_K.gguf",
+    "bytes": 40917884416,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_xl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1-UD-Q6_K_XL.gguf",
+    "bytes": 43417787904,
+    "shards": 1
+   },
+   {
+    "quant": "q8_k_xl",
+    "file": "UD-Q8_K_XL/Llama-3_3-Nemotron-Super-49B-v1-UD-Q8_K_XL-00001-of-00002.gguf",
+    "bytes": 58676797120,
+    "shards": 2
+   },
+   {
+    "quant": "bf16",
+    "file": "BF16/Llama-3_3-Nemotron-Super-49B-v1-BF16-00001-of-00002.gguf",
+    "bytes": 99744275872,
+    "shards": 2
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/Llama-3_1-Nemotron-Ultra-253B-CPT-v1",
+  "gguf_repo": "DevQuasar/nvidia.Llama-3_1-Nemotron-Ultra-253B-CPT-v1-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 253401268288,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-CPT-v1.IQ1_S-00001-of-00004.gguf",
+    "bytes": 53650522976,
+    "shards": 4
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-CPT-v1.IQ2_XXS-00001-of-00005.gguf",
+    "bytes": 67444540416,
+    "shards": 5
+   },
+   {
+    "quant": "q2_k",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-CPT-v1.Q2_K-00001-of-00007.gguf",
+    "bytes": 93395092480,
+    "shards": 7
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-CPT-v1.Q3_K_S-00001-of-00009.gguf",
+    "bytes": 109720601824,
+    "shards": 9
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-CPT-v1.Q4_K_M-00001-of-00012.gguf",
+    "bytes": 150936880736,
+    "shards": 12
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-CPT-v1.Q5_K_M-00001-of-00014.gguf",
+    "bytes": 178547459936,
+    "shards": 14
+   },
+   {
+    "quant": "q6_k",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-CPT-v1.Q6_K-00001-of-00017.gguf",
+    "bytes": 207883700416,
+    "shards": 17
+   },
+   {
+    "quant": "q8_0",
+    "file": "nvidia.Llama-3_1-Nemotron-Ultra-253B-CPT-v1.Q8_0-00001-of-00022.gguf",
+    "bytes": 269253741344,
+    "shards": 22
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/Llama-3_3-Nemotron-Super-49B-GenRM",
+  "gguf_repo": "mradermacher/Llama-3_3-Nemotron-Super-49B-GenRM-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 49867145280,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Llama-3_3-Nemotron-Super-49B-GenRM.Q2_K.gguf",
+    "bytes": 18739801568,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-GenRM.Q3_K_S.gguf",
+    "bytes": 21955341792,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-GenRM.Q3_K_M.gguf",
+    "bytes": 24311229920,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Llama-3_3-Nemotron-Super-49B-GenRM.Q3_K_L.gguf",
+    "bytes": 26272067040,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Llama-3_3-Nemotron-Super-49B-GenRM.IQ4_XS.gguf",
+    "bytes": 27183361504,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-GenRM.Q4_K_S.gguf",
+    "bytes": 28633607648,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-GenRM.Q4_K_M.gguf",
+    "bytes": 30215581152,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-GenRM.Q5_K_S.gguf",
+    "bytes": 34434592224,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-GenRM.Q5_K_M.gguf",
+    "bytes": 35391614432,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Llama-3_3-Nemotron-Super-49B-GenRM.Q6_K.gguf",
+    "bytes": 40917888480,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual",
+  "gguf_repo": "bartowski/nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 49867145280,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_m",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-IQ1_M.gguf",
+    "bytes": 12015857152,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-IQ2_XXS.gguf",
+    "bytes": 13659172352,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xs",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-IQ2_XS.gguf",
+    "bytes": 15076584960,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_s",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-IQ2_S.gguf",
+    "bytes": 15848484352,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-IQ2_M.gguf",
+    "bytes": 17163136512,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q2_K.gguf",
+    "bytes": 18739801600,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-IQ3_XXS.gguf",
+    "bytes": 19519024640,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q2_K_L.gguf",
+    "bytes": 19765849600,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-IQ3_XS.gguf",
+    "bytes": 20908011008,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q3_K_S.gguf",
+    "bytes": 21955341824,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-IQ3_M.gguf",
+    "bytes": 22657232384,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q3_K_M.gguf",
+    "bytes": 24311229952,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q3_K_L.gguf",
+    "bytes": 26272067072,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-IQ4_XS.gguf",
+    "bytes": 26871410176,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q3_K_XL.gguf",
+    "bytes": 27191406080,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-IQ4_NL.gguf",
+    "bytes": 28384046592,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q4_0.gguf",
+    "bytes": 28457446912,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q4_K_S.gguf",
+    "bytes": 28633607680,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q4_K_M.gguf",
+    "bytes": 30215581184,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_l",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q4_K_L.gguf",
+    "bytes": 30995377664,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q4_1.gguf",
+    "bytes": 31383629312,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q5_K_S.gguf",
+    "bytes": 34434592256,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q5_K_M.gguf",
+    "bytes": 35391614464,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q6_K.gguf",
+    "bytes": 40917888512,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q8_0/nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-Q8_0-00001-of-00002.gguf",
+    "bytes": 52994830016,
+    "shards": 2
+   },
+   {
+    "quant": "bf16",
+    "file": "nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-bf16/nvidia_Llama-3_3-Nemotron-Super-49B-GenRM-Multilingual-bf16-00001-of-00003.gguf",
+    "bytes": 99744280064,
+    "shards": 3
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/Llama-3_3-Nemotron-Super-49B-v1_5",
+  "gguf_repo": "unsloth/Llama-3_3-Nemotron-Super-49B-v1_5-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 49867145280,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-UD-IQ1_S.gguf",
+    "bytes": 11446495136,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-UD-IQ1_M.gguf",
+    "bytes": 12373305248,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-UD-IQ2_XXS.gguf",
+    "bytes": 13950298016,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-UD-IQ2_M.gguf",
+    "bytes": 17341917088,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q2_K.gguf",
+    "bytes": 18739799968,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q2_K_L.gguf",
+    "bytes": 18986051488,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_xl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-UD-Q2_K_XL.gguf",
+    "bytes": 19305211808,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-UD-IQ3_XXS.gguf",
+    "bytes": 19692431264,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q3_K_S.gguf",
+    "bytes": 21955340192,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q3_K_M.gguf",
+    "bytes": 24311228320,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-UD-Q3_K_XL.gguf",
+    "bytes": 24808335264,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-IQ4_XS.gguf",
+    "bytes": 26904242080,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-IQ4_NL.gguf",
+    "bytes": 28384044960,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q4_0.gguf",
+    "bytes": 28457445280,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q4_K_S.gguf",
+    "bytes": 28633606048,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q4_K_M.gguf",
+    "bytes": 30215579552,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_xl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-UD-Q4_K_XL.gguf",
+    "bytes": 30363166624,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q4_1.gguf",
+    "bytes": 31383627680,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q5_K_S.gguf",
+    "bytes": 34434590624,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q5_K_M.gguf",
+    "bytes": 35391612832,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_xl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-UD-Q5_K_XL.gguf",
+    "bytes": 35418154912,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-Q6_K.gguf",
+    "bytes": 40917886880,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_xl",
+    "file": "Llama-3_3-Nemotron-Super-49B-v1_5-UD-Q6_K_XL.gguf",
+    "bytes": 43417790368,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Q8_0/Llama-3_3-Nemotron-Super-49B-v1_5-Q8_0-00001-of-00002.gguf",
+    "bytes": 52994828384,
+    "shards": 2
+   },
+   {
+    "quant": "q8_k_xl",
+    "file": "UD-Q8_K_XL/Llama-3_3-Nemotron-Super-49B-v1_5-UD-Q8_K_XL-00001-of-00002.gguf",
+    "bytes": 58676799616,
+    "shards": 2
+   },
+   {
+    "quant": "bf16",
+    "file": "BF16/Llama-3_3-Nemotron-Super-49B-v1_5-BF16-00001-of-00002.gguf",
+    "bytes": 99744278336,
+    "shards": 2
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/NV-Reason-CXR-3B",
+  "gguf_repo": "samwell/NV-Reason-CXR-3B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 3397103616,
+  "parameter_ratio": 0.9048,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "nv-reason-cxr-3b-Q4_K_M.gguf",
+    "bytes": 2104931872,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/Cosmos-Reason1-7B",
+  "gguf_repo": "unsloth/Cosmos-Reason1-7B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9184,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Cosmos-Reason1-7B-UD-IQ1_S.gguf",
+    "bytes": 2073764032,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Cosmos-Reason1-7B-UD-IQ1_M.gguf",
+    "bytes": 2200537280,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Cosmos-Reason1-7B-UD-IQ2_XXS.gguf",
+    "bytes": 2398445760,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Cosmos-Reason1-7B-UD-IQ2_M.gguf",
+    "bytes": 2856251584,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Cosmos-Reason1-7B-Q2_K.gguf",
+    "bytes": 3015940288,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "Cosmos-Reason1-7B-Q2_K_L.gguf",
+    "bytes": 3143674048,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Cosmos-Reason1-7B-UD-IQ3_XXS.gguf",
+    "bytes": 3167199424,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_xl",
+    "file": "Cosmos-Reason1-7B-UD-Q2_K_XL.gguf",
+    "bytes": 3242950848,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Cosmos-Reason1-7B-Q3_K_S.gguf",
+    "bytes": 3492368576,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Cosmos-Reason1-7B-Q3_K_M.gguf",
+    "bytes": 3808391360,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "Cosmos-Reason1-7B-UD-Q3_K_XL.gguf",
+    "bytes": 4002672832,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Cosmos-Reason1-7B-IQ4_XS.gguf",
+    "bytes": 4235503808,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Cosmos-Reason1-7B-IQ4_NL.gguf",
+    "bytes": 4437813440,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Cosmos-Reason1-7B-Q4_0.gguf",
+    "bytes": 4444121280,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Cosmos-Reason1-7B-Q4_K_S.gguf",
+    "bytes": 4457769152,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Cosmos-Reason1-7B-Q4_K_M.gguf",
+    "bytes": 4683073728,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_xl",
+    "file": "Cosmos-Reason1-7B-UD-Q4_K_XL.gguf",
+    "bytes": 4785160384,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Cosmos-Reason1-7B-Q4_1.gguf",
+    "bytes": 4873283776,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Cosmos-Reason1-7B-Q5_K_S.gguf",
+    "bytes": 5315176640,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Cosmos-Reason1-7B-Q5_K_M.gguf",
+    "bytes": 5444831424,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_xl",
+    "file": "Cosmos-Reason1-7B-UD-Q5_K_XL.gguf",
+    "bytes": 5461547200,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Cosmos-Reason1-7B-Q6_K.gguf",
+    "bytes": 6254198976,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_xl",
+    "file": "Cosmos-Reason1-7B-UD-Q6_K_XL.gguf",
+    "bytes": 6959042752,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Cosmos-Reason1-7B-Q8_0.gguf",
+    "bytes": 8098525376,
+    "shards": 1
+   },
+   {
+    "quant": "q8_k_xl",
+    "file": "Cosmos-Reason1-7B-UD-Q8_K_XL.gguf",
+    "bytes": 10192154816,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "Cosmos-Reason1-7B-BF16.gguf",
+    "bytes": 15237853120,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/Qwen2.5-VL-7B-Surg-CholecT50",
+  "gguf_repo": "mradermacher/Qwen2.5-VL-7B-Surg-CholecT50-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9184,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.Q2_K.gguf",
+    "bytes": 3015941312,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.Q3_K_S.gguf",
+    "bytes": 3492369600,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.Q3_K_M.gguf",
+    "bytes": 3808392384,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.Q3_K_L.gguf",
+    "bytes": 4088460480,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.IQ4_XS.gguf",
+    "bytes": 4250299584,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.Q4_K_S.gguf",
+    "bytes": 4457770176,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.Q4_K_M.gguf",
+    "bytes": 4683074752,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.Q5_K_S.gguf",
+    "bytes": 5315177664,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.Q5_K_M.gguf",
+    "bytes": 5444832448,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.Q6_K.gguf",
+    "bytes": 6254200000,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.Q8_0.gguf",
+    "bytes": 8098526400,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen2.5-VL-7B-Surg-CholecT50.f16.gguf",
+    "bytes": 15237854400,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/Cosmos-Reason2-32B",
+  "gguf_repo": "Hob-forge/Cosmos-Reason2-32B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 32762123264,
+  "parameter_ratio": 0.9822,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Cosmos-Reason2-32B.Q2_K.gguf",
+    "bytes": 12344653312,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Cosmos-Reason2-32B.Q3_K_M.gguf",
+    "bytes": 15971779072,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Cosmos-Reason2-32B.Q4_K_M.gguf",
+    "bytes": 19762150912,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Cosmos-Reason2-32B.Q5_K_M.gguf",
+    "bytes": 23214833152,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Cosmos-Reason2-32B.Q6_K.gguf",
+    "bytes": 26883308032,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Cosmos-Reason2-32B.Q8_0.gguf",
+    "bytes": 34817720832,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "nvidia/asenavln-4b",
+  "gguf_repo": "mradermacher/asenavln-4b-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 4418300416,
+  "parameter_ratio": 0.9948,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "asenavln-4b.Q2_K.gguf",
+    "bytes": 1801107136,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "asenavln-4b.Q3_K_S.gguf",
+    "bytes": 2058457280,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "asenavln-4b.Q3_K_M.gguf",
+    "bytes": 2247078080,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "asenavln-4b.Q3_K_L.gguf",
+    "bytes": 2411245760,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "asenavln-4b.IQ4_XS.gguf",
+    "bytes": 2497628864,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "asenavln-4b.Q4_K_S.gguf",
+    "bytes": 2606884448,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "asenavln-4b.Q4_K_M.gguf",
+    "bytes": 2720855648,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "asenavln-4b.Q5_K_S.gguf",
+    "bytes": 3096335648,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "asenavln-4b.Q5_K_M.gguf",
+    "bytes": 3162137888,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "asenavln-4b.Q6_K.gguf",
+    "bytes": 3631000288,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "asenavln-4b.Q8_0.gguf",
+    "bytes": 4701009888,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "asenavln-4b.f16.gguf",
+    "bytes": 8842982688,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-2B-Instruct",
+  "gguf_repo": "Qwen/Qwen3-VL-2B-Instruct-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 1720574976,
+  "parameter_ratio": 0.8087,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen3VL-2B-Instruct-Q4_K_M.gguf",
+    "bytes": 1107409952,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-2B-Instruct-Q8_0.gguf",
+    "bytes": 1834427424,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen3VL-2B-Instruct-F16.gguf",
+    "bytes": 3447350304,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-8B-Instruct",
+  "gguf_repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 8190735360,
+  "parameter_ratio": 0.9343,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+    "bytes": 5027784800,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-8B-Instruct-Q8_0.gguf",
+    "bytes": 8709519456,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen3VL-8B-Instruct-F16.gguf",
+    "bytes": 16388044896,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-4B-Instruct",
+  "gguf_repo": "Qwen/Qwen3-VL-4B-Instruct-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 4022468096,
+  "parameter_ratio": 0.9064,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+    "bytes": 2497281664,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-4B-Instruct-Q8_0.gguf",
+    "bytes": 4280406144,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen3VL-4B-Instruct-F16.gguf",
+    "bytes": 8051286144,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "gguf_repo": "ggml-org/Qwen2.5-VL-7B-Instruct-GGUF",
+  "selected_by": "ggml-org",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9184,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+    "bytes": 4683072032,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen2.5-VL-7B-Instruct-Q8_0.gguf",
+    "bytes": 8098523680,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen2.5-VL-7B-Instruct-f16.gguf",
+    "bytes": 15237851680,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-235B-A22B-Thinking",
+  "gguf_repo": "Qwen/Qwen3-VL-235B-A22B-Thinking-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 235093634560,
+  "parameter_ratio": 0.9976,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-235B-A22B-Thinking-Q8_0-00001-of-00006.gguf",
+    "bytes": 249940106656,
+    "shards": 6
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-32B-Instruct",
+  "gguf_repo": "Qwen/Qwen3-VL-32B-Instruct-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 32762123264,
+  "parameter_ratio": 0.9822,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen3VL-32B-Instruct-Q4_K_M.gguf",
+    "bytes": 19762150432,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-32B-Instruct-Q8_0.gguf",
+    "bytes": 34817720352,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen2-VL-7B-Instruct",
+  "gguf_repo": "ggml-org/Qwen2-VL-7B-Instruct-GGUF",
+  "selected_by": "ggml-org",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9185,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen2-VL-7B-Instruct-Q4_K_M.gguf",
+    "bytes": 4683072416,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen2-VL-7B-Instruct-Q8_0.gguf",
+    "bytes": 8098524064,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen2-VL-7B-Instruct-f16.gguf",
+    "bytes": 15237852064,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "gguf_repo": "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF",
+  "selected_by": "ggml-org",
+  "gguf_parameters": 3085938688,
+  "parameter_ratio": 0.8219,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+    "bytes": 1929901056,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen2.5-VL-3B-Instruct-Q8_0.gguf",
+    "bytes": 3285474304,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen2.5-VL-3B-Instruct-f16.gguf",
+    "bytes": 6178315264,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen2.5-VL-72B-Instruct",
+  "gguf_repo": "ggml-org/Qwen2.5-VL-72B-Instruct-GGUF",
+  "selected_by": "ggml-org",
+  "gguf_parameters": 72706203648,
+  "parameter_ratio": 0.9904,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen2.5-VL-72B-Instruct-Q4_K_M.gguf",
+    "bytes": 47415713248,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen2.5-VL-72B-Instruct-Q8_0-00001-of-00002.gguf",
+    "bytes": 77262610080,
+    "shards": 2
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen2.5-VL-72B-Instruct-f16-00001-of-00003.gguf",
+    "bytes": 145422671648,
+    "shards": 3
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+  "gguf_repo": "Qwen/Qwen3-VL-235B-A22B-Instruct-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 235093634560,
+  "parameter_ratio": 0.9976,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-235B-A22B-Instruct-Q8_0-00001-of-00006.gguf",
+    "bytes": 249940106752,
+    "shards": 6
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+  "gguf_repo": "Qwen/Qwen3-VL-30B-A3B-Instruct-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 30532122624,
+  "parameter_ratio": 0.9827,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen3VL-30B-A3B-Instruct-Q4_K_M.gguf",
+    "bytes": 18556687168,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-30B-A3B-Instruct-Q8_0.gguf",
+    "bytes": 32483932992,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-32B-Thinking",
+  "gguf_repo": "Qwen/Qwen3-VL-32B-Thinking-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 32762123264,
+  "parameter_ratio": 0.9822,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen3VL-32B-Thinking-Q4_K_M.gguf",
+    "bytes": 19762150336,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-32B-Thinking-Q8_0.gguf",
+    "bytes": 34817720256,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen2-VL-2B-Instruct",
+  "gguf_repo": "ggml-org/Qwen2-VL-2B-Instruct-GGUF",
+  "selected_by": "ggml-org",
+  "gguf_parameters": 1543714304,
+  "parameter_ratio": 0.6988,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen2-VL-2B-Instruct-Q4_K_M.gguf",
+    "bytes": 986046944,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen2-VL-2B-Instruct-Q8_0.gguf",
+    "bytes": 1646571488,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen2-VL-2B-Instruct-f16.gguf",
+    "bytes": 3093667808,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen2-VL-2B",
+  "gguf_repo": "DevQuasar/Qwen.Qwen2-VL-2B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 1543714304,
+  "parameter_ratio": 0.6988,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Qwen.Qwen2-VL-2B.Q2_K.gguf",
+    "bytes": 676302400,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Qwen.Qwen2-VL-2B.Q3_K_M.gguf",
+    "bytes": 824176192,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen.Qwen2-VL-2B.Q4_K_M.gguf",
+    "bytes": 986046016,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Qwen.Qwen2-VL-2B.Q5_K_M.gguf",
+    "bytes": 1125047872,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Qwen.Qwen2-VL-2B.Q6_K.gguf",
+    "bytes": 1272737344,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen.Qwen2-VL-2B.Q8_0.gguf",
+    "bytes": 1646570560,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen.Qwen2-VL-2B.f16.gguf",
+    "bytes": 3093666880,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen2-VL-7B",
+  "gguf_repo": "DevQuasar/Qwen.Qwen2-VL-7B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9185,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Qwen.Qwen2-VL-7B.Q2_K.gguf",
+    "bytes": 3015938048,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Qwen.Qwen2-VL-7B.Q3_K_M.gguf",
+    "bytes": 3808389120,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen.Qwen2-VL-7B.Q4_K_M.gguf",
+    "bytes": 4683071488,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Qwen.Qwen2-VL-7B.Q5_K_M.gguf",
+    "bytes": 5444829184,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Qwen.Qwen2-VL-7B.Q6_K.gguf",
+    "bytes": 6254196736,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen.Qwen2-VL-7B.Q8_0.gguf",
+    "bytes": 8098523136,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen.Qwen2-VL-7B.f16.gguf",
+    "bytes": 15237851136,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen2-VL-72B-Instruct",
+  "gguf_repo": "bartowski/Qwen2-VL-72B-Instruct-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 72706203648,
+  "parameter_ratio": 0.9905,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq2_xxs",
+    "file": "Qwen2-VL-72B-Instruct-IQ2_XXS.gguf",
+    "bytes": 25490022656,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xs",
+    "file": "Qwen2-VL-72B-Instruct-IQ2_XS.gguf",
+    "bytes": 27057643776,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_s",
+    "file": "Qwen2-VL-72B-Instruct-IQ2_S.gguf",
+    "bytes": 27939135744,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Qwen2-VL-72B-Instruct-IQ2_M.gguf",
+    "bytes": 29338984704,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Qwen2-VL-72B-Instruct-Q2_K.gguf",
+    "bytes": 29811761408,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "Qwen2-VL-72B-Instruct-Q2_K_L.gguf",
+    "bytes": 31028273408,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "Qwen2-VL-72B-Instruct-IQ3_XS.gguf",
+    "bytes": 32842178816,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Qwen2-VL-72B-Instruct-Q3_K_S.gguf",
+    "bytes": 34487787776,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "Qwen2-VL-72B-Instruct-IQ3_M.gguf",
+    "bytes": 35503595776,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Qwen2-VL-72B-Instruct-Q3_K_M.gguf",
+    "bytes": 37698724096,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Qwen2-VL-72B-Instruct-Q3_K_L.gguf",
+    "bytes": 39505223936,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Qwen2-VL-72B-Instruct-IQ4_XS.gguf",
+    "bytes": 39709073664,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "Qwen2-VL-72B-Instruct-Q3_K_XL.gguf",
+    "bytes": 40595218688,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Qwen2-VL-72B-Instruct-IQ4_NL.gguf",
+    "bytes": 41315623168,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Qwen2-VL-72B-Instruct-Q4_0.gguf",
+    "bytes": 41383125248,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Qwen2-VL-72B-Instruct-Q4_K_S.gguf",
+    "bytes": 43889221888,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen2-VL-72B-Instruct-Q4_K_M.gguf",
+    "bytes": 47415714048,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_l",
+    "file": "Qwen2-VL-72B-Instruct-Q4_K_L.gguf",
+    "bytes": 48340263168,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Qwen2-VL-72B-Instruct-Q5_K_S/Qwen2-VL-72B-Instruct-Q5_K_S-00001-of-00002.gguf",
+    "bytes": 51375137216,
+    "shards": 2
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Qwen2-VL-72B-Instruct-Q5_K_M/Qwen2-VL-72B-Instruct-Q5_K_M-00001-of-00002.gguf",
+    "bytes": 54447464928,
+    "shards": 2
+   },
+   {
+    "quant": "q5_k_l",
+    "file": "Qwen2-VL-72B-Instruct-Q5_K_L/Qwen2-VL-72B-Instruct-Q5_K_L-00001-of-00002.gguf",
+    "bytes": 55216300480,
+    "shards": 2
+   },
+   {
+    "quant": "q6_k",
+    "file": "Qwen2-VL-72B-Instruct-Q6_K/Qwen2-VL-72B-Instruct-Q6_K-00001-of-00002.gguf",
+    "bytes": 64347628000,
+    "shards": 2
+   },
+   {
+    "quant": "q6_k_l",
+    "file": "Qwen2-VL-72B-Instruct-Q6_K_L/Qwen2-VL-72B-Instruct-Q6_K_L-00001-of-00002.gguf",
+    "bytes": 64951017952,
+    "shards": 2
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen2-VL-72B-Instruct-Q8_0/Qwen2-VL-72B-Instruct-Q8_0-00001-of-00002.gguf",
+    "bytes": 77262610912,
+    "shards": 2
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen2-VL-72B",
+  "gguf_repo": "DevQuasar/Qwen.Qwen2-VL-72B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 72706203648,
+  "parameter_ratio": 0.9905,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Qwen.Qwen2-VL-72B.Q2_K.gguf",
+    "bytes": 29811760192,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Qwen.Qwen2-VL-72B.Q3_K_M.gguf",
+    "bytes": 37698722880,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen.Qwen2-VL-72B.Q4_K_M-00001-of-00004.gguf",
+    "bytes": 47415713280,
+    "shards": 4
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Qwen.Qwen2-VL-72B.Q5_K_M-00001-of-00004.gguf",
+    "bytes": 54447463968,
+    "shards": 4
+   },
+   {
+    "quant": "q6_k",
+    "file": "Qwen.Qwen2-VL-72B.Q6_K-00001-of-00005.gguf",
+    "bytes": 64347627136,
+    "shards": 5
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen.Qwen2-VL-72B.Q8_0-00001-of-00006.gguf",
+    "bytes": 77262610144,
+    "shards": 6
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/QVQ-72B-Preview",
+  "gguf_repo": "mradermacher/QVQ-72B-Preview-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 72706203648,
+  "parameter_ratio": 0.9905,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "QVQ-72B-Preview.Q2_K.gguf",
+    "bytes": 29811761664,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "QVQ-72B-Preview.Q3_K_S.gguf",
+    "bytes": 34487788032,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "QVQ-72B-Preview.Q3_K_M.gguf",
+    "bytes": 37698724352,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "QVQ-72B-Preview.Q3_K_L.gguf",
+    "bytes": 39505224192,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "QVQ-72B-Preview.IQ4_XS.gguf",
+    "bytes": 40163238400,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "QVQ-72B-Preview.Q4_K_S.gguf",
+    "bytes": 43889222144,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "QVQ-72B-Preview.Q4_K_M.gguf",
+    "bytes": 47415714304,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen2.5-VL-32B-Instruct",
+  "gguf_repo": "ggml-org/Qwen2.5-VL-32B-Instruct-GGUF",
+  "selected_by": "ggml-org",
+  "gguf_parameters": 32763876352,
+  "parameter_ratio": 0.9794,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen2.5-VL-32B-Instruct-Q4_K_M.gguf",
+    "bytes": 19851334528,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen2.5-VL-32B-Instruct-Q8_0.gguf",
+    "bytes": 34820883328,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen2.5-VL-32B-Instruct-f16-00001-of-00002.gguf",
+    "bytes": 65535968288,
+    "shards": 2
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-30B-A3B-Thinking",
+  "gguf_repo": "Qwen/Qwen3-VL-30B-A3B-Thinking-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 30532122624,
+  "parameter_ratio": 0.9827,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen3VL-30B-A3B-Thinking-Q4_K_M.gguf",
+    "bytes": 18556687200,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-30B-A3B-Thinking-Q8_0.gguf",
+    "bytes": 32483933024,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-4B-Thinking",
+  "gguf_repo": "Qwen/Qwen3-VL-4B-Thinking-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 4022468096,
+  "parameter_ratio": 0.9064,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen3VL-4B-Thinking-Q4_K_M.gguf",
+    "bytes": 2497281472,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-4B-Thinking-Q8_0.gguf",
+    "bytes": 4280405952,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen3VL-4B-Thinking-F16.gguf",
+    "bytes": 8051285952,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-8B-Thinking",
+  "gguf_repo": "Qwen/Qwen3-VL-8B-Thinking-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 8190735360,
+  "parameter_ratio": 0.9343,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen3VL-8B-Thinking-Q4_K_M.gguf",
+    "bytes": 5027784704,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-8B-Thinking-Q8_0.gguf",
+    "bytes": 8709519360,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen3VL-8B-Thinking-F16.gguf",
+    "bytes": 16388044800,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "Qwen/Qwen3-VL-2B-Thinking",
+  "gguf_repo": "Qwen/Qwen3-VL-2B-Thinking-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 1720574976,
+  "parameter_ratio": 0.8087,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "Qwen3VL-2B-Thinking-Q4_K_M.gguf",
+    "bytes": 1107409888,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Qwen3VL-2B-Thinking-Q8_0.gguf",
+    "bytes": 1834427360,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Qwen3VL-2B-Thinking-F16.gguf",
+    "bytes": 3447350240,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "microsoft/GUI-Actor-Verifier-2B",
+  "gguf_repo": "mradermacher/GUI-Actor-Verifier-2B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 1543288832,
+  "parameter_ratio": 0.6988,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "GUI-Actor-Verifier-2B.Q2_K.gguf",
+    "bytes": 675948512,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "GUI-Actor-Verifier-2B.Q3_K_S.gguf",
+    "bytes": 760588256,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "GUI-Actor-Verifier-2B.Q3_K_M.gguf",
+    "bytes": 823822304,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "GUI-Actor-Verifier-2B.Q3_K_L.gguf",
+    "bytes": 879806432,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "GUI-Actor-Verifier-2B.IQ4_XS.gguf",
+    "bytes": 901826528,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "GUI-Actor-Verifier-2B.Q4_K_S.gguf",
+    "bytes": 939956192,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "GUI-Actor-Verifier-2B.Q4_K_M.gguf",
+    "bytes": 985692128,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "GUI-Actor-Verifier-2B.Q5_K_S.gguf",
+    "bytes": 1098373088,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "GUI-Actor-Verifier-2B.Q5_K_M.gguf",
+    "bytes": 1124693984,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "GUI-Actor-Verifier-2B.Q6_K.gguf",
+    "bytes": 1272383456,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "GUI-Actor-Verifier-2B.Q8_0.gguf",
+    "bytes": 1646113600,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "GUI-Actor-Verifier-2B.f16.gguf",
+    "bytes": 3092811040,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "microsoft/Fara-7B",
+  "gguf_repo": "bartowski/microsoft_Fara-7B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9184,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq2_m",
+    "file": "microsoft_Fara-7B-IQ2_M.gguf",
+    "bytes": 2780341024,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "microsoft_Fara-7B-Q2_K.gguf",
+    "bytes": 3015938848,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "microsoft_Fara-7B-IQ3_XXS.gguf",
+    "bytes": 3114513184,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "microsoft_Fara-7B-IQ3_XS.gguf",
+    "bytes": 3346254624,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "microsoft_Fara-7B-Q3_K_S.gguf",
+    "bytes": 3492367136,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "microsoft_Fara-7B-Q2_K_L.gguf",
+    "bytes": 3548162848,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "microsoft_Fara-7B-IQ3_M.gguf",
+    "bytes": 3574010656,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "microsoft_Fara-7B-Q3_K_M.gguf",
+    "bytes": 3808389920,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "microsoft_Fara-7B-Q3_K_L.gguf",
+    "bytes": 4088458016,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "microsoft_Fara-7B-IQ4_XS.gguf",
+    "bytes": 4218471200,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "microsoft_Fara-7B-IQ4_NL.gguf",
+    "bytes": 4437812000,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "microsoft_Fara-7B-Q4_0.gguf",
+    "bytes": 4444119840,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "microsoft_Fara-7B-Q4_K_S.gguf",
+    "bytes": 4457767712,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "microsoft_Fara-7B-Q3_K_XL.gguf",
+    "bytes": 4565330720,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "microsoft_Fara-7B-Q4_K_M.gguf",
+    "bytes": 4683072288,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "microsoft_Fara-7B-Q4_1.gguf",
+    "bytes": 4873282336,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_l",
+    "file": "microsoft_Fara-7B-Q4_K_L.gguf",
+    "bytes": 5087562528,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "microsoft_Fara-7B-Q5_K_S.gguf",
+    "bytes": 5315175200,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "microsoft_Fara-7B-Q5_K_M.gguf",
+    "bytes": 5444829984,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_l",
+    "file": "microsoft_Fara-7B-Q5_K_L.gguf",
+    "bytes": 5781195552,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "microsoft_Fara-7B-Q6_K.gguf",
+    "bytes": 6254197536,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_l",
+    "file": "microsoft_Fara-7B-Q6_K_L.gguf",
+    "bytes": 6518180640,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "microsoft_Fara-7B-Q8_0.gguf",
+    "bytes": 8098523936,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "microsoft_Fara-7B-bf16.gguf",
+    "bytes": 15237851648,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "microsoft/X-Reasoner-7B",
+  "gguf_repo": "mradermacher/X-Reasoner-7B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9184,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "X-Reasoner-7B.Q2_K.gguf",
+    "bytes": 3015940800,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "X-Reasoner-7B.Q3_K_S.gguf",
+    "bytes": 3492369088,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "X-Reasoner-7B.Q3_K_M.gguf",
+    "bytes": 3808391872,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "X-Reasoner-7B.Q3_K_L.gguf",
+    "bytes": 4088459968,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "X-Reasoner-7B.IQ4_XS.gguf",
+    "bytes": 4250299072,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "X-Reasoner-7B.Q4_K_S.gguf",
+    "bytes": 4457769664,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "X-Reasoner-7B.Q4_K_M.gguf",
+    "bytes": 4683074240,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "X-Reasoner-7B.Q5_K_S.gguf",
+    "bytes": 5315177152,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "X-Reasoner-7B.Q5_K_M.gguf",
+    "bytes": 5444831936,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "X-Reasoner-7B.Q6_K.gguf",
+    "bytes": 6254199488,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "X-Reasoner-7B.Q8_0.gguf",
+    "bytes": 8098525888,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "X-Reasoner-7B.f16.gguf",
+    "bytes": 15237853888,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "microsoft/AesCode-8B",
+  "gguf_repo": "prithivMLmods/microsoft-AesCode-8B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 8190735360,
+  "parameter_ratio": 0.9343,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q3_k_m",
+    "file": "AesCode-8B.Q3_K_M.gguf",
+    "bytes": 4124162752,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "AesCode-8B.Q3_K_L.gguf",
+    "bytes": 4431395520,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "AesCode-8B.Q4_K_S.gguf",
+    "bytes": 4802013888,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "AesCode-8B.Q4_K_M.gguf",
+    "bytes": 5027785408,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "AesCode-8B.Q5_K_S.gguf",
+    "bytes": 5720763072,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "AesCode-8B.Q5_K_M.gguf",
+    "bytes": 5851114176,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "AesCode-8B.Q6_K.gguf",
+    "bytes": 6725900992,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "AesCode-8B.Q8_0.gguf",
+    "bytes": 8709520064,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "AesCode-8B.BF16.gguf",
+    "bytes": 16388045504,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "microsoft/AesCode-32B",
+  "gguf_repo": "bartowski/AesCode-32B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 32762123264,
+  "parameter_ratio": 0.9822,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq2_xxs",
+    "file": "AesCode-32B-IQ2_XXS.gguf",
+    "bytes": 10634558272,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xs",
+    "file": "AesCode-32B-IQ2_XS.gguf",
+    "bytes": 11406572352,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_s",
+    "file": "AesCode-32B-IQ2_S.gguf",
+    "bytes": 12022810432,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "AesCode-32B-IQ2_M.gguf",
+    "bytes": 12710938432,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "AesCode-32B-Q2_K.gguf",
+    "bytes": 13005256512,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "AesCode-32B-IQ3_XXS.gguf",
+    "bytes": 13596985152,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "AesCode-32B-IQ3_XS.gguf",
+    "bytes": 14368768832,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "AesCode-32B-Q3_K_S.gguf",
+    "bytes": 14914028352,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "AesCode-32B-IQ3_M.gguf",
+    "bytes": 15496315712,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "AesCode-32B-Q3_K_M.gguf",
+    "bytes": 16515728192,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "AesCode-32B-Q3_K_L.gguf",
+    "bytes": 17519739712,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "AesCode-32B-IQ4_XS.gguf",
+    "bytes": 18123034432,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "AesCode-32B-Q4_0.gguf",
+    "bytes": 19049119552,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "AesCode-32B-IQ4_NL.gguf",
+    "bytes": 19070091072,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "AesCode-32B-Q4_K_S.gguf",
+    "bytes": 19135627072,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "AesCode-32B-Q4_K_M.gguf",
+    "bytes": 20485668672,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "AesCode-32B-Q4_1.gguf",
+    "bytes": 20898668352,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_l",
+    "file": "AesCode-32B-Q4_K_L.gguf",
+    "bytes": 21063025472,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "AesCode-32B-Q5_K_S.gguf",
+    "bytes": 22813753152,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "AesCode-32B-Q5_K_M.gguf",
+    "bytes": 23794171712,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "AesCode-32B-Q6_K.gguf",
+    "bytes": 27980380992,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_l",
+    "file": "AesCode-32B-Q6_K_L.gguf",
+    "bytes": 28357182272,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "AesCode-32B-Q8_0.gguf",
+    "bytes": 34817721152,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "AesCode-32B-bf16/AesCode-32B-bf16-00001-of-00002.gguf",
+    "bytes": 65531577056,
+    "shards": 2
+   }
+  ]
+ },
+ {
+  "repo_id": "allenai/olmOCR-7B-0225-preview",
+  "gguf_repo": "bartowski/allenai_olmOCR-7B-0225-preview-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9185,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq2_m",
+    "file": "allenai_olmOCR-7B-0225-preview-IQ2_M.gguf",
+    "bytes": 2780341696,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "allenai_olmOCR-7B-0225-preview-Q2_K.gguf",
+    "bytes": 3015939520,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "allenai_olmOCR-7B-0225-preview-IQ3_XXS.gguf",
+    "bytes": 3114513856,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "allenai_olmOCR-7B-0225-preview-IQ3_XS.gguf",
+    "bytes": 3346255296,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "allenai_olmOCR-7B-0225-preview-Q3_K_S.gguf",
+    "bytes": 3492367808,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "allenai_olmOCR-7B-0225-preview-Q2_K_L.gguf",
+    "bytes": 3548163520,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "allenai_olmOCR-7B-0225-preview-IQ3_M.gguf",
+    "bytes": 3574011328,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "allenai_olmOCR-7B-0225-preview-Q3_K_M.gguf",
+    "bytes": 3808390592,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "allenai_olmOCR-7B-0225-preview-Q3_K_L.gguf",
+    "bytes": 4088458688,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "allenai_olmOCR-7B-0225-preview-IQ4_XS.gguf",
+    "bytes": 4218471872,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "allenai_olmOCR-7B-0225-preview-IQ4_NL.gguf",
+    "bytes": 4437812672,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "allenai_olmOCR-7B-0225-preview-Q4_0.gguf",
+    "bytes": 4444120512,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "allenai_olmOCR-7B-0225-preview-Q4_K_S.gguf",
+    "bytes": 4457768384,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "allenai_olmOCR-7B-0225-preview-Q3_K_XL.gguf",
+    "bytes": 4565331392,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "allenai_olmOCR-7B-0225-preview-Q4_K_M.gguf",
+    "bytes": 4683072960,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "allenai_olmOCR-7B-0225-preview-Q4_1.gguf",
+    "bytes": 4873283008,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_l",
+    "file": "allenai_olmOCR-7B-0225-preview-Q4_K_L.gguf",
+    "bytes": 5087563200,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "allenai_olmOCR-7B-0225-preview-Q5_K_S.gguf",
+    "bytes": 5315175872,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "allenai_olmOCR-7B-0225-preview-Q5_K_M.gguf",
+    "bytes": 5444830656,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_l",
+    "file": "allenai_olmOCR-7B-0225-preview-Q5_K_L.gguf",
+    "bytes": 5781196224,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "allenai_olmOCR-7B-0225-preview-Q6_K.gguf",
+    "bytes": 6254198208,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_l",
+    "file": "allenai_olmOCR-7B-0225-preview-Q6_K_L.gguf",
+    "bytes": 6518181312,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "allenai_olmOCR-7B-0225-preview-Q8_0.gguf",
+    "bytes": 8098524608,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "allenai/olmOCR-7B-0725",
+  "gguf_repo": "mradermacher/olmOCR-7B-0725-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9184,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "olmOCR-7B-0725.Q2_K.gguf",
+    "bytes": 3015939072,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "olmOCR-7B-0725.Q3_K_S.gguf",
+    "bytes": 3492367360,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "olmOCR-7B-0725.Q3_K_M.gguf",
+    "bytes": 3808390144,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "olmOCR-7B-0725.Q3_K_L.gguf",
+    "bytes": 4088458240,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "olmOCR-7B-0725.IQ4_XS.gguf",
+    "bytes": 4250297344,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "olmOCR-7B-0725.Q4_K_S.gguf",
+    "bytes": 4457767936,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "olmOCR-7B-0725.Q4_K_M.gguf",
+    "bytes": 4683072512,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "olmOCR-7B-0725.Q5_K_S.gguf",
+    "bytes": 5315175424,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "olmOCR-7B-0725.Q5_K_M.gguf",
+    "bytes": 5444830208,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "olmOCR-7B-0725.Q6_K.gguf",
+    "bytes": 6254197760,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "olmOCR-7B-0725.Q8_0.gguf",
+    "bytes": 8098524160,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "olmOCR-7B-0725.f16.gguf",
+    "bytes": 15237852160,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "allenai/olmOCR-7B-0825",
+  "gguf_repo": "mradermacher/olmOCR-7B-0825-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9184,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "olmOCR-7B-0825.Q2_K.gguf",
+    "bytes": 3015939680,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "olmOCR-7B-0825.Q3_K_S.gguf",
+    "bytes": 3492367968,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "olmOCR-7B-0825.Q3_K_M.gguf",
+    "bytes": 3808390752,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "olmOCR-7B-0825.Q3_K_L.gguf",
+    "bytes": 4088458848,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "olmOCR-7B-0825.IQ4_XS.gguf",
+    "bytes": 4250297952,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "olmOCR-7B-0825.Q4_K_S.gguf",
+    "bytes": 4457768544,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "olmOCR-7B-0825.Q4_K_M.gguf",
+    "bytes": 4683073120,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "olmOCR-7B-0825.Q5_K_S.gguf",
+    "bytes": 5315176032,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "olmOCR-7B-0825.Q5_K_M.gguf",
+    "bytes": 5444830816,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "olmOCR-7B-0825.Q6_K.gguf",
+    "bytes": 6254198368,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "olmOCR-7B-0825.Q8_0.gguf",
+    "bytes": 8098524768,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "olmOCR-7B-0825.f16.gguf",
+    "bytes": 15237852768,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "allenai/olmOCR-7B-0825-FP8",
+  "gguf_repo": "mu2solutions/olmOCR-7B-0825-FP8-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9183,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "olmOCR-7B-0825-FP8-text-Q4_K_M.gguf",
+    "bytes": 4683072800,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "olmOCR-7B-0825-FP8-text-Q8_0.gguf",
+    "bytes": 8098524448,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "olmOCR-7B-0825-FP8-text-F16.gguf",
+    "bytes": 15237852448,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "allenai/olmOCR-2-7B-1025",
+  "gguf_repo": "lmstudio-community/olmOCR-2-7B-1025-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7615616512,
+  "parameter_ratio": 0.9184,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q4_k_m",
+    "file": "olmOCR-2-7B-1025-Q4_K_M.gguf",
+    "bytes": 4683072032,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "olmOCR-2-7B-1025-Q6_K.gguf",
+    "bytes": 6254197280,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "olmOCR-2-7B-1025-Q8_0.gguf",
+    "bytes": 8098523680,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-h-micro",
+  "gguf_repo": "ibm-granite/granite-4.0-h-micro-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 3191396096,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-h-micro-Q2_K.gguf",
+    "bytes": 1226247840,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-h-micro-Q3_K_S.gguf",
+    "bytes": 1459101344,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-h-micro-Q3_K_M.gguf",
+    "bytes": 1555472032,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-h-micro-Q3_K_L.gguf",
+    "bytes": 1637523104,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-h-micro-Q4_0.gguf",
+    "bytes": 1855516320,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-h-micro-Q4_K_S.gguf",
+    "bytes": 1866526368,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-h-micro-Q4_K_M.gguf",
+    "bytes": 1942564512,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-h-micro-Q4_1.gguf",
+    "bytes": 2042064544,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-h-micro-Q5_0.gguf",
+    "bytes": 2228612768,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-h-micro-Q5_K_S.gguf",
+    "bytes": 2228612768,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-h-micro-Q5_K_M.gguf",
+    "bytes": 2273455776,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-h-micro-Q5_1.gguf",
+    "bytes": 2415160992,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-h-micro-Q6_K.gguf",
+    "bytes": 2625027744,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-h-micro-Q8_0.gguf",
+    "bytes": 3397676704,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-h-micro-bf16.gguf",
+    "bytes": 6388576192,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-tiny-base-preview",
+  "gguf_repo": "DevQuasar/ibm-granite.granite-4.0-tiny-base-preview-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 6673296960,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.Q2_K.gguf",
+    "bytes": 2452311360,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.Q3_K_S.gguf",
+    "bytes": 2915998272,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.Q3_K_M.gguf",
+    "bytes": 3197835840,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.Q3_K_L.gguf",
+    "bytes": 3438287424,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.Q4_K_S.gguf",
+    "bytes": 3823266624,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.Q4_K_M.gguf",
+    "bytes": 4051344192,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.Q5_K_S.gguf",
+    "bytes": 4615338816,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.Q5_K_M.gguf",
+    "bytes": 4749241152,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.Q6_K.gguf",
+    "bytes": 5490756672,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.Q8_0.gguf",
+    "bytes": 7105819968,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "ibm-granite.granite-4.0-tiny-base-preview.f16.gguf",
+    "bytes": 13357678176,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-tiny-preview",
+  "gguf_repo": "bartowski/ibm-granite_granite-4.0-tiny-preview-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 6671539776,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq2_m",
+    "file": "ibm-granite_granite-4.0-tiny-preview-IQ2_M.gguf",
+    "bytes": 2176326016,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q2_K.gguf",
+    "bytes": 2453381344,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q2_K_L.gguf",
+    "bytes": 2471668864,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "ibm-granite_granite-4.0-tiny-preview-IQ3_XXS.gguf",
+    "bytes": 2738569600,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "ibm-granite_granite-4.0-tiny-preview-IQ3_XS.gguf",
+    "bytes": 2865434080,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q3_K_S.gguf",
+    "bytes": 3003010528,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "ibm-granite_granite-4.0-tiny-preview-IQ3_M.gguf",
+    "bytes": 3132943840,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q3_K_M.gguf",
+    "bytes": 3133140448,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q3_K_L.gguf",
+    "bytes": 3252800992,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q3_K_XL.gguf",
+    "bytes": 3271088512,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "ibm-granite_granite-4.0-tiny-preview-IQ4_XS.gguf",
+    "bytes": 3652000480,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "ibm-granite_granite-4.0-tiny-preview-IQ4_NL.gguf",
+    "bytes": 3851689696,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q4_0.gguf",
+    "bytes": 3911458528,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q4_K_S.gguf",
+    "bytes": 3973979872,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q4_K_M.gguf",
+    "bytes": 4116041440,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_l",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q4_K_L.gguf",
+    "bytes": 4134328960,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q4_1.gguf",
+    "bytes": 4250478304,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q5_K_S.gguf",
+    "bytes": 4662980320,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q5_K_M.gguf",
+    "bytes": 4815560416,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_l",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q5_K_L.gguf",
+    "bytes": 4833847936,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q6_K.gguf",
+    "bytes": 5535768544,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_l",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q6_K_L.gguf",
+    "bytes": 5554056064,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "ibm-granite_granite-4.0-tiny-preview-Q8_0.gguf",
+    "bytes": 7103933056,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "ibm-granite_granite-4.0-tiny-preview-bf16.gguf",
+    "bytes": 13354143616,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-micro",
+  "gguf_repo": "ibm-granite/granite-4.0-micro-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 3402836480,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-micro-Q2_K.gguf",
+    "bytes": 1371438528,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-micro-Q3_K_S.gguf",
+    "bytes": 1566817728,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-micro-Q3_K_M.gguf",
+    "bytes": 1725578688,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-micro-Q3_K_L.gguf",
+    "bytes": 1864187328,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-micro-Q4_0.gguf",
+    "bytes": 1984609728,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-micro-Q4_K_S.gguf",
+    "bytes": 1998372288,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-micro-Q4_K_M.gguf",
+    "bytes": 2099502528,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-micro-Q4_1.gguf",
+    "bytes": 2181217728,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-micro-Q5_0.gguf",
+    "bytes": 2377825728,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-micro-Q5_K_S.gguf",
+    "bytes": 2377825728,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-micro-Q5_K_M.gguf",
+    "bytes": 2437012928,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-micro-Q5_1.gguf",
+    "bytes": 2574433728,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-micro-Q6_K.gguf",
+    "bytes": 2795617728,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-micro-Q8_0.gguf",
+    "bytes": 3619691968,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-micro-bf16.gguf",
+    "bytes": 6809656768,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-h-small",
+  "gguf_repo": "ibm-granite/granite-4.0-h-small-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 32207337984,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-h-small-Q2_K.gguf",
+    "bytes": 11779386016,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-h-small-Q3_K_S.gguf",
+    "bytes": 14053075616,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-h-small-Q3_K_M.gguf",
+    "bytes": 15360125600,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-h-small-Q3_K_L.gguf",
+    "bytes": 16475286176,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-h-small-Q4_0.gguf",
+    "bytes": 18274167456,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-h-small-Q4_K_S.gguf",
+    "bytes": 18421754528,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-h-small-Q4_K_M.gguf",
+    "bytes": 19476621984,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-h-small-Q4_1.gguf",
+    "bytes": 20260563616,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-h-small-Q5_0.gguf",
+    "bytes": 22246959776,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-h-small-Q5_K_S.gguf",
+    "bytes": 22246959776,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-h-small-Q5_K_M.gguf",
+    "bytes": 22866406048,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-h-small-Q5_1.gguf",
+    "bytes": 24233355936,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-h-small-Q6_K.gguf",
+    "bytes": 26468051616,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-h-small-Q8_0.gguf",
+    "bytes": 34264885920,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "granite-4.0-h-small-f16.gguf",
+    "bytes": 64446180288,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-h-tiny",
+  "gguf_repo": "ibm-granite/granite-4.0-h-tiny-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 6939037248,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-h-tiny-Q2_K.gguf",
+    "bytes": 2585986400,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-h-tiny-Q3_K_S.gguf",
+    "bytes": 3062452832,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-h-tiny-Q3_K_M.gguf",
+    "bytes": 3353039456,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-h-tiny-Q3_K_L.gguf",
+    "bytes": 3600962144,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-h-tiny-Q4_0.gguf",
+    "bytes": 3962938208,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-h-tiny-Q4_K_S.gguf",
+    "bytes": 3995771744,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-h-tiny-Q4_K_M.gguf",
+    "bytes": 4230976352,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-h-tiny-Q4_1.gguf",
+    "bytes": 4386696032,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-h-tiny-Q5_0.gguf",
+    "bytes": 4810453856,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-h-tiny-Q5_K_S.gguf",
+    "bytes": 4810453856,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-h-tiny-Q5_K_M.gguf",
+    "bytes": 4948534112,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-h-tiny-Q5_1.gguf",
+    "bytes": 5234211680,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-h-tiny-Q6_K.gguf",
+    "bytes": 5710939232,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-h-tiny-Q8_0.gguf",
+    "bytes": 7390331744,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-h-tiny-bf16.gguf",
+    "bytes": 13891206272,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-h-micro-base",
+  "gguf_repo": "ibm-granite/granite-4.0-h-micro-base-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 3191396096,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-h-micro-base-Q2_K.gguf",
+    "bytes": 1226241376,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-h-micro-base-Q3_K_S.gguf",
+    "bytes": 1459094880,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-h-micro-base-Q3_K_M.gguf",
+    "bytes": 1555465568,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-h-micro-base-Q3_K_L.gguf",
+    "bytes": 1637516640,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-h-micro-base-Q4_0.gguf",
+    "bytes": 1855509856,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-h-micro-base-Q4_K_S.gguf",
+    "bytes": 1866519904,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-h-micro-base-Q4_K_M.gguf",
+    "bytes": 1942558048,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-h-micro-base-Q4_1.gguf",
+    "bytes": 2042058080,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-h-micro-base-Q5_0.gguf",
+    "bytes": 2228606304,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-h-micro-base-Q5_K_S.gguf",
+    "bytes": 2228606304,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-h-micro-base-Q5_K_M.gguf",
+    "bytes": 2273449312,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-h-micro-base-Q5_1.gguf",
+    "bytes": 2415154528,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-h-micro-base-Q6_K.gguf",
+    "bytes": 2625021280,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-h-micro-base-Q8_0.gguf",
+    "bytes": 3397670240,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-h-micro-base-bf16.gguf",
+    "bytes": 6388569728,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-h-tiny-base",
+  "gguf_repo": "ibm-granite/granite-4.0-h-tiny-base-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 6939037248,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-h-tiny-base-Q2_K.gguf",
+    "bytes": 2585979936,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-h-tiny-base-Q3_K_S.gguf",
+    "bytes": 3062446368,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-h-tiny-base-Q3_K_M.gguf",
+    "bytes": 3353032992,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-h-tiny-base-Q3_K_L.gguf",
+    "bytes": 3600955680,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-h-tiny-base-Q4_0.gguf",
+    "bytes": 3962931744,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-h-tiny-base-Q4_K_S.gguf",
+    "bytes": 3995765280,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-h-tiny-base-Q4_K_M.gguf",
+    "bytes": 4230969888,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-h-tiny-base-Q4_1.gguf",
+    "bytes": 4386689568,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-h-tiny-base-Q5_0.gguf",
+    "bytes": 4810447392,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-h-tiny-base-Q5_K_S.gguf",
+    "bytes": 4810447392,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-h-tiny-base-Q5_K_M.gguf",
+    "bytes": 4948527648,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-h-tiny-base-Q5_1.gguf",
+    "bytes": 5234205216,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-h-tiny-base-Q6_K.gguf",
+    "bytes": 5710932768,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-h-tiny-base-Q8_0.gguf",
+    "bytes": 7390325280,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-h-tiny-base-bf16.gguf",
+    "bytes": 13891199808,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-micro-base",
+  "gguf_repo": "ibm-granite/granite-4.0-micro-base-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 3402836480,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-micro-base-Q2_K.gguf",
+    "bytes": 1371432064,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-micro-base-Q3_K_S.gguf",
+    "bytes": 1566811264,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-micro-base-Q3_K_M.gguf",
+    "bytes": 1725572224,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-micro-base-Q3_K_L.gguf",
+    "bytes": 1864180864,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-micro-base-Q4_0.gguf",
+    "bytes": 1984603264,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-micro-base-Q4_K_S.gguf",
+    "bytes": 1998365824,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-micro-base-Q4_K_M.gguf",
+    "bytes": 2099496064,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-micro-base-Q4_1.gguf",
+    "bytes": 2181211264,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-micro-base-Q5_0.gguf",
+    "bytes": 2377819264,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-micro-base-Q5_K_S.gguf",
+    "bytes": 2377819264,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-micro-base-Q5_K_M.gguf",
+    "bytes": 2437006464,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-micro-base-Q5_1.gguf",
+    "bytes": 2574427264,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-micro-base-Q6_K.gguf",
+    "bytes": 2795611264,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-micro-base-Q8_0.gguf",
+    "bytes": 3619685504,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-micro-base-bf16.gguf",
+    "bytes": 6809650304,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-h-1b",
+  "gguf_repo": "ibm-granite/granite-4.0-h-1b-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 1461538368,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-h-1b-Q2_K.gguf",
+    "bytes": 588928736,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-h-1b-Q3_K_S.gguf",
+    "bytes": 694789088,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-h-1b-Q3_K_M.gguf",
+    "bytes": 731653088,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-h-1b-Q3_K_L.gguf",
+    "bytes": 762913760,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-h-1b-Q4_0.gguf",
+    "bytes": 868316384,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-h-1b-Q4_K_S.gguf",
+    "bytes": 872641760,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-h-1b-Q4_K_M.gguf",
+    "bytes": 901162208,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-h-1b-Q4_1.gguf",
+    "bytes": 949976288,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-h-1b-Q5_0.gguf",
+    "bytes": 1031636192,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-h-1b-Q5_K_S.gguf",
+    "bytes": 1031636192,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-h-1b-Q5_K_M.gguf",
+    "bytes": 1048556768,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-h-1b-Q5_1.gguf",
+    "bytes": 1113296096,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-h-1b-Q6_K.gguf",
+    "bytes": 1205163488,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-h-1b-Q8_0.gguf",
+    "bytes": 1558926560,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-h-1b-bf16.gguf",
+    "bytes": 2928332288,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-h-1b-base",
+  "gguf_repo": "ibm-granite/granite-4.0-h-1b-base-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 1461538368,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-h-1b-base-Q2_K.gguf",
+    "bytes": 588922016,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-h-1b-base-Q3_K_S.gguf",
+    "bytes": 694782368,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-h-1b-base-Q3_K_M.gguf",
+    "bytes": 731646368,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-h-1b-base-Q3_K_L.gguf",
+    "bytes": 762907040,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-h-1b-base-Q4_0.gguf",
+    "bytes": 868309664,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-h-1b-base-Q4_K_S.gguf",
+    "bytes": 872635040,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-h-1b-base-Q4_K_M.gguf",
+    "bytes": 901155488,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-h-1b-base-Q4_1.gguf",
+    "bytes": 949969568,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-h-1b-base-Q5_0.gguf",
+    "bytes": 1031629472,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-h-1b-base-Q5_K_S.gguf",
+    "bytes": 1031629472,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-h-1b-base-Q5_K_M.gguf",
+    "bytes": 1048550048,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-h-1b-base-Q5_1.gguf",
+    "bytes": 1113289376,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-h-1b-base-Q6_K.gguf",
+    "bytes": 1205156768,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-h-1b-base-Q8_0.gguf",
+    "bytes": 1558919840,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-h-1b-base-bf16.gguf",
+    "bytes": 2928325568,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-h-350m",
+  "gguf_repo": "ibm-granite/granite-4.0-h-350m-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 340332224,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-h-350m-Q2_K.gguf",
+    "bytes": 159883936,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-h-350m-Q3_K_S.gguf",
+    "bytes": 181154848,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-h-350m-Q3_K_M.gguf",
+    "bytes": 188699680,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-h-350m-Q3_K_L.gguf",
+    "bytes": 194941984,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-h-350m-Q4_0.gguf",
+    "bytes": 216073120,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-h-350m-Q4_K_S.gguf",
+    "bytes": 216957856,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-h-350m-Q4_K_M.gguf",
+    "bytes": 222662560,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-h-350m-Q4_1.gguf",
+    "bytes": 232505248,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-h-350m-Q5_0.gguf",
+    "bytes": 248937376,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-h-350m-Q5_K_S.gguf",
+    "bytes": 248937376,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-h-350m-Q5_K_M.gguf",
+    "bytes": 252331936,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-h-350m-Q5_1.gguf",
+    "bytes": 265369504,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-h-350m-Q6_K.gguf",
+    "bytes": 283855648,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-h-350m-Q8_0.gguf",
+    "bytes": 366195616,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-h-350m-bf16.gguf",
+    "bytes": 684931200,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-h-350m-base",
+  "gguf_repo": "ibm-granite/granite-4.0-h-350m-base-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 340332224,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-h-350m-base-Q2_K.gguf",
+    "bytes": 159877216,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-h-350m-base-Q3_K_S.gguf",
+    "bytes": 181148128,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-h-350m-base-Q3_K_M.gguf",
+    "bytes": 188692960,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-h-350m-base-Q3_K_L.gguf",
+    "bytes": 194935264,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-h-350m-base-Q4_0.gguf",
+    "bytes": 216066400,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-h-350m-base-Q4_K_S.gguf",
+    "bytes": 216951136,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-h-350m-base-Q4_K_M.gguf",
+    "bytes": 222655840,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-h-350m-base-Q4_1.gguf",
+    "bytes": 232498528,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-h-350m-base-Q5_0.gguf",
+    "bytes": 248930656,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-h-350m-base-Q5_K_S.gguf",
+    "bytes": 248930656,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-h-350m-base-Q5_K_M.gguf",
+    "bytes": 252325216,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-h-350m-base-Q5_1.gguf",
+    "bytes": 265362784,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-h-350m-base-Q6_K.gguf",
+    "bytes": 283848928,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-h-350m-base-Q8_0.gguf",
+    "bytes": 366188896,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-h-350m-base-bf16.gguf",
+    "bytes": 684924480,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-1b",
+  "gguf_repo": "ibm-granite/granite-4.0-1b-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 1631750144,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-1b-Q2_K.gguf",
+    "bytes": 701699840,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-1b-Q3_K_S.gguf",
+    "bytes": 785585920,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-1b-Q3_K_M.gguf",
+    "bytes": 860362496,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-1b-Q3_K_L.gguf",
+    "bytes": 926160640,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-1b-Q4_0.gguf",
+    "bytes": 974984960,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-1b-Q4_K_S.gguf",
+    "bytes": 980752128,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-1b-Q4_K_M.gguf",
+    "bytes": 1023645440,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-1b-Q4_1.gguf",
+    "bytes": 1064113920,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-1b-Q5_0.gguf",
+    "bytes": 1153242880,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-1b-Q5_K_S.gguf",
+    "bytes": 1153242880,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-1b-Q5_K_M.gguf",
+    "bytes": 1178310400,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-1b-Q5_1.gguf",
+    "bytes": 1242371840,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-1b-Q6_K.gguf",
+    "bytes": 1342641920,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-1b-Q8_0.gguf",
+    "bytes": 1737791232,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-1b-bf16.gguf",
+    "bytes": 3267401472,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-1b-base",
+  "gguf_repo": "ibm-granite/granite-4.0-1b-base-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 1631750144,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-1b-base-Q2_K.gguf",
+    "bytes": 701693152,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-1b-base-Q3_K_S.gguf",
+    "bytes": 785579232,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-1b-base-Q3_K_M.gguf",
+    "bytes": 860355808,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-1b-base-Q3_K_L.gguf",
+    "bytes": 926153952,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-1b-base-Q4_0.gguf",
+    "bytes": 974978272,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-1b-base-Q4_K_S.gguf",
+    "bytes": 980745440,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-1b-base-Q4_K_M.gguf",
+    "bytes": 1023638752,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-1b-base-Q4_1.gguf",
+    "bytes": 1064107232,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-1b-base-Q5_0.gguf",
+    "bytes": 1153236192,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-1b-base-Q5_K_S.gguf",
+    "bytes": 1153236192,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-1b-base-Q5_K_M.gguf",
+    "bytes": 1178303712,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-1b-base-Q5_1.gguf",
+    "bytes": 1242365152,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-1b-base-Q6_K.gguf",
+    "bytes": 1342635232,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-1b-base-Q8_0.gguf",
+    "bytes": 1737784544,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-1b-base-bf16.gguf",
+    "bytes": 3267394784,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-350m",
+  "gguf_repo": "ibm-granite/granite-4.0-350m-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 352379904,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-350m-Q2_K.gguf",
+    "bytes": 180645280,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-350m-Q3_K_S.gguf",
+    "bytes": 195325344,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-350m-Q3_K_M.gguf",
+    "bytes": 208326048,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-350m-Q3_K_L.gguf",
+    "bytes": 219925920,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-350m-Q4_0.gguf",
+    "bytes": 228470176,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-350m-Q4_K_S.gguf",
+    "bytes": 229387680,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-350m-Q4_K_M.gguf",
+    "bytes": 236985760,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-350m-Q4_1.gguf",
+    "bytes": 244067744,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-350m-Q5_0.gguf",
+    "bytes": 259665312,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-350m-Q5_K_S.gguf",
+    "bytes": 259665312,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-350m-Q5_K_M.gguf",
+    "bytes": 264052128,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-350m-Q5_1.gguf",
+    "bytes": 275262880,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-350m-Q6_K.gguf",
+    "bytes": 292810144,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-350m-Q8_0.gguf",
+    "bytes": 378138016,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-350m-bf16.gguf",
+    "bytes": 708439456,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-4.0-350m-base",
+  "gguf_repo": "ibm-granite/granite-4.0-350m-base-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 352379904,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-4.0-350m-base-Q2_K.gguf",
+    "bytes": 180638592,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-4.0-350m-base-Q3_K_S.gguf",
+    "bytes": 195318656,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-4.0-350m-base-Q3_K_M.gguf",
+    "bytes": 208319360,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-4.0-350m-base-Q3_K_L.gguf",
+    "bytes": 219919232,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "granite-4.0-350m-base-Q4_0.gguf",
+    "bytes": 228463488,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-4.0-350m-base-Q4_K_S.gguf",
+    "bytes": 229380992,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-4.0-350m-base-Q4_K_M.gguf",
+    "bytes": 236979072,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "granite-4.0-350m-base-Q4_1.gguf",
+    "bytes": 244061056,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "granite-4.0-350m-base-Q5_0.gguf",
+    "bytes": 259658624,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-4.0-350m-base-Q5_K_S.gguf",
+    "bytes": 259658624,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-4.0-350m-base-Q5_K_M.gguf",
+    "bytes": 264045440,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "granite-4.0-350m-base-Q5_1.gguf",
+    "bytes": 275256192,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-4.0-350m-base-Q6_K.gguf",
+    "bytes": 292803456,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-4.0-350m-base-Q8_0.gguf",
+    "bytes": 378131328,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "granite-4.0-350m-base-bf16.gguf",
+    "bytes": 708432768,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "ibm-granite/granite-guardian-4.0-3b-toxicity-ja",
+  "gguf_repo": "mradermacher/granite-guardian-4.0-3b-toxicity-ja-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 3402836480,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.Q2_K.gguf",
+    "bytes": 1371439488,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.Q3_K_S.gguf",
+    "bytes": 1566818688,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.Q3_K_M.gguf",
+    "bytes": 1725579648,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.Q3_K_L.gguf",
+    "bytes": 1864188288,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.IQ4_XS.gguf",
+    "bytes": 1910882688,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.Q4_K_S.gguf",
+    "bytes": 1998373248,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.Q4_K_M.gguf",
+    "bytes": 2099503488,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.Q5_K_S.gguf",
+    "bytes": 2377826688,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.Q5_K_M.gguf",
+    "bytes": 2437013888,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.Q6_K.gguf",
+    "bytes": 2795618688,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.Q8_0.gguf",
+    "bytes": 3619692928,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "granite-guardian-4.0-3b-toxicity-ja.f16.gguf",
+    "bytes": 6809657728,
+    "shards": 1
+   }
+  ]
  }
 ]

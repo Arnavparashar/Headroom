@@ -817,3 +817,48 @@ def test_messages_are_strings_that_remember_their_kind():
     assert kind_of(gguf.warnings[0]) == WARNING and "No GGUF Q4_K_M file" in gguf.warnings[0]
     real = model_weight_bytes(toy(gguf_files={"Q4_K_M": GGUF_FILE}), FORMATS["Q4_K_M"])
     assert kind_of(real.warnings[0]) == ASSUMPTION
+
+
+# --------------------------------------------------------------------- Tier B families
+# Weight memory is the whole checkpoint (the vision encoder included, since servers load it);
+# the KV cache comes from the text decoder only.
+
+def test_qwen_vl_text_decoders():
+    # Qwen2-VL-7B and Qwen2.5-VL-7B: 28 full layers x (2 x 4 KV heads x 128) = 28 x 1,024 = 28,672.
+    # Their hub configs are flat, and use_sliding_window is false although sliding_window is 32,768.
+    assert per_token("qwen2_vl_7b") == per_token("qwen2_5_vl_7b") == 28 * 1_024 == 28_672
+    assert kv_elements(fixture_record("qwen2_vl_7b"), 4_096).value == 28_672 * 4_096 == 117_440_512
+    # Qwen3-VL-8B: 36 x (2 x 8 x 128) = 36 x 2,048 = 73,728.
+    assert per_token("qwen3_vl_8b") == 36 * 2_048 == 73_728
+    # Qwen3-VL-235B-A22B: 94 x (2 x 4 x 128) = 94 x 1,024 = 96,256.
+    assert per_token("qwen3_vl_235b_a22b") == 94 * 1_024 == 96_256
+
+
+def test_granite_4_hybrid_counts_only_its_four_attention_layers():
+    # granite-4.0-h-micro: layers 5, 15, 25 and 35 are attention (8 KV heads x head_dim 64 =
+    # 2 x 8 x 64 = 1,024 each); the other 36 are Mamba layers with a fixed state that is not counted.
+    micro = kv_elements(fixture_record("granite_4_0_h_micro"), 1_024)
+    assert micro.value == 4 * 1_024 * 1_024 == 4_194_304
+    assert micro.exactness == APPROXIMATE and "fixed-size state" in micro.warnings[0]
+    # granite-4.0-h-small: head_dim 4,096 / 32 = 128, so 4 x (2 x 8 x 128) = 8,192 per token.
+    assert per_token("granite_4_0_h_small") == 4 * 2_048 == 8_192
+
+
+def test_nemotron_nas_layers_have_their_own_kv_heads_or_none():
+    # Super-49B: 49 attention layers of 8 KV heads (64 heads / n_heads_in_group 8) x head_dim 128,
+    # i.e. 2 x 8 x 128 = 2,048 each; the other 31 layers have no attention and no cache.
+    assert per_token("nemotron_nas_super_49b") == 49 * 2_048 == 100_352
+    # Ultra-253B: 64 attention layers (128 heads / 16 = 8 KV heads), 98 without: 64 x 2,048.
+    assert per_token("nemotron_nas_ultra_253b") == 64 * 2_048 == 131_072
+    # 51B-Instruct: 44 layers with 8 KV heads (2,048), 1 with 4 (1,024), 6 with 2 (512), 3 with 1 (256);
+    # 8 layers have no attention and 18 replace it with a linear layer, neither of which has a cache.
+    assert per_token("nemotron_nas_51b") == 44 * 2_048 + 1 * 1_024 + 6 * 512 + 3 * 256 == 94_976
+    assert kv_elements(fixture_record("nemotron_nas_51b"), 1_000).exactness == EXACT
+
+
+def test_nemotron_nas_kv_heads_split_each_group_by_its_own_count():
+    # Tensor parallelism over 2: the 8-head layers split to 4 each, the 1-head layers are replicated.
+    model = fixture_record("nemotron_nas_51b")
+    assert tensor_parallel_problem(model, 2) is None
+    one = kv_bytes(kv_elements(model, 1_000), 1, 16)
+    assert one.value == 94_976 * 1_000 * 2

@@ -516,3 +516,95 @@ def test_deepseek_v2_is_mla_without_an_indexer():
     }
     with pytest.raises(UnsupportedArchitecture, match="num_experts_per_tok"):
         normalize({k: v for k, v in load("deepseek_v2_lite").items() if k != "num_experts_per_tok"})
+
+
+# --------------------------------------------------------------------- Tier B families
+
+def test_flat_qwen2_vl_configs_are_read_as_their_text_decoder():
+    # Hub configs are flat; transformers splits them into a text_config (configuration_qwen2_vl.py:169-177).
+    for name, window_layers in (("qwen2_vl_7b", 28), ("qwen2_5_vl_7b", 28)):
+        fields, warnings = normalize(load(name))
+        check(fields, num_layers=28, num_attention_heads=28, num_kv_heads=4, head_dim=128, multimodal=True,
+              attention_layers=[FULL] * window_layers, rope_scaling=None)   # "mrope" is not scaling
+        assert warnings == []
+    assert normalize(load("qwen2_vl_7b"))[0]["text_model_type"] == "qwen2_vl_text"
+    assert normalize(load("qwen2_5_vl_7b"))[0]["text_model_type"] == "qwen2_5_vl_text"
+
+
+def test_qwen2_vl_sliding_window_only_when_switched_on():
+    config = load("qwen2_vl_7b")
+    assert set(layer["type"] for layer in normalize(config)[0]["attention_layers"]) == {"full"}
+    # With use_sliding_window on, layers from max_window_layers (here 20) on slide
+    # (configuration_qwen2_vl.py:113-121).
+    on = normalize({**config, "use_sliding_window": True, "max_window_layers": 20})[0]["attention_layers"]
+    assert on == [FULL] * 20 + [sliding(32768)] * 8
+    # A declared "sliding_attention" with the switch off is refused, not guessed.
+    declared = normalize({**config, "layer_types": ["sliding_attention"] * 28})[0]["attention_layers"]
+    assert declared[0]["type"] == "unknown"
+
+
+def test_qwen3_vl_nested_text_configs():
+    dense = normalize(load("qwen3_vl_8b"))[0]
+    check(dense, text_model_type="qwen3_vl_text", num_layers=36, num_kv_heads=8, head_dim=128, multimodal=True,
+          max_position_embeddings=262144, moe=None)
+    moe = normalize(load("qwen3_vl_235b_a22b"))[0]
+    check(moe["moe"], num_experts=128, experts_per_token=8, expert_intermediate_size=1536,
+          num_moe_layers=94, matrices_per_expert=3, num_shared_experts=0)
+    assert moe["text_model_type"] == "qwen3_vl_moe_text" and set(l["type"] for l in moe["attention_layers"]) == {"full"}
+
+
+def test_a_qwen3_vl_config_with_a_window_key_is_refused_not_guessed():
+    config = load("qwen3_vl_8b")
+    config["text_config"]["sliding_window"] = 4096
+    assert normalize(config)[0]["attention_layers"][0]["type"] == "unknown"
+
+
+def test_granitemoehybrid_layer_names_are_the_legacy_ones_transformers_remaps():
+    # configuration_utils.py:93-99: "mamba" -> "linear_attention", "attention" -> "full_attention".
+    fields, warnings = normalize(load("granite_4_0_h_micro"))
+    types = [layer["type"] for layer in fields["attention_layers"]]
+    assert types.count("full") == 4 and types.count("linear_or_recurrent") == 36
+    assert [i for i, t in enumerate(types) if t == "full"] == [5, 15, 25, 35]
+    check(fields, num_kv_heads=8, head_dim=64, moe=None)       # num_local_experts is 0: shared MLP only
+    new_names = normalize({**load("granite_4_0_h_micro"), "layer_types": ["linear_attention", "full_attention"] * 20})[0]
+    assert [l["type"] for l in new_names["attention_layers"][:2]] == ["linear_or_recurrent", "full"]
+
+
+def test_granitemoehybrid_experts_and_defaults():
+    fields = normalize(load("granite_4_0_h_small"))[0]
+    # 72 experts of intermediate_size 768, 10 per token, one shared MLP of 1,536, in all 40 layers.
+    check(fields["moe"], num_experts=72, experts_per_token=10, expert_intermediate_size=768,
+          num_shared_experts=1, shared_expert_intermediate_size=1536, num_moe_layers=40, matrices_per_expert=3)
+    # No layer_types: every layer is Mamba (configuration_granitemoehybrid.py:116-117).
+    config = load("granite_4_0_h_micro")
+    del config["layer_types"]
+    assert set(l["type"] for l in normalize(config)[0]["attention_layers"]) == {"linear_or_recurrent"}
+    # The alias layers_block_type is read like layer_types.
+    config["layers_block_type"] = ["attention"] * 40
+    assert normalize(config)[0]["attention_layers"] == [FULL] * 40
+
+
+def test_nemotron_nas_reads_block_configs():
+    fields, warnings = normalize(load("nemotron_nas_super_49b"))
+    check(fields, num_layers=80, num_attention_heads=64, num_kv_heads=8, head_dim=128)
+    types = [l["type"] for l in fields["attention_layers"]]
+    assert types.count("full") == 49 and types.count("no_cache") == 31 and "unknown" not in types
+    assert warnings == []
+    # 51B: layers with their own head count carry it; replace_with_linear has no cache.
+    layers = normalize(load("nemotron_nas_51b"))[0]["attention_layers"]
+    assert sorted(l.get("num_kv_heads") for l in layers if l["type"] == "full" and "num_kv_heads" in l) == [1, 1, 1, 2, 2, 2, 2, 2, 2, 4]
+    assert sum(l["type"] == "no_cache" for l in layers) == 26
+
+
+def test_nemotron_nas_windows_and_bad_groups_are_not_guessed():
+    config = load("nemotron_nas_super_49b")
+    attention = next(b["attention"] for b in config["block_configs"] if not b["attention"]["no_op"])
+    attention["window_length"] = 1024
+    assert sum(l["type"] == "unknown" for l in normalize(config)[0]["attention_layers"]) >= 1
+    broken = load("nemotron_nas_super_49b")
+    next(b["attention"] for b in broken["block_configs"] if not b["attention"]["no_op"])["n_heads_in_group"] = 7
+    assert any("does not divide" in l.get("reason", "") for l in normalize(broken)[0]["attention_layers"])
+    short = load("nemotron_nas_super_49b")
+    short["block_configs"] = short["block_configs"][:10]
+    with pytest.raises(UnsupportedArchitecture, match="block_configs"):
+        normalize(short)
