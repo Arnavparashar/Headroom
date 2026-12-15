@@ -16,6 +16,8 @@ from huggingface_hub.errors import (
     RemoteEntryNotFoundError,
 )
 
+from .params import is_packed_tensor, is_vision_tensor
+
 ATTEMPTS = 6
 BACKOFF_SECONDS = 2.0
 MAX_WAIT_SECONDS = 30.0
@@ -134,6 +136,33 @@ class Hub:
             for file in metadata.files_metadata.values()
             for name, info in file.tensors.items()
         }
+
+    def vision_params(self, repo_id: str) -> tuple[int, bool]:
+        """(parameters in vision-side tensors, whether any of them is packed) from the headers.
+
+        Names follow scraper.params.VISION_PREFIXES. Raises if the headers cannot be read;
+        returns (0, False) when the checkpoint holds no such tensor.
+        """
+        try:
+            index = with_retry(
+                lambda: hf_hub_download(repo_id, "model.safetensors.index.json", token=self.token)
+            )
+        except RemoteEntryNotFoundError:
+            files = ["model.safetensors"]
+        else:
+            weight_map = json.loads(Path(index).read_text(encoding="utf-8"))["weight_map"]
+            files = sorted({f for name, f in weight_map.items() if is_vision_tensor(name)})
+
+        total, packed = 0, False
+        for filename in files:
+            header = with_retry(
+                lambda: self.api.parse_safetensors_file_metadata(repo_id, filename)
+            )
+            for name, tensor in header.tensors.items():
+                if is_vision_tensor(name):
+                    total += math.prod(tensor.shape)
+                    packed = packed or is_packed_tensor(name)
+        return total, packed
 
     def mtp_params(self, repo_id: str, num_layers: int) -> int:
         """Parameters stored in layers past num_hidden_layers, or under an `mtp.` prefix.

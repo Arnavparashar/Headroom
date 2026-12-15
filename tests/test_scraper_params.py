@@ -311,5 +311,98 @@ def test_a_declared_mtp_layer_with_no_stored_tensors_means_nothing_to_include():
     assert "stores no MTP tensors" in record["warnings"][0]
     # And the active-parameter formula takes it as measured: nothing to subtract.
     fields = {**fixture_fields("qwen3_5_35b_a3b")}
-    active, _, reason = active_params(35_107_181_936, True, fields, 0)
+    active, _, reason = active_params(35_107_181_936, True, fields, 0, 0)  # multimodal: vision measured as 0
     assert reason is None and active is not None
+
+
+# ----------------------------------------------- vision encoder: in the weights, not in the active parameters
+
+DATA_DIR = Path(__file__).parent.parent / "data"
+
+
+def test_vision_tensors_are_recognised_by_prefix():
+    from scraper.params import is_packed_tensor, is_vision_tensor
+    for name in ("visual.blocks.0.attn.qkv.weight", "model.visual.merger.mlp.0.weight",
+                 "vision_tower.vision_model.embeddings.patch_embedding.weight",
+                 "model.vision_tower.encoder.layers.0.mlp.fc1.weight", "multi_modal_projector.linear_1.weight",
+                 "model.embed_vision.embedding_projection.weight", "mlp1.1.weight", "image_newline"):
+        assert is_vision_tensor(name), name
+    for name in ("model.language_model.layers.0.mlp.up_proj.weight", "lm_head.weight", "model.embed_tokens.weight",
+                 "model.layers.0.self_attn.q_proj.weight", "visualizer.weight", "mtp.fc.weight"):
+        assert not is_vision_tensor(name), name
+    assert is_packed_tensor("visual.blocks.0.attn.qkv.qweight") and not is_packed_tensor("visual.patch_embed.weight")
+
+
+def test_vision_params_are_summed_from_headers(monkeypatch, tmp_path):
+    import scraper.hub as hub_module
+    from types import SimpleNamespace
+
+    names = {
+        "model.language_model.layers.0.mlp.w": [100], "visual.blocks.0.attn.qkv.weight": [3, 4],
+        "visual.merger.mlp.0.bias": [5], "lm_head.weight": [7],
+    }
+    header = SimpleNamespace(tensors={n: SimpleNamespace(shape=s) for n, s in names.items()})
+    api = SimpleNamespace(parse_safetensors_file_metadata=lambda repo, filename: header)
+    hub = hub_module.Hub.__new__(hub_module.Hub)
+    hub.token, hub.api = False, api
+    index = tmp_path / "model.safetensors.index.json"
+    index.write_text(json.dumps({"weight_map": {n: "f.safetensors" for n in names}}), encoding="utf-8")
+    monkeypatch.setattr(hub_module, "hf_hub_download", lambda *a, **k: str(index))
+    assert hub.vision_params("a/b") == (3 * 4 + 5, False)         # 17; the language model is not counted
+    names["visual.blocks.0.attn.qkv.qweight"] = [2]
+    header.tensors["visual.blocks.0.attn.qkv.qweight"] = SimpleNamespace(shape=[2])
+    assert hub.vision_params("a/b")[1] is True
+
+
+def test_active_params_leave_out_the_vision_encoder_but_a_missing_measurement_blocks_them():
+    dense = {"num_nextn_predict_layers": 0, "moe": None, "hidden_size": 8, "multimodal": True}
+    assert active_params(1_000, True, dense, None, 120) == (880, False, None)
+    assert active_params(1_000, True, dense, None, None) == (None, False, "vision encoder size could not be measured")
+    # Not multimodal: no vision term is needed.
+    assert active_params(1_000, True, {**dense, "multimodal": False}, None, None) == (1_000, False, None)
+    # With experts: the encoder comes off before the inactive experts do.
+    moe = {"num_experts": 8, "experts_per_token": 2, "matrices_per_expert": 3, "expert_intermediate_size": 5,
+           "num_moe_layers": 4, "expert_input_size": None}
+    inactive = (8 - 2) * 3 * 8 * 5 * 4                                  # 2,880
+    assert active_params(10_000, True, {**dense, "moe": moe}, None, 400) == (10_000 - 400 - inactive, True, None)
+
+
+def test_real_vision_language_records_exclude_their_encoder():
+    """Qwen2-VL-7B-Instruct, checked against its published architecture, not against our own code.
+
+    Vision tower (vision_config: embed_dim 1280, depth 32, mlp ratio 4, patch 14, temporal patch 2,
+    merger to the 3,584-wide language model), by hand:
+      patch embedding (3 x 2 x 14 x 14 x 1280, no bias)                         1,505,280
+      one block: two LayerNorms 2 x 2,560, qkv 1280 x 3840 + 3840, proj 1280 x 1280 + 1280,
+        fc1 1280 x 5120 + 5120, fc2 5120 x 1280 + 1280                          19,677,440
+      32 blocks                                                                629,678,080
+      merger: LayerNorm 2,560, Linear 5120 x 5120 + 5120, Linear 5120 x 3584 + 3584   44,575,744
+      vision encoder                                                           675,759,104
+    The Hub's total is 8,291,375,616, so the language model is 8,291,375,616 - 675,759,104 =
+    7,615,616,512, which is Qwen2-7B's size."""
+    block = 2 * 2_560 + (1_280 * 3_840 + 3_840) + (1_280 * 1_280 + 1_280) + (1_280 * 5_120 + 5_120) + (5_120 * 1_280 + 1_280)
+    assert block == 19_677_440
+    merger = 2_560 + (5_120 * 5_120 + 5_120) + (5_120 * 3_584 + 3_584)
+    vision = 3 * 2 * 14 * 14 * 1_280 + 32 * block + merger
+    assert vision == 675_759_104
+    models = {m["repo_id"]: m for m in json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))}
+    qwen = models["Qwen/Qwen2-VL-7B-Instruct"]
+    assert qwen["param_count"] == 8_291_375_616 and qwen["vision_params"] == vision
+    assert qwen["active_params"] == 8_291_375_616 - vision == 7_615_616_512 and qwen["active_params_estimated"] is False
+    # Qwen2.5-VL-7B-Instruct has the same language model.
+    assert models["Qwen/Qwen2.5-VL-7B-Instruct"]["active_params"] == 7_615_616_512
+    # Qwen3-VL-30B-A3B: the vision encoder used to inflate the active count to 3.89B and trigger the "A3B" warning.
+    moe = models["Qwen/Qwen3-VL-30B-A3B-Instruct"]
+    assert moe["active_params"] == 3_353_032_704 and moe["vision_params"] == 538_631_408
+    assert not any("differ by more than" in w for w in moe["warnings"])
+
+
+def test_the_decode_ceiling_reads_only_the_language_model():
+    from engine.formats import FORMATS
+    from engine.memory import active_weight_bytes, model_weight_bytes
+    models = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
+    qwen = next(m for m in models if m["repo_id"] == "Qwen/Qwen2-VL-7B-Instruct")
+    bf16 = FORMATS["BF16"]
+    # Weights keep the whole checkpoint: 8,291,375,616 x 2 bytes. A decode step reads 7,615,616,512 x 2.
+    assert model_weight_bytes(qwen, bf16).value == 8_291_375_616 * 2
+    assert active_weight_bytes(qwen, bf16).value == 7_615_616_512 * 2

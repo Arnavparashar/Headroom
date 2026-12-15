@@ -877,3 +877,14 @@ def test_falcon_h1_counts_its_attention_kv_and_is_labelled_like_granite_hybrid()
     assert falcon.warnings[0] == granite.warnings[0] and "fixed-size state" in falcon.warnings[0]
     # Tensor parallelism uses the layer's KV heads (2): two GPUs hold one head each, four would replicate.
     assert tensor_parallel_problem(fixture_record("falcon_h1_7b"), 2) is None
+
+
+def test_gguf_active_share_of_a_vision_language_model_is_of_the_text_parameters():
+    # The real GGUF file is the text model only. 1,000 parameters of which 200 are the vision encoder,
+    # 400 active: the file's active share is 400 / (1,000 - 200) = 0.5, not 400 / 1,000.
+    from engine.memory import active_weight_bytes
+    model = record(param_count=1000, active_params=400, vision_params=200,
+                   gguf_files={"Q4_K_M": GGUF_FILE})
+    result = active_weight_bytes(model, FORMATS["Q4_K_M"])
+    assert result.value == 600_000 * 400 / 800 == 300_000
+    assert "language-model parameters" in result.warnings[0]

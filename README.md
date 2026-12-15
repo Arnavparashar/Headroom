@@ -268,11 +268,20 @@ prediction.
 
 - Bandwidth is `memory_bandwidth_gbps x 1e9`.
 - Active parameters, for MoE:
-  `(total - MTP) - (experts - experts_per_token) x matrices x expert_input_size x expert_intermediate_size x moe_layers`.
+  `(total - MTP - vision) - (experts - experts_per_token) x matrices x expert_input_size x expert_intermediate_size x moe_layers`.
   `matrices` is 3 (gate, up, down), or 2 for Nemotron-H whose experts have no
   gate; `expert_input_size` is `hidden_size`, or `moe_latent_size` for
   Nemotron-H's latent MoE. This is an estimate. Gemma 4 models with per-layer
   input embeddings get no estimate (their lookup table is not read in full).
+- Vision-language models: the vision encoder and the projector into the language model stay
+  in the weight memory (servers load them) but are left out of the active parameters,
+  because they run only while an image is read, not in a decode step. `vision_params` is
+  measured from the safetensors tensor headers (names in `scraper/params.py`
+  `VISION_PREFIXES`, taken from the 191 multimodal repositories); if the vision tensors
+  are in a packed quantization or the headers cannot be read, the model has no active
+  count rather than a guess. A model's real GGUF file is the text model only, so its
+  active share is taken of the parameters outside the encoder. Audio encoders are not
+  separated out. `python -m scraper --rebuild multimodal` re-measures them.
 - The KV read is the GPU's KV heads for normal attention, and the whole cache
   for MLA.
 - With DeepSeek Sparse Attention one step reads the latent cache for

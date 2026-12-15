@@ -39,6 +39,8 @@ def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, r
         "quant_method": None,
         "mtp_params": None,
         "unloaded_params": None,
+        "vision_params": None,
+        "vision_params_reason": None,
         "active_params": None,
         "active_params_estimated": False,
         "active_params_reason": None,
@@ -68,6 +70,7 @@ def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, r
         record["param_count_reliable"],
         record if record["status"] == "ok" else None,
         record["mtp_params"],
+        record["vision_params"],
     )
     if active is not None and record["status"] == "ok":
         blocked = active_params_blocker(record["text_model_type"], find_text_config(config)[0])
@@ -151,8 +154,27 @@ def _add_config(hub: Hub, record: dict, config: dict) -> None:
         record["warnings"].append(
             "Multimodal model: parameter count includes vision/audio encoder weights."
         )
+    if fields["multimodal"] and record["param_count"] is not None and record["param_count_reliable"]:
+        _add_vision(hub, record)
     if fields["num_nextn_predict_layers"] > 0 and record["param_count"] is not None:
         _add_mtp(hub, record, text)
+
+
+def _add_vision(hub: Hub, record: dict) -> None:
+    """Measure the vision-side parameters, which stay in weight memory but are not read per token."""
+    try:
+        count, packed = hub.vision_params(record["repo_id"])
+    except Exception as error:
+        record["vision_params_reason"] = f"tensor headers could not be read: {classify_error(error)[1]}"
+        record["warnings"].append(f"Vision encoder size not measured: {record['vision_params_reason']}")
+        return
+    if packed:
+        record["vision_params_reason"] = "vision tensors are stored in a packed quantization"
+        record["warnings"].append(
+            "Vision encoder size not measured: its tensors are packed, so their shapes are not parameter counts."
+        )
+        return
+    record["vision_params"] = count
 
 
 def _drop_unloaded(hub: Hub, record: dict, config: dict, text: dict) -> None:

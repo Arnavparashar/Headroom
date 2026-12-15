@@ -380,7 +380,10 @@ function renderModel() {
     ? params(model.param_count) : missing(model.param_count_reason));
   row("Active parameters", model.active_params
     ? el("span", null, params(model.active_params), " ",
-      model.active_params_estimated ? badge("approximate") : null)
+      model.active_params_estimated ? badge("approximate") : null,
+      model.vision_params
+        ? el("span", { class: "reason" }, ` without the vision encoder (${whole(model.vision_params)}): it runs only while an image is read, not per token`)
+        : null)
     : missing(model.active_params_reason));
   row("Context window", model.max_position_embeddings
     ? `${whole(model.max_position_embeddings)} tokens` : missing("not in the record"));

@@ -129,6 +129,34 @@ def unloaded_tensors(
     return excluded, warnings
 
 
+# Tensors of the vision side of a vision-language model: the image encoder and whatever carries
+# its output into the language model. They run once per image during prefill and never in a
+# decode step, so they stay in the weight memory but not in the active parameters. The names are
+# those found in the 191 multimodal repositories of data/models.json (tensor names from their
+# safetensors indexes); a tensor outside this list counts as language-model weight.
+VISION_PREFIXES = (
+    "visual", "model.visual",
+    "vision_tower", "model.vision_tower",
+    "vision_model", "model.vision_model",
+    "vision", "model.vision", "model.vision3d",
+    "multi_modal_projector", "model.multi_modal_projector",
+    "vision_projector", "projector", "model.connector", "connector", "mlp1", "aligner",
+    "model.layerwise_projectors", "model.spatial_projectors",
+    "model.embed_vision", "image_newline", "model.image_newline", "view_seperator",
+)
+# A tensor of a packed quantization holds several values per element, so its shape is not its
+# parameter count.
+PACKED_SUFFIXES = (".qweight", ".qzeros", ".weight_packed", ".weight_zero_point")
+
+
+def is_vision_tensor(name: str) -> bool:
+    return any(name == prefix or name.startswith(prefix + ".") for prefix in VISION_PREFIXES)
+
+
+def is_packed_tensor(name: str) -> bool:
+    return name.endswith(PACKED_SUFFIXES)
+
+
 def active_params_blocker(model_type: str | None, text: dict) -> str | None:
     """Why the active-parameter estimate cannot be made for this config, or None.
 
@@ -147,14 +175,17 @@ def active_params(
     reliable: bool | None,
     fields: dict | None,
     mtp_params: int | None,
+    vision_params: int | None = None,
 ) -> tuple[int | None, bool, str | None]:
     """Return (active parameters, is it an estimate, reason when null).
 
-    active = (total - MTP params)
+    active = (total - MTP params - vision-encoder params)
              - (experts - experts_per_token)
                * matrices * expert_input_size * expert_intermediate_size * moe_layers
     matrices is 3 (gate, up, down) for gated experts and 2 for Nemotron-H, whose
     experts have no gate; expert_input_size is hidden_size unless a latent width is used.
+    The vision encoder (vision_params, measured from tensor headers) runs only while an image
+    is prefilled, so a multimodal model without a measurement has no active count.
     """
     if total is None:
         return None, False, "parameter count unknown"
@@ -168,6 +199,11 @@ def active_params(
         if mtp_params is None:
             return None, False, "MTP weights could not be measured"
         base, estimated = total - mtp_params, True
+
+    if fields.get("multimodal"):
+        if vision_params is None:
+            return None, False, "vision encoder size could not be measured"
+        base -= vision_params
 
     moe = fields["moe"]
     if moe is None:

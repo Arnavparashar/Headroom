@@ -82,10 +82,13 @@ def active_weight_bytes(model: dict, fmt: WeightFormat) -> Result:
     if not fmt.native_only:
         file = _gguf_file(model, fmt)
         if file and model.get("param_count"):
-            # The file holds every expert; a decode step reads the active share of it.
+            # The file holds every expert; a decode step reads the active share of it. The file is
+            # the text model only, so the share is of the parameters outside the vision encoder.
+            vision = model.get("vision_params") or 0
+            what = "active / language-model parameters" if vision else "active / total parameters"
             return Result(
-                file["bytes"] * active / model["param_count"], APPROXIMATE,
-                (assumption(f"Active share of the size of {file['file']}: active / total parameters."),),
+                file["bytes"] * active / (model["param_count"] - vision), APPROXIMATE,
+                (assumption(f"Active share of the size of {file['file']}: {what}."),),
             )
         return Result(weight_bytes(active, fmt), fmt.exactness)
 

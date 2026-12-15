@@ -10,7 +10,8 @@ is listed with its reason in data/dropped.json.
 
 rebuilds only the dropped entries whose status or model type is listed (and any include.txt
 repo not yet seen) and merges the results into the existing files: the quick way to pick up a
-newly supported architecture or newly granted access.
+newly supported architecture or newly granted access. `--rebuild multimodal` rebuilds usable
+records in place (repo ids, model types or "multimodal").
 """
 
 import argparse
@@ -161,6 +162,41 @@ def recheck(hub, selectors: set[str], include: list[str], workers: int, refresh:
     print(f"Gained {gained} usable models; kept {len(kept)}, dropped {len(still)}")
 
 
+def rebuild(hub, selectors: set[str], workers: int, refresh: bool) -> None:
+    """Rebuild usable records whose repo id, model type or the word "multimodal" is in `selectors`,
+    in place. A rebuilt record that is no longer usable moves to data/dropped.json."""
+    kept = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
+    dropped = json.loads((DATA_DIR / "dropped.json").read_text(encoding="utf-8"))
+    chosen = {r["repo_id"]: r["downloads"] for r in kept
+              if r["repo_id"] in selectors or r["model_type"] in selectors
+              or r["text_model_type"] in selectors or ("multimodal" in selectors and r["multimodal"])}
+    print(f"Rebuilding {len(chosen)} usable records", flush=True)
+    with ThreadPoolExecutor(workers) as pool:
+        futures = {pool.submit(build_record, hub, repo, downloads, DATA_DIR / "raw", refresh): repo
+                   for repo, downloads in chosen.items()}
+        rebuilt = {}
+        for number, future in enumerate(as_completed(futures), 1):
+            rebuilt[futures[future]] = future.result()
+            if number % 50 == 0:
+                print(f"[{number}/{len(chosen)}]", flush=True)
+    result, lost = [], 0
+    for old in kept:
+        record = rebuilt.get(old["repo_id"])
+        if record is None:
+            result.append(old)
+            continue
+        reason = drop_reason(record)
+        if reason is None:
+            result.append(record)
+        else:
+            lost += 1
+            dropped.append({"repo_id": old["repo_id"], "downloads": record["downloads"],
+                            "model_type": record["model_type"], "status": record["status"], "reason": reason})
+    write_json(DATA_DIR / "models.json", result)
+    write_json(DATA_DIR / "dropped.json", dropped)
+    print(f"Rebuilt {len(chosen) - lost}; {lost} no longer usable; kept {len(result)}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m scraper")
     parser.add_argument("--orgs", type=Path, default=DATA_DIR / "orgs.txt",
@@ -171,6 +207,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--recheck", default="", metavar="STATUS_OR_TYPE,...",
                         help="only rebuild dropped entries with these statuses or model types "
                              "(for example gated,falcon_h1), and merge them into the existing files")
+    parser.add_argument("--rebuild", default="", metavar="REPO_OR_TYPE,...",
+                        help="rebuild usable records in place: repo ids, model types, or 'multimodal' "
+                             "(to pick up a changed rule such as the vision-encoder measurement)")
     parser.add_argument("--refresh", action="store_true", help="re-download cached configs")
     parser.add_argument("--retry-failed", action="store_true",
                         help="only retry repositories that data/dropped.json lists as 'metadata request "
@@ -183,6 +222,8 @@ def main(argv: list[str] | None = None) -> None:
     always = read_include(args.include_file)
     if args.retry_failed:
         return retry_failed(hub, args.workers, args.refresh)
+    if args.rebuild:
+        return rebuild(hub, {s.strip() for s in args.rebuild.split(",") if s.strip()}, args.workers, args.refresh)
     if args.recheck:
         selectors = {s.strip() for s in args.recheck.split(",") if s.strip()}
         return recheck(hub, selectors, always, args.workers, args.refresh)
