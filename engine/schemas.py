@@ -1,4 +1,4 @@
-"""Request and response models.
+"""Request and response models of the estimate (the contract web/engine/estimate.js follows).
 
 Units: GPU memory figures are in GiB (2^30 bytes) and their names end in _gib.
 Model-level weight, KV and total sizes are in bytes. Bandwidth is decimal GB/s.
@@ -11,9 +11,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 
-from engine.formats import FORMATS
-from engine.results import kind_of
-from engine.settings import DEFAULT_OVERHEAD_GIB
+from .formats import FORMATS
+from .results import kind_of
+from .settings import DEFAULT_OVERHEAD_GIB
 
 Exactness = Literal["exact", "approximate", "upper_bound", "lower_estimate"]
 

@@ -3,7 +3,7 @@
 How much memory an LLM needs for inference, which GPUs it fits on, and the
 fastest it could decode there. A scraper, a hand-kept GPU table, a calculation
 engine (Python, and a JavaScript port that runs in the browser) and a web page
-that needs no server. A FastAPI app is kept for local development.
+that needs no server: the site is static files.
 
 Every figure is labelled **exact**, **approximate**, an **upper bound** or a
 **lower estimate**, or is reported as unavailable with a reason.
@@ -17,16 +17,16 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Run the site, then open http://127.0.0.1:8000. Either of these works; the site is
-only files (the pages call the JavaScript engine and read `web/data`, never `/api`):
+Run the site, then open http://127.0.0.1:8000. It is only files: the pages call the JavaScript
+engine and read `web/data`. `scripts/serve.py` is a plain static server that adds what Python's own
+`http.server` lacks (the right type for `.js` files, which Windows can get wrong, no caching so edits
+show on a refresh, and the headers and Content-Security-Policy of `web/_headers`):
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn api.main:app       # local development: files plus the API
-.\.venv\Scripts\python.exe -m http.server 8000 -d web    # files only, as a static host serves them
+.\.venv\Scripts\python.exe -m scripts.serve          # http://127.0.0.1:8000
 ```
 
-Refresh the model data, then regenerate what the page reads (a FastAPI app reads the data at
-startup, so restart it afterwards):
+Refresh the model data, then regenerate what the page reads:
 
 ```powershell
 .\.venv\Scripts\python.exe -m scraper
@@ -149,7 +149,7 @@ own per-dtype counts (seen on `ornith-ai/Ornith-1.0-9B`, and on a Nemotron
 checkpoint that leaves out its F32 tensors). The tensor headers decide, and the
 record says so in a warning.
 
-## Web page and API
+## Web page
 
 `web/` is plain HTML, CSS and JavaScript, with no build step. The site is called
 Headroom and has four pages, each a directory index so the links need no routing:
@@ -183,7 +183,7 @@ exact format stays under Advanced.
 ### The browser engine and the data files
 
 The page calculates in the browser. `web/engine/` is a port of `engine/` and of the
-estimate code in `api/estimate.py`, with the same formulas, messages and labels
+estimate code in `engine/estimate.py`, with the same formulas, messages and labels
 (plain ES modules; no build step, no dependencies). Result objects keep the Python
 field names (`per_count`, `lower_value`, ...) so the two can be compared field by field.
 Python integers have no size limit and JavaScript numbers are exact only to 2^53; the
@@ -201,44 +201,37 @@ in BigInt with Python's correctly rounded division (`web/engine/pyfmt.js`).
 `python -m scripts.make_vectors` writes `tests/vectors.json`: the Python engine's answer for every
 engine call the golden tests make (recorded while they run, so their hand-checked values are in
 it) and for a seeded sample over all models, formats, contexts, batch sizes, KV precisions and
-GPUs, plus the API's own answers to estimate requests. `node --test tests/js/engine.test.mjs`
+GPUs, plus the answers to estimate requests (`engine/estimate.py`, whose response shape is in `engine/schemas.py`). `node --test tests/js/engine.test.mjs`
 runs each case through the JavaScript engine and requires an identical result. The vectors carry
 the records they use, so a data refresh does not change them; a Python test fails when
-`engine/` or `api/estimate.py` changes after they were written, and another when `web/data` is
+`engine/` changes after they were written, and another when `web/data` is
 out of date. After changing the Python engine, run `make_vectors`, then fix the port until the
 Node test passes.
 
 Browser checks live in `tests/browser/` (`python tests/browser/run.py`). They serve `web/` with
-Python's plain static file server (no API) and fail if a page calls `/api` or asks for a file that
-is missing; `--api` runs the same checks against the FastAPI app. They need
+`scripts/serve.py` (plain static files, with the headers and Content-Security-Policy of
+`web/_headers`) and fail if a page makes a request that is refused or a file is missing. They need
 Node, the `playwright-core` package (on `NODE_PATH`) and a Chromium build (set
 `CHROMIUM` to its executable).
 
-### The API (local development)
+### Estimate requests and messages
 
-The pages do not use it. Interactive API docs are at http://127.0.0.1:8000/docs. Nothing contacts
-Hugging Face while serving.
-
-| Endpoint | Returns |
-|---|---|
-| `GET /api/models?q=` | models, most downloaded first; every word of `q` must be in the repo id or model type |
-| `GET /api/models/{repo_id}` | the full record, context limits with their sources, native format |
-| `GET /api/gpus` | the GPU table |
-| `GET /api/formats` | weight formats and KV precisions |
-| `POST /api/estimate` | weight, KV and total size, and a fit row per GPU |
-
-`POST /api/estimate` needs `model_id`, `context_tokens` and `weight_format`.
-`batch`, `kv_bits`, `overhead_gib_per_gpu`, `include_mtp` and `gpu_id` are
-optional. `gpu_count` and `usable_fraction` are accepted only with a `gpu_id`.
-Unknown fields are rejected. GPU memory fields end in `_gib`; model sizes are in
-bytes. A model whose KV cache cannot be computed returns 200 with null KV
-figures and a reason; an unknown model or GPU returns 404.
+`engine.estimate.estimate_request(models, gpus, body)` is the Python reference for what the page asks
+the engine: `model_id`, `context_tokens` and `weight_format` are required; `batch`, `kv_bits`,
+`overhead_gib_per_gpu`, `include_mtp` and `gpu_id` are optional; `gpu_count` and `usable_fraction` are
+accepted only with a `gpu_id`; unknown fields are refused. GPU memory fields end in `_gib`; model sizes
+are in bytes. A model whose KV cache cannot be computed gives null KV figures and a reason.
 
 Every message in a response (`warnings` on the estimate, each figure and each GPU row) is an
 object `{"kind", "text"}`. The engine tags it: `"warning"` says a figure may be off or needs
 action; `"assumption"` says how it was worked out. The page sorts by the tag, not by the wording.
-A note stored in a model record (`warnings` on `/api/models/{id}`) is a plain string and
+A note stored in a model record (`warnings` in `web/data/models/<id>.json`) is a plain string and
 comes through as a `"warning"`.
+
+### Not in version 1
+
+Loading any Hugging Face repository by name, and a page for each model, are planned for later.
+There was a FastAPI server for local development; it was retired when the site became static.
 
 ## Formulas
 

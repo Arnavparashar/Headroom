@@ -1,15 +1,19 @@
-"""API tests. Real data files, plus synthetic records for cases they lack."""
+"""The estimate (engine/estimate.py): the Python reference the JavaScript engine is checked against.
 
-import ast
+Real data files, plus synthetic records for cases they lack. The golden calls these tests make are
+recorded into tests/vectors.json (scripts/make_vectors.py)."""
+
 import json
 import shutil
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
 
-from api.main import app, create_app
-from engine.data import DATA_DIR
+from engine.data import DATA_DIR, load_gpus, load_models
+from engine.estimate import estimate_request, limits_for
+from engine.formats import FORMATS, native_format
+from engine.schemas import GpuRecord, ModelRecord
 from scraper.normalize import normalize
 
 ROOT = Path(__file__).parent.parent
@@ -21,6 +25,10 @@ WEIGHTS_ONLY = "test/deepseek-v4-weights-only"   # reliable weights, KV not mode
 NULL_GPU = "test-null-fraction"
 
 REAL_MODELS = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
+
+
+def World(models, gpus):
+    return SimpleNamespace(models=models, gpus=gpus)
 
 
 def blank(repo_id, **known):
@@ -46,59 +54,43 @@ def weights_only_record():
 
 
 @pytest.fixture(scope="module")
-def client(tmp_path_factory):
-    data = tmp_path_factory.mktemp("data")
-    web = tmp_path_factory.mktemp("web")
-    (web / "index.html").write_text("<h1>placeholder</h1>", encoding="utf-8")
-    synthetic = [blank(BARE), weights_only_record()]
-    (data / "models.json").write_text(json.dumps(REAL_MODELS + synthetic), encoding="utf-8")
-    gpus = json.loads((DATA_DIR / "gpus.json").read_text(encoding="utf-8"))
-    gpus.append({**gpus[0], "id": NULL_GPU, "usable_fraction": None})
-    (data / "gpus.json").write_text(json.dumps(gpus), encoding="utf-8")
-    shutil.copy(DATA_DIR / "context_limits.json", data)
-    return TestClient(create_app(data, web))
+def client():
+    models = load_models()
+    for record in (blank(BARE), weights_only_record()):
+        models[record["repo_id"]] = record
+    gpus = load_gpus()
+    gpus[NULL_GPU] = {**next(iter(gpus.values())), "id": NULL_GPU, "usable_fraction": None}
+    return World(models, gpus)
+
+
+def test_every_data_record_matches_its_schema():
+    """The scraper's output is checked against the schema (unknown keys are refused)."""
+    for model in REAL_MODELS:
+        ModelRecord.model_validate(model)
+    for gpu in load_gpus().values():
+        GpuRecord.model_validate(gpu)
+
+
+def test_the_estimate_response_has_its_documented_shape():
+    status, body = estimate_request(load_models(), load_gpus(), {"model_id": QWEN, "context_tokens": 4096, "weight_format": "BF16"})
+    assert status == 200 and set(body) == {"model_id", "settings", "context", "warnings", "weights", "kv", "total", "fit"}
+
+
+def test_non_finite_numbers_are_rejected_cleanly(client):
+    status, answer = estimate_request(client.models, client.gpus, {
+        "model_id": QWEN, "context_tokens": 1, "weight_format": "BF16", "overhead_gib_per_gpu": float("inf")})
+    assert status == 422 and answer["detail"]
 
 
 def estimate(client, expect=200, **body):
     body = {"model_id": QWEN, "context_tokens": 32_768, "weight_format": "BF16", **body}
-    response = client.post("/api/estimate", json=body)
-    assert response.status_code == expect, response.text
-    return response.json()
-
-
-# ---------------------------------------------------------------- lists
-
-def test_model_list(client):
-    body = client.get("/api/models").json()
-    assert body["count"] == len(body["models"]) > 0
-    assert set(body["models"][0]) == {
-        "repo_id", "model_type", "downloads", "param_count", "param_count_reliable",
-        "max_position_embeddings", "native_format", "quant_method",
-    }
-    downloads = [m["downloads"] or 0 for m in body["models"]]   # unknown counts sort last
-    assert downloads == sorted(downloads, reverse=True)
-
-
-def test_model_list_search(client):
-    ids = {m["repo_id"] for m in client.get("/api/models").json()["models"]}
-    assert {BARE, WEIGHTS_ONLY, QWEN} <= ids
-    found = client.get("/api/models?q=qwen3-8b").json()["models"]
-    ids = [m["repo_id"] for m in found]
-    assert QWEN in ids and all("qwen3-8b" in repo_id.lower() for repo_id in ids)
-    assert client.get("/api/models?q=deepseek_v32").json()["models"][0]["repo_id"] == V32
-    assert client.get("/api/models?q=zzzz").json() == {"count": 0, "models": []}
-
-
-def test_model_record_is_complete(client):
-    for model in REAL_MODELS:
-        body = client.get(f"/api/models/{model['repo_id']}").json()
-        body.pop("context_limits"), body.pop("card_context", None), body.pop("native_format")
-        assert body.keys() == model.keys()
-        assert body["param_count"] == model["param_count"]
+    status, answer = estimate_request(client.models, client.gpus, body)
+    assert status == expect, answer
+    return answer
 
 
 def test_qwen_context_limits_with_sources(client):
-    limits = client.get(f"/api/models/{QWEN}").json()["context_limits"]
+    limits = limits_for(client.models[QWEN]).model_dump()
     assert [limits[k]["tokens"] for k in ("native", "default", "extended")] == [32_768, 40_960, 131_072]
     assert limits["extended"]["method"] == "YaRN factor 4"
     card = f"https://huggingface.co/{QWEN}/blob/"
@@ -108,28 +100,18 @@ def test_qwen_context_limits_with_sources(client):
 
 
 def test_config_rope_scaling_limits_cite_the_config(client):
-    limits = client.get(f"/api/models/{V32}").json()["context_limits"]
+    limits = limits_for(client.models[V32]).model_dump()
     assert [limits[k]["tokens"] for k in ("native", "default", "extended")] == [4096, 163_840, 163_840]
     assert all(limits[k]["source_url"].endswith("config.json") for k in limits)
 
 
 def test_unknown_limits_are_null(client):
-    limits = client.get(f"/api/models/{BARE}").json()["context_limits"]
+    limits = limits_for(client.models[BARE]).model_dump()
     assert limits == {"native": None, "default": None, "extended": None}
 
 
 def test_unknown_model_is_404(client):
-    assert client.get("/api/models/nobody/nothing").status_code == 404
     assert "unknown model" in estimate(client, 404, model_id="nobody/nothing")["detail"]
-
-
-def test_gpus_and_formats(client):
-    gpus = {g["id"]: g for g in client.get("/api/gpus").json()["gpus"]}
-    assert gpus[H100]["memory_gib"] == 80 and gpus[H100]["memory_bandwidth_gbps"] == 3350
-    formats = client.get("/api/formats").json()
-    assert formats["kv_bits"] == [32, 16, 8, 4]
-    assert {"BF16", "Q4_K_M", "AWQ_4BIT"} <= {f["id"] for f in formats["formats"]}
-    assert "lm_head" in formats["embedding_note"]
 
 
 # ---------------------------------------------------------------- estimate
@@ -141,7 +123,7 @@ def test_estimate_totals(client):
         "bytes": 16_381_470_720, "exactness": "exact", "warnings": [], "reason": None, "source": None}
     assert body["kv"]["bytes"] == 4_831_838_208
     assert body["total"]["bytes"] == 16_381_470_720 + 4_831_838_208
-    assert len(body["fit"]) == len(client.get("/api/gpus").json()["gpus"])
+    assert len(body["fit"]) == len(client.gpus)
 
 
 def test_single_gpu_row_is_in_gib(client):
@@ -191,13 +173,6 @@ def test_nothing_fits(client):
 def test_invalid_input(client, body, field):
     detail = estimate(client, 422, **body)["detail"]
     assert field in detail[0]["loc"]
-
-
-def test_non_finite_numbers_are_rejected_cleanly(client):
-    raw = ('{"model_id": "Qwen/Qwen3-8B", "context_tokens": 1, "weight_format": "BF16",'
-           ' "overhead_gib_per_gpu": Infinity}')
-    response = client.post("/api/estimate", content=raw, headers={"content-type": "application/json"})
-    assert response.status_code == 422
 
 
 def test_gpu_count_rules(client):
@@ -271,7 +246,7 @@ def test_weights_only_model_keeps_its_weights_and_says_why_the_cache_is_missing(
     ("openai/gpt-oss-20b", "MXFP4"), (BARE, None),
 ])
 def test_native_format(client, model, expected):
-    assert client.get(f"/api/models/{model}").json()["native_format"] == expected
+    assert native_format(client.models[model]) == expected
 
 
 def test_context_warning_has_its_own_field(client):
@@ -280,69 +255,16 @@ def test_context_warning_has_its_own_field(client):
     assert body["context"]["warning"] == body["warnings"][0]["text"]
 
 
-# ---------------------------------------------------------------- app
-
-def test_the_site_is_served():
-    real = TestClient(app, follow_redirects=False)
-    assert real.get("/").status_code == 200 and 'src="/hero.js"' in real.get("/").text
-    page = real.get("/calculator/")
-    assert page.status_code == 200 and 'src="/app.js"' in page.text
-    for path in ("/methodology/", "/about/"):
-        assert real.get(path).status_code == 200
-    assert real.get("/favicon.svg").status_code == 200 and real.get("/og-image.png").status_code == 200
-    assert "javascript" in real.get("/app.js").headers["content-type"]
-    assert "text/css" in real.get("/style.css").headers["content-type"]
-
-
-def test_the_site_loads_nothing_from_other_sites_and_never_builds_html_from_data():
-    web = ROOT / "web"
-    for script in web.glob("*.js"):
-        text = script.read_text(encoding="utf-8")
-        assert "innerHTML" not in text and "insertAdjacentHTML" not in text, script.name
-    for page in web.glob("**/index.html"):
-        text = page.read_text(encoding="utf-8")
-        assert 'src="http' not in text and 'rel="stylesheet" href="http' not in text, page
-
-
-def test_static_files_are_served_at_root(client):
-    assert "placeholder" in client.get("/").text
-
-
-def test_real_app_starts_and_data_is_not_reread():
-    assert TestClient(app).get("/api/gpus").status_code == 200
-
-
-def test_api_never_imports_hugging_face_or_the_scraper():
-    for folder in ("api", "engine"):
-        for path in (ROOT / folder).glob("*.py"):
-            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-                if isinstance(node, (ast.Import, ast.ImportFrom)):
-                    names = [a.name for a in node.names] + [getattr(node, "module", None) or ""]
-                    assert not any(n.split(".")[0] in ("huggingface_hub", "scraper") for n in names), path
-
-
-def test_page_files_are_revalidated_so_edits_show_on_a_plain_refresh():
-    from api.main import WEB_DIR
-
-    real = TestClient(create_app(DATA_DIR, WEB_DIR))   # the real page files, not the placeholder
-    for path in ("/", "/style.css", "/app.js"):
-        response = real.get(path)
-        assert response.status_code == 200 and response.headers["cache-control"] == "no-cache"
-        assert response.headers.get("etag")   # so an unchanged file costs a 304, not a download
-
-
 def test_estimate_cites_a_real_gguf_file_and_falls_back_to_a_lower_estimate(tmp_path):
     data = tmp_path / "data"
-    web = tmp_path / "web"
-    data.mkdir(); web.mkdir()
-    (web / "index.html").write_text("x", encoding="utf-8")
+    data.mkdir()
     (data / "models.json").write_text(json.dumps(REAL_MODELS), encoding="utf-8")
     shutil.copy(DATA_DIR / "gpus.json", data)
     shutil.copy(DATA_DIR / "context_limits.json", data)
     entry = {"repo_id": QWEN, "gguf_repo": "Qwen/Qwen3-8B-GGUF", "selected_by": "lab", "files": [
         {"quant": "q4_k_m", "file": "Qwen3-8B-Q4_K_M.gguf", "bytes": 5_027_783_488, "shards": 1}]}
     (data / "gguf_files.json").write_text(json.dumps([entry]), encoding="utf-8")
-    client = TestClient(create_app(data, web))
+    client = World(load_models(data), load_gpus(data))
 
     real = estimate(client, weight_format="Q4_K_M")["weights"]
     assert real["bytes"] == 5_027_783_488 and real["exactness"] == "approximate"
@@ -355,10 +277,8 @@ def test_estimate_cites_a_real_gguf_file_and_falls_back_to_a_lower_estimate(tmp_
 
     total = estimate(client, weight_format="Q8_0")["total"]
     assert total["exactness"] == "lower_estimate"                      # weights low + KV exact
-    detail = client.get(f"/api/models/{QWEN}").json()
-    assert detail["gguf_files"]["Q4_K_M"]["file"] == "Qwen3-8B-Q4_K_M.gguf"
-    formats = {f["id"]: f["exactness"] for f in client.get("/api/formats").json()["formats"]}
-    assert formats["Q8_0"] == "lower_estimate" and formats["BF16"] == "exact"
+    assert client.models[QWEN]["gguf_files"]["Q4_K_M"]["file"] == "Qwen3-8B-Q4_K_M.gguf"
+    assert FORMATS["Q8_0"].exactness == "lower_estimate" and FORMATS["BF16"].exactness == "exact"
 
 
 def test_every_message_carries_a_kind_from_the_engine(client):

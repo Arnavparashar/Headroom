@@ -5,12 +5,12 @@
 The file holds two kinds of case.
 
   golden  Every call the Python golden tests make to the engine (tests/test_engine.py) and to the
-          estimate function (tests/test_api.py), recorded with its arguments and its answer
+          estimate function (tests/test_estimate.py), recorded with its arguments and its answer
           while those tests run. Their hand-checked expected values are therefore in here, with
           the synthetic records they use.
   sample  A broad, seeded sample over the real models: every model, many formats, contexts,
           batch sizes, KV precisions, GPU counts and GPUs, through each engine function and
-          through the API's estimate endpoint (the HTTP answer itself).
+          through the estimate request (engine/estimate.py, the answer the page reads).
 
 tests/js/engine.test.mjs runs every case through web/engine/ and requires an identical answer:
 every number, message and label. The file carries the records and GPUs it uses, so it does not
@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from engine import context, formats, gpu_fit, memory, speed  # noqa: E402
+from engine import estimate as estimate_module  # noqa: E402
 from engine.data import DATA_DIR, load_gpus, load_models  # noqa: E402
 from engine.results import kind_of  # noqa: E402
 from engine.settings import Settings  # noqa: E402
@@ -48,9 +49,9 @@ FORMAT_IDS = list(formats.FORMATS)
 # ---------------------------------------------------------------- hashing what the file depends on
 
 def source_hash() -> str:
-    """A hash of the engine and the API's estimate code, the code the vectors are the answers of."""
+    """A hash of the engine (estimate and schemas included), the code the vectors are the answers of."""
     digest = hashlib.sha256()
-    names = sorted([*(ROOT / "engine").glob("*.py"), ROOT / "api" / "estimate.py", ROOT / "api" / "schemas.py"])
+    names = sorted((ROOT / "engine").glob("*.py"))
     for path in names:
         digest.update(path.name.encode())
         digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
@@ -217,17 +218,14 @@ class Recorder:
         self.count += 1
 
     def pytest_collection_finish(self, session):
-        import api.estimate
-        import api.main
-
         wrappers = {}
         for name, (module, attr) in FUNCTIONS.items():
             wrappers[getattr(module, attr)] = self.wrap(name, getattr(module, attr))
-        original_estimate = api.estimate.estimate
+        original_estimate = estimate_module.estimate
         wrappers[original_estimate] = self.wrap("estimate", original_estimate)
         for module in list(sys.modules.values()):
             name = getattr(module, "__name__", "")
-            if not name.startswith(("engine", "api", "tests")):
+            if not name.startswith(("engine", "tests")):
                 continue
             for attr, value in list(vars(module).items()):
                 if callable(value) and value in wrappers:
@@ -237,7 +235,7 @@ class Recorder:
 def record_golden(cases: Cases) -> int:
     recorder = Recorder(cases)
     code = pytest.main(
-        ["tests/test_engine.py", "tests/test_api.py", "-q", "-x", "-p", "no:cacheprovider"],
+        ["tests/test_engine.py", "tests/test_estimate.py", "-q", "-x", "-p", "no:cacheprovider"],
         plugins=[recorder],
     )
     recorder.on = False
@@ -338,24 +336,19 @@ def sample_settings(cases: Cases) -> None:
         cases.add("sample", "make_settings", {"fields": fields}, out)
 
 
-# ---------------------------------------------------------------- the API's estimate, over HTTP
+# ---------------------------------------------------------------- the estimate request
 
 def sample_estimates(cases: Cases) -> None:
-    from fastapi.testclient import TestClient
-
-    from api.main import app
-
-    client = TestClient(app)
     rng = random.Random(SEED + 1)
     gpu_ids = list(GPUS)
 
     def post(body: dict):
-        response = client.post("/api/estimate", json=body)
+        status, answer = estimate_module.estimate_request(MODELS, GPUS, body)
         if body["model_id"] in MODELS:
             cases.table.used_models.add(body["model_id"])
-        out = {"status": response.status_code}
-        if response.status_code == 200:
-            out["body"] = response.json()
+        out = {"status": status}
+        if status == 200:
+            out["body"] = answer
         cases.add("estimate", "estimate_request", {"body": body}, out)
 
     for repo_id in sorted(MODELS):

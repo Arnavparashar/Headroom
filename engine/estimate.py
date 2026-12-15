@@ -1,11 +1,16 @@
-"""Turn an estimate request into a response. All calculation is in engine/."""
+"""Turn an estimate request into a response: the Python reference for web/engine/estimate.js.
 
-from engine.context import context_limits, context_warning
-from engine.gpu_fit import DOES_NOT_FIT, FITS, UNAVAILABLE, CountFit, fit, max_context
-from engine.memory import kv_bytes, kv_elements, model_weight_bytes, part_bytes
-from engine.results import Result, combine, merge, unavailable
-from engine.settings import GIB, Settings
-from engine.speed import decode_ceiling, sparse_attention_note
+The site calculates in the browser; this module is what tests/vectors.json is made from. The response
+shape (engine/schemas.py) is the one the page reads."""
+
+from .context import context_limits, context_warning
+from .gpu_fit import DOES_NOT_FIT, FITS, UNAVAILABLE, CountFit, fit, max_context
+from .memory import kv_bytes, kv_elements, model_weight_bytes, part_bytes
+from .results import Result, combine, merge, unavailable
+from .settings import GIB, Settings
+from .speed import decode_ceiling, sparse_attention_note
+
+from pydantic import ValidationError
 
 from .schemas import (
     ContextLimit, ContextLimits, CountUsage, EstimateRequest, EstimateResponse,
@@ -168,3 +173,26 @@ def _gpu_fit(model: dict, settings: Settings, gpu: dict, chosen: int | None) -> 
         ),
         decode_ceiling=SpeedFigure(tokens_per_second=speed.value, **_labels(speed)),
     )
+
+
+def estimate_request(models: dict[str, dict], gpus: dict[str, dict], body: dict) -> tuple[int, dict]:
+    """Check a request, find the model and the GPU, and answer: (status, JSON body).
+
+    422 for a request that is not valid, 404 for an unknown model or GPU, 200 with the response
+    otherwise. The same steps, in the same order, as estimateRequest in web/engine/estimate.js.
+    """
+    try:
+        request = EstimateRequest.model_validate(body)
+    except ValidationError as error:
+        detail = [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in error.errors()]
+        return 422, {"detail": detail}
+    if request.model_id not in models:
+        return 404, {"detail": f"unknown model {request.model_id!r}"}
+    chosen = list(gpus.values())
+    if request.gpu_id is not None:
+        if request.gpu_id not in gpus:
+            return 404, {"detail": f"unknown GPU {request.gpu_id!r}"}
+        chosen = [gpus[request.gpu_id]]
+        if request.gpu_count is not None and request.gpu_count not in chosen[0]["allowed_counts"]:
+            return 422, {"detail": f"gpu_count for {request.gpu_id} must be one of {chosen[0]['allowed_counts']}"}
+    return 200, estimate(models[request.model_id], chosen, request).model_dump(mode="json")
