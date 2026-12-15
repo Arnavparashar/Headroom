@@ -1,0 +1,131 @@
+"""Assemble one data/models.json record per repository."""
+
+from pathlib import Path
+
+from .defaults import source_url
+from .hub import Hub, classify_error
+from .normalize import UnsupportedArchitecture, find_text_config, normalize
+from .params import active_params, name_check, quantization_info
+
+NORMALIZED_KEYS = (
+    "text_model_type", "num_layers", "num_attention_heads", "num_kv_heads",
+    "hidden_size", "head_dim", "max_position_embeddings", "rope_scaling",
+    "attention_layers",
+    "mla", "moe", "multimodal", "num_nextn_predict_layers",
+)
+
+
+def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, refresh: bool) -> dict:
+    """Never raises for a problem with one repository; records it instead."""
+    record = {
+        "repo_id": repo_id,
+        "model_type": None,
+        "status": "ok",
+        "status_reason": None,
+        "downloads": downloads,
+        "param_count": None,
+        "param_count_reliable": None,
+        "param_count_reason": None,
+        "safetensors_dtypes": None,
+        "quant_method": None,
+        "mtp_params": None,
+        "active_params": None,
+        "active_params_estimated": False,
+        "active_params_reason": None,
+        **{key: None for key in NORMALIZED_KEYS},
+        "warnings": [],
+        "sources": {
+            "model_page": f"https://huggingface.co/{repo_id}",
+            "config": f"https://huggingface.co/{repo_id}/resolve/main/config.json",
+            "safetensors_metadata": f"https://huggingface.co/api/models/{repo_id}?expand[]=safetensors",
+        },
+    }
+
+    _add_param_count(hub, record)
+
+    try:
+        config = hub.config(repo_id, raw_dir, refresh)
+    except Exception as error:
+        record["status"], record["status_reason"] = classify_error(error)
+        if record["param_count"] is not None:
+            record["param_count_reason"] = "config unavailable: cannot check for packed quantization"
+    else:
+        _add_config(hub, record, config)
+
+    active, estimated, reason = active_params(
+        record["param_count"],
+        record["param_count_reliable"],
+        record if record["status"] == "ok" else None,
+        record["mtp_params"],
+    )
+    record["active_params"] = active
+    record["active_params_estimated"] = estimated
+    record["active_params_reason"] = reason
+    warning = name_check(repo_id, active)
+    if warning:
+        record["warnings"].append(warning)
+    return record
+
+
+def _add_param_count(hub: Hub, record: dict) -> None:
+    try:
+        info = hub.model_info(record["repo_id"])
+    except Exception as error:
+        record["param_count_reason"] = f"metadata request failed: {classify_error(error)[1]}"
+        record["warnings"].append(f"Parameter count unknown: {record['param_count_reason']}")
+        return
+    if record["downloads"] is None:
+        record["downloads"] = info.downloads
+    if info.safetensors is None:
+        record["param_count_reason"] = "repository has no safetensors metadata"
+        return
+    record["param_count"] = info.safetensors.total
+    record["safetensors_dtypes"] = dict(info.safetensors.parameters)
+
+
+def _add_config(hub: Hub, record: dict, config: dict) -> None:
+    try:
+        text, _, _ = find_text_config(config)
+        record["model_type"] = config.get("model_type")
+        method, reliable, quant_warning = quantization_info(config)
+        record["quant_method"] = method
+        if record["param_count"] is not None:
+            record["param_count_reliable"] = reliable
+            if quant_warning:
+                record["warnings"].append(quant_warning)
+            if not reliable:
+                record["param_count_reason"] = quant_warning
+
+        fields, warnings = normalize(config)
+    except UnsupportedArchitecture as error:
+        record["status"], record["status_reason"] = "unsupported_architecture", str(error)
+        return
+    except Exception as error:
+        record["status"] = "error"
+        record["status_reason"] = f"could not process config: {type(error).__name__}: {error}"
+        return
+
+    record.update(fields)
+    record["warnings"].extend(warnings)
+    if warnings and any("transformers" in w for w in warnings):
+        record["sources"]["transformers_defaults"] = source_url(fields["text_model_type"])
+    if fields["multimodal"] and record["param_count"] is not None:
+        record["warnings"].append(
+            "Multimodal model: parameter count includes vision/audio encoder weights."
+        )
+    if fields["num_nextn_predict_layers"] > 0 and record["param_count"] is not None:
+        _add_mtp(hub, record, text)
+
+
+def _add_mtp(hub: Hub, record: dict, text: dict) -> None:
+    measured = None
+    if record["quant_method"] in (None, "fp8"):
+        try:
+            measured = hub.mtp_params(record["repo_id"], text["num_hidden_layers"])
+        except Exception as error:
+            record["warnings"].append(f"Could not read MTP tensor headers: {classify_error(error)[1]}")
+    record["mtp_params"] = measured
+    size = f"{measured:,} " if measured else "an unmeasured number of "
+    record["warnings"].append(
+        f"Parameter count includes {size}multi-token-prediction (MTP) weights."
+    )

@@ -1,0 +1,56 @@
+[
+  {
+    "repo_id": "Qwen/Qwen3-0.6B",
+    "native_context": 32768,
+    "extended_context": null,
+    "extension": null,
+    "factor": null,
+    "extension_caveat": null,
+    "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/blob/c1899de289a04d12100db370d81485cdf75e47ca/README.md"
+  },
+  {
+    "repo_id": "Qwen/Qwen3-4B",
+    "native_context": 32768,
+    "extended_context": 131072,
+    "extension": "YaRN",
+    "factor": 4,
+    "extension_caveat": "static YaRN may hurt quality on shorter texts",
+    "source_url": "https://huggingface.co/Qwen/Qwen3-4B/blob/1cfa9a7208912126459214e8b04321603b3df60c/README.md"
+  },
+  {
+    "repo_id": "Qwen/Qwen3-8B",
+    "native_context": 32768,
+    "extended_context": 131072,
+    "extension": "YaRN",
+    "factor": 4,
+    "extension_caveat": "static YaRN may hurt quality on shorter texts",
+    "source_url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/README.md"
+  },
+  {
+    "repo_id": "Qwen/Qwen3-14B",
+    "native_context": 32768,
+    "extended_context": 131072,
+    "extension": "YaRN",
+    "factor": 4,
+    "extension_caveat": "static YaRN may hurt quality on shorter texts",
+    "source_url": "https://huggingface.co/Qwen/Qwen3-14B/blob/40c069824f4251a91eefaf281ebe4c544efd3e18/README.md"
+  },
+  {
+    "repo_id": "Qwen/Qwen3-32B",
+    "native_context": 32768,
+    "extended_context": 131072,
+    "extension": "YaRN",
+    "factor": 4,
+    "extension_caveat": "static YaRN may hurt quality on shorter texts",
+    "source_url": "https://huggingface.co/Qwen/Qwen3-32B/blob/9216db5781bf21249d130ec9da846c4624c16137/README.md"
+  },
+  {
+    "repo_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "native_context": 262144,
+    "extended_context": null,
+    "extension": null,
+    "factor": null,
+    "extension_caveat": null,
+    "source_url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/cdbee75f17c01a7cc42f958dc650907174af0554/README.md"
+  }
+]

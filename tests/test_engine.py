@@ -1,0 +1,453 @@
+"""Golden tests for engine/. Expected values are worked out by hand in the comments."""
+
+import ast
+import json
+from pathlib import Path
+
+import pytest
+
+from engine.context import ContextLimits, context_limits
+from engine.data import load_models
+from engine.formats import FORMATS
+from engine.gpu_fit import DOES_NOT_FIT, FITS, UNAVAILABLE, fit, max_context, tensor_parallel_problem
+from engine.memory import kv_bytes, kv_elements, model_weight_bytes, weight_bytes
+from engine.results import APPROXIMATE, EXACT, UPPER_BOUND
+from engine.settings import GIB, Settings
+from engine.speed import decode_ceiling, kv_bytes_read
+from scraper.normalize import normalize
+
+ROOT = Path(__file__).parent.parent
+FIXTURES = Path(__file__).parent / "fixtures"
+FULL = {"type": "full"}
+
+
+def record(fields=None, **extra):
+    """A model record with the keys the engine reads."""
+    base = {
+        "param_count": 1_000_000, "param_count_reliable": True, "warnings": [],
+        "active_params": 1_000_000, "moe": None, "mla": None,
+        "num_nextn_predict_layers": 0, "max_position_embeddings": 1_000_000,
+    }
+    return {**base, **(fields or {}), **extra}
+
+
+def dense(layers, heads=32, kv_heads=8, head_dim=128, **extra):
+    return record(
+        num_attention_heads=heads, num_kv_heads=kv_heads, head_dim=head_dim,
+        attention_layers=layers, **extra,
+    )
+
+
+def fixture_record(name, **extra):
+    config = json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
+    return record(normalize(config)[0], **extra)
+
+
+def gpu(memory_gib=80, fraction=0.92, counts=(1, 2, 4, 8), bandwidth=3350):
+    return {
+        "id": "test-gpu", "name": "Test GPU", "memory_gib": memory_gib,
+        "usable_fraction": fraction, "allowed_counts": list(counts),
+        "multi_gpu": len(counts) > 1, "memory_bandwidth_gbps": bandwidth,
+    }
+
+
+# The fields the Qwen3 8B config gives: 36 full layers, 32 heads, 8 KV heads, head_dim 128.
+QWEN3_8B = dense([FULL] * 36)
+
+
+# ---------------------------------------------------------------- KV cache
+
+def test_qwen3_8b_kv_matches_raschka():
+    # per token: 36 layers x 2 (K and V) x 8 KV heads x 128 = 73,728
+    elements = kv_elements(QWEN3_8B, 1)
+    assert elements.value == 73_728
+    # 73,728 x 32,768 tokens x batch 1 x 2 bytes = 4,831,838,208
+    size = kv_bytes(kv_elements(QWEN3_8B, 32_768), batch=1, kv_bits=16)
+    assert size.value == 4_831_838_208
+    assert size.exactness == EXACT and size.warnings == ()
+
+
+def test_deepseek_v3_mla():
+    # per token: 61 layers x (512 + 64), no factor of 2 = 35,136
+    elements = kv_elements(fixture_record("deepseek_v3"), 1)
+    assert elements.value == 61 * 576 == 35_136
+    assert [p.name for p in elements.parts] == ["mla_latent"]
+
+
+def test_deepseek_v32_keeps_the_indexer_separate():
+    parts = {p.name: p for p in kv_elements(fixture_record("deepseek_v3.2"), 1).parts}
+    assert parts["mla_latent"].elements == 35_136          # same as V3
+    assert parts["indexer_keys"].elements == 61 * 128 == 7_808
+    assert parts["indexer_scales"].elements == 61          # one per 128 values
+    assert (parts["indexer_keys"].bits, parts["indexer_scales"].bits) == (8, 32)
+
+
+@pytest.mark.parametrize("kv_bits", [32, 16, 8, 4])
+def test_indexer_precision_does_not_follow_kv_bits(kv_bits):
+    elements = kv_elements(fixture_record("deepseek_v3.2"), 1)
+    # latent follows kv_bits; keys stay 7,808 bytes and scales 61 x 4 = 244 bytes
+    expected = 35_136 * kv_bits / 8 + 7_808 + 244
+    assert kv_bytes(elements, 1, kv_bits).value == expected
+
+
+def test_sliding_layers_stop_growing_at_the_window():
+    window = {"type": "sliding", "window_size": 100}
+    model = dense([FULL, window, FULL, window], heads=4, kv_heads=2, head_dim=4)
+    # per layer per token: 2 x 2 x 4 = 16
+    assert kv_elements(model, 50).value == 4 * 16 * 50        # 3,200
+    assert kv_elements(model, 100).value == 4 * 16 * 100      # 6,400
+    # beyond the window only the two full layers grow: 32,000 + 3,200
+    assert kv_elements(model, 1000).value == 2 * 16 * 1000 + 2 * 16 * 100 == 35_200
+
+
+def test_chunked_layers_are_capped_and_approximate():
+    model = dense([{"type": "chunked", "chunk_size": 100}], kv_heads=2, head_dim=4)
+    result = kv_elements(model, 1000)
+    assert result.value == 2 * 2 * 4 * 100 and result.exactness == APPROXIMATE
+
+
+def test_recurrent_layers_add_nothing_but_warn():
+    model = dense([{"type": "linear_or_recurrent"}, FULL], kv_heads=2, head_dim=4)
+    result = kv_elements(model, 10)
+    assert result.value == 2 * 2 * 4 * 10
+    assert result.exactness == APPROXIMATE and "not included" in result.warnings[0]
+
+
+def test_unknown_layer_makes_the_whole_cache_unavailable():
+    model = dense([FULL, {"type": "unknown", "reason": "banana"}])
+    elements = kv_elements(model, 100)
+    assert elements.value is None and "banana" in elements.reason
+    size = kv_bytes(elements)
+    assert size.value is None and "banana" in size.reason
+    report = fit(model, Settings(), gpu())
+    assert report.status == UNAVAILABLE and "banana" in report.message
+    assert max_context(model, Settings(), gpu(), 1).value is None
+
+
+def test_quantized_kv_is_labelled_approximate():
+    assert kv_bytes(kv_elements(QWEN3_8B, 8), 1, 8).exactness == APPROXIMATE
+
+
+def test_context_above_the_model_maximum_warns():
+    model = dense([FULL], max_position_embeddings=1000)
+    result = kv_elements(model, 2000)
+    assert result.value == 2 * 8 * 128 * 2000
+    assert "exceeds" in result.warnings[0]
+
+
+QWEN3_CARD = {
+    "native_context": 32_768, "extended_context": 131_072, "extension": "YaRN", "factor": 4,
+    "extension_caveat": "static YaRN may hurt quality on shorter texts",
+    "source_url": "https://example.invalid/card",
+}
+
+
+def test_qwen3_has_no_warning_up_to_the_default_limit():
+    model = load_models()["Qwen/Qwen3-8B"]
+    for tokens in (32_768, 32_769, 40_960):
+        assert kv_elements(model, tokens).warnings == ()
+
+
+def test_qwen3_warning_above_the_default_limit():
+    model = load_models()["Qwen/Qwen3-8B"]
+    warning = kv_elements(model, 40_961).warnings[0]
+    for text in (
+        "default limit of 40,960",
+        "YaRN must be enabled",
+        "rope_type yarn, factor 4.0, original_max_position_embeddings 32768",
+        "static YaRN may hurt quality on shorter texts",
+        "Native 32,768 and extended 131,072 are from the model card",
+        "https://huggingface.co/Qwen/Qwen3-8B/",
+    ):
+        assert text in warning
+    assert "above the extended limit" not in warning
+    assert "above the extended limit" in kv_elements(model, 131_073).warnings[0]
+
+
+def test_card_without_an_extension_does_not_mention_yarn():
+    model = load_models()["Qwen/Qwen3-0.6B"]
+    warning = kv_elements(model, 50_000).warnings[0]
+    assert "no extended limit is stated" in warning and "YaRN" not in warning
+
+
+def test_yarn_config_native_is_the_original_length():
+    # DeepSeek V3: 4,096 x 40 = 163,840 = max_position_embeddings
+    model = fixture_record("deepseek_v3", max_position_embeddings=163_840)
+    limits = context_limits(model)
+    assert (limits.native, limits.extended, limits.method) == (4096, 163_840, "YaRN factor 40")
+    warning = kv_elements(model, 200_000).warnings[0]
+    assert "Native limit 4,096" in warning and "extended limit 163,840" in warning
+
+
+def test_llama3_factor_is_not_a_length_multiplier():
+    model = fixture_record("llama3.1_8b")
+    limits = context_limits(model)
+    # 8,192 x 8 = 65,536, yet the declared maximum is 131,072
+    assert (limits.native, limits.extended) == (8192, 131_072)
+    assert limits.method == "llama3 rope scaling" and "factor" not in limits.method
+
+
+def test_no_rope_scaling_and_no_card_means_one_limit():
+    model = dense([FULL], max_position_embeddings=1000)
+    assert context_limits(model) == ContextLimits(1000)
+
+
+def test_max_context_reports_the_default_and_extended_limits():
+    # 2 GiB GPU: 2^29 bytes are left for KV, at 2^13 bytes per token -> 65,536 tokens
+    model = dense([FULL] * 2, param_count=2**28, max_position_embeddings=40_960,
+                  card_context=QWEN3_CARD)
+    best = max_context(model, Settings(), gpu(2, 1.0, (1,)), 1)
+    assert (best.lower_kind, best.lower_limit, best.lower_value) == ("default", 40_960, 40_960)
+    assert (best.limit, best.value) == (131_072, 65_536)
+
+
+def test_max_context_lower_figure_is_native_for_config_rope_scaling():
+    model = fixture_record("deepseek_v3", max_position_embeddings=163_840, param_count=1000)
+    best = max_context(model, Settings(), gpu(), 1)
+    assert (best.lower_kind, best.lower_limit, best.limit) == ("native", 4096, 163_840)
+
+
+def test_unknown_mtp_status_is_not_silently_ignored():
+    model = record(num_nextn_predict_layers=None)
+    result = model_weight_bytes(model, FORMATS["BF16"], include_mtp=False)
+    assert result.value == 2_000_000 and result.exactness == UPPER_BOUND
+    assert "was not applied" in result.warnings[0]
+
+
+def test_include_mtp_is_ignored_for_models_without_mtp():
+    model = record()
+    assert model_weight_bytes(model, FORMATS["BF16"], include_mtp=False) == model_weight_bytes(model, FORMATS["BF16"])
+
+
+def test_cited_context_limits_are_complete_and_consistent():
+    entries = json.loads((ROOT / "data" / "context_limits.json").read_text(encoding="utf-8"))
+    for entry in entries:
+        assert entry["source_url"].startswith(f"https://huggingface.co/{entry['repo_id']}/blob/")
+        if entry["extended_context"]:
+            assert entry["native_context"] * entry["factor"] == entry["extended_context"]
+            assert entry["extension_caveat"]
+    qwen = load_models()["Qwen/Qwen3-8B"]
+    assert context_limits(qwen).native == 32_768 and context_limits(qwen).extended == 131_072
+
+
+# ---------------------------------------------------------------- weights and formats
+
+def test_format_bits_per_weight():
+    expected = {
+        "FP32": 32, "BF16": 16, "FP16": 16, "FP8": 8, "INT8": 8,
+        "Q8_0": 8.5, "Q6_K": 6.5625, "Q5_K": 5.5, "Q4_K": 4.5, "Q4_0": 4.5,
+        "Q5_K_M": 5.7036, "Q4_K_M": 4.8944,
+        "AWQ_4BIT": 4.15625, "GPTQ_4BIT": 4.15625,     # 4 + 16/128 + 4/128
+    }
+    assert {f.id: f.bpw for f in FORMATS.values()} == expected
+    approximate = {f.id for f in FORMATS.values() if f.exactness == APPROXIMATE}
+    assert approximate == {"Q4_K_M", "Q5_K_M", "AWQ_4BIT", "GPTQ_4BIT"}
+
+
+def test_weight_bytes():
+    assert weight_bytes(8_000_000, FORMATS["Q4_0"]) == 4_500_000
+
+
+def test_mtp_weights_are_counted_unless_switched_off():
+    model = record(param_count=1000, mtp_params=100, num_nextn_predict_layers=1)
+    assert model_weight_bytes(model, FORMATS["BF16"]).value == 2000
+    assert model_weight_bytes(model, FORMATS["BF16"], include_mtp=False).value == 1800
+    unmeasured = {**model, "mtp_params": None}
+    assert model_weight_bytes(unmeasured, FORMATS["BF16"], include_mtp=False).value is None
+
+
+@pytest.mark.parametrize("extra", [
+    {"param_count": None, "param_count_reliable": None},
+    {"param_count_reliable": False},
+    {"param_count_reliable": None},
+])
+def test_untrusted_parameter_count_gives_no_weight_figure(extra):
+    result = model_weight_bytes(record(**extra), FORMATS["BF16"])
+    assert result.value is None and result.reason
+
+
+def test_native_fp8_checkpoint_with_bf16_tensors_is_approximate():
+    model = record(param_count=1000, quant_method="fp8",
+                   safetensors_dtypes={"F8_E4M3": 900, "BF16": 100})
+    result = model_weight_bytes(model, FORMATS["FP8"])
+    assert result.value == 1000 and result.exactness == APPROXIMATE
+
+
+# ---------------------------------------------------------------- GPU fit
+
+def test_budget_is_in_gib():
+    # 80 x 2^30 x 0.92 = 79,027,398,246.4 bytes
+    report = fit(QWEN3_8B, Settings(), gpu(80, 0.92, (1,)))
+    assert report.at(1).budget == 80 * 2**30 * 0.92 == pytest.approx(79_027_398_246.4)
+
+
+def test_overhead_sits_inside_the_budget():
+    report = fit(QWEN3_8B, Settings(context_tokens=0), gpu(80, 0.92, (1,)))
+    used = report.at(1)
+    assert used.overhead == GIB
+    assert used.used == used.weights + used.kv + GIB
+    assert used.headroom == used.budget - used.used
+
+
+def test_null_usable_fraction_is_unavailable_until_the_user_sets_one():
+    report = fit(QWEN3_8B, Settings(), gpu(fraction=None))
+    assert report.status == UNAVAILABLE and "usable_fraction" in report.message
+    assert report.per_count == ()
+    assert max_context(QWEN3_8B, Settings(), gpu(fraction=None), 1).value is None
+    assert fit(QWEN3_8B, Settings(usable_fraction=0.5), gpu(fraction=None)).status == FITS
+
+
+@pytest.mark.parametrize("heads,kv_heads,count,valid", [
+    (32, 8, 8, True),     # both divide
+    (32, 2, 8, True),     # KV heads replicated: 8 % 2 == 0
+    (32, 1, 4, True),
+    (28, 4, 8, False),    # 28 heads not divisible by 8
+    (32, 6, 4, False),    # 6 KV heads: 6 % 4 and 4 % 6 both non-zero
+    (28, 4, 1, True),
+])
+def test_tensor_parallel_validity(heads, kv_heads, count, valid):
+    problem = tensor_parallel_problem(dense([FULL], heads, kv_heads), count)
+    assert (problem is None) is valid
+
+
+def test_invalid_count_is_reported_not_hidden():
+    report = fit(dense([FULL], heads=28, kv_heads=4), Settings(), gpu())
+    assert not report.at(8).valid and "not divisible" in report.at(8).reason
+
+
+def test_kv_is_split_by_head_and_replicated_when_heads_run_out():
+    model = dense([FULL], heads=32, kv_heads=2, head_dim=4)
+    report = fit(model, Settings(context_tokens=1000), gpu())
+    total = 2 * 2 * 4 * 1000 * 2                  # 32,000 bytes
+    assert report.at(1).kv == total
+    assert report.at(2).kv == total / 2
+    assert report.at(8).kv == total / 2           # one of the two heads on each GPU
+
+
+def test_mla_cache_is_held_in_full_on_every_gpu():
+    model = fixture_record("deepseek_v3.2")
+    report = fit(model, Settings(format_id="FP8", context_tokens=1000), gpu())
+    full = 35_136 * 1000 * 2 + 7_808 * 1000 + 244 * 1000
+    assert [report.at(t).kv for t in (1, 2, 4, 8)] == [full] * 4
+    assert any("each GPU holds the full cache" in w for w in report.warnings)
+
+
+def test_smallest_fitting_count_and_the_messages_when_none_fits():
+    # 200 GiB of BF16 weights, 73.6 GiB budget: 1 and 2 GPUs are too small
+    # (201, 101 GiB), 4 is enough (about 51 GiB each)
+    model = dense([FULL], param_count=100 * GIB)
+    report = fit(model, Settings(), gpu())
+    assert report.count == 4 and report.status == FITS
+    assert [c.fits for c in report.per_count] == [False, False, True, True]
+    huge = dense([FULL], param_count=10**15)
+    assert fit(huge, Settings(), gpu()).message == "does not fit on one node of 8"
+    assert fit(huge, Settings(), gpu(counts=(1, 2))).message == "does not fit on 2 GPUs"
+    report = fit(huge, Settings(), gpu(counts=(1,)))
+    assert report.status == DOES_NOT_FIT and report.message == "does not fit"
+
+
+def test_max_context():
+    # 2 GiB GPU, fraction 1: minus 1 GiB overhead and 0.5 GiB weights leaves 2^29 bytes.
+    # KV per token: 4 layers x 2 x 8 x 128 x 2 bytes = 2^14. So T = 2^15.
+    model = dense([FULL] * 4, param_count=2**28)
+    assert max_context(model, Settings(), gpu(2, 1.0, (1,)), 1).value == 32_768
+
+
+def test_max_context_with_sliding_layers():
+    # per layer per token 2^12 bytes. Two full layers grow; two sliding stop at 1000:
+    # 8192 T + 8,192,000 <= 536,870,912  ->  T = 64,536
+    window = {"type": "sliding", "window_size": 1000}
+    model = dense([FULL, FULL, window, window], param_count=2**28)
+    assert max_context(model, Settings(), gpu(2, 1.0, (1,)), 1).value == 64_536
+
+
+def test_max_context_is_capped_and_can_be_impossible():
+    model = dense([FULL], param_count=1000, max_position_embeddings=500)
+    capped = max_context(model, Settings(), gpu(), 1)
+    assert capped.value == 500 and "Capped" in capped.warnings[0]
+    huge = dense([FULL], param_count=10**15)
+    assert max_context(huge, Settings(), gpu(), 1).value is None
+
+
+# ---------------------------------------------------------------- speed ceiling
+
+def test_speed_ceiling():
+    # 13e9 x 16 / 8 = 26e9 bytes per step; 3,350e9 / 26e9 = 128.846...
+    model = dense([FULL], active_params=13_000_000_000)
+    result = decode_ceiling(model, Settings(context_tokens=0), gpu(), 1)
+    assert result.value == pytest.approx(128.846, abs=0.001)
+    assert result.exactness == UPPER_BOUND
+
+
+def test_speed_scales_with_gpu_count_and_includes_the_kv_cache():
+    model = dense([FULL], heads=8, kv_heads=8, head_dim=4, active_params=1000)
+    # KV at T=100: 2 x 8 x 4 x 100 x 2 = 12,800 bytes; weights 2,000 bytes.
+    # On 2 GPUs each reads half of both: 1,000 + 6,400 = 7,400 bytes.
+    result = decode_ceiling(model, Settings(context_tokens=100), gpu(bandwidth=1), 2)
+    assert result.value == pytest.approx(1e9 / 7_400)
+
+
+def test_mla_under_tensor_parallelism_is_slower_than_splitting_the_cache():
+    model = fixture_record("deepseek_v3", active_params=37_551_595_208)
+    result = decode_ceiling(model, Settings(format_id="FP8", context_tokens=32_768), gpu(), 8)
+    # weights per GPU: 37,551,595,208 / 8            = 4,693,949,401 bytes
+    # full latent cache: 35,136 x 32,768 x 2         = 2,302,672,896 bytes
+    # 3,350e9 / 6,996,622,297 = 478.8 tokens/s
+    assert result.value == pytest.approx(3350e9 / 6_996_622_297) == pytest.approx(478.80, abs=0.01)
+    # the old formula also split the cache over 8 GPUs: 8 x 3,350e9 / 39,854,268,104
+    old = 8 * 3350e9 / (37_551_595_208 + 2_302_672_896)
+    assert old == pytest.approx(672.45, abs=0.01) and result.value < old
+    assert not any("loosens" in w for w in result.warnings)
+
+
+def test_speed_uses_the_head_share_and_replicates_single_heads():
+    model = dense([FULL], heads=8, kv_heads=2, head_dim=4, active_params=1000)
+    # whole cache 2 x 2 x 4 x 100 x 2 = 3,200 bytes; on 8 GPUs each holds 1 of 2 heads
+    assert kv_bytes_read(model, Settings(context_tokens=100), 1).value == 3_200
+    assert kv_bytes_read(model, Settings(context_tokens=100), 8).value == 1_600
+
+
+def test_sparse_attention_golden():
+    model = fixture_record("deepseek_v3.2", active_params=38_403_119_248)
+    settings = Settings(format_id="FP8", context_tokens=32_768)
+    # read per step: latent 35,136 x 2 x 2,048          =   143,917,056
+    #                keys    7,808 x 32,768             =   255,852,544
+    #                scales  244 x 32,768               =     7,995,392
+    assert kv_bytes_read(model, settings).value == 143_917_056 + 255_852_544 + 7_995_392
+    # stored: the latent cache for all 32,768 tokens    = 2,302,672,896
+    stored = kv_bytes(kv_elements(model, 32_768), 1, 16).value
+    assert stored == 2_302_672_896 + 255_852_544 + 7_995_392 == 2_566_520_832
+    # on 4 GPUs: 38,403,119,248 / 4 + 407,764,992 = 10,008,544,804 bytes
+    result = decode_ceiling(model, settings, gpu(bandwidth=7700), 4)
+    assert result.value == pytest.approx(7700e9 / 10_008_544_804)
+    assert any("min(T, 2,048)" in w and "all T tokens" in w for w in result.warnings)
+
+
+def test_speed_without_active_params_is_unavailable():
+    model = dense([FULL], active_params=None, active_params_reason="unknown")
+    assert decode_ceiling(model, Settings(), gpu()).value is None
+
+
+def test_batched_moe_warns():
+    model = dense([FULL], moe={"num_experts": 8})
+    result = decode_ceiling(model, Settings(batch=4), gpu())
+    assert any("lower bound on the weights read" in w for w in result.warnings)
+
+
+def test_sparse_attention_reads_the_latent_cache_for_top_k_tokens_only():
+    model = fixture_record("deepseek_v3.2")
+    # all 4,096 index keys and scales, but latent entries for 2,048 tokens only
+    read = kv_bytes_read(model, Settings(context_tokens=4096))
+    assert read.value == 35_136 * 2 * 2048 + (7_808 + 244) * 4096
+    # below top_k the whole cache is read
+    assert kv_bytes_read(model, Settings(context_tokens=1000)).value == (35_136 * 2 + 8_052) * 1000
+
+
+# ---------------------------------------------------------------- purity
+
+def test_engine_has_no_web_imports():
+    for path in (ROOT / "engine").glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                names = [a.name for a in node.names] + [getattr(node, "module", None) or ""]
+                assert not any(n.split(".")[0] in ("fastapi", "starlette", "api") for n in names), path

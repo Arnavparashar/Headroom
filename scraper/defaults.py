@@ -1,0 +1,110 @@
+"""Field defaults that Hugging Face `transformers` applies when config.json omits a field.
+
+Every value below is copied from the configuration class in the pinned
+transformers release; `source_url()` points at the file it came from. A default
+is only ever used with a warning on the record that names the field.
+"""
+
+TRANSFORMERS_VERSION = "5.27.1"
+
+_QWEN_WINDOW = {"use_sliding_window": False, "sliding_window": 4096}
+
+_DEEPSEEK = {
+    "hidden_size": 7168,
+    "intermediate_size": 18432,
+    "moe_intermediate_size": 2048,
+    "num_hidden_layers": 61,
+    "num_attention_heads": 128,
+    "num_key_value_heads": 128,
+    "n_shared_experts": 1,
+    "n_routed_experts": 256,
+    "num_experts_per_tok": 8,
+    "first_k_dense_replace": 3,
+    "kv_lora_rank": 512,
+    "qk_rope_head_dim": 64,
+}
+
+DEFAULTS: dict[str, dict] = {
+    "llama": {
+        "hidden_size": 4096, "intermediate_size": 11008, "num_hidden_layers": 32,
+        "num_attention_heads": 32, "max_position_embeddings": 2048,
+    },
+    "mistral": {
+        "hidden_size": 4096, "intermediate_size": 14336, "num_hidden_layers": 32,
+        "num_attention_heads": 32, "num_key_value_heads": 8,
+        "max_position_embeddings": 131072, "sliding_window": 4096,
+    },
+    "mixtral": {
+        "hidden_size": 4096, "intermediate_size": 14336, "num_hidden_layers": 32,
+        "num_attention_heads": 32, "num_key_value_heads": 8,
+        "max_position_embeddings": 131072, "num_experts_per_tok": 2,
+        "num_local_experts": 8,
+    },
+    "qwen2": {
+        "hidden_size": 4096, "intermediate_size": 22016, "num_hidden_layers": 32,
+        "num_attention_heads": 32, "num_key_value_heads": 32,
+        "max_position_embeddings": 32768, "max_window_layers": 28, **_QWEN_WINDOW,
+    },
+    "qwen3": {
+        "hidden_size": 4096, "intermediate_size": 22016, "num_hidden_layers": 32,
+        "num_attention_heads": 32, "num_key_value_heads": 32, "head_dim": 128,
+        "max_position_embeddings": 32768, "max_window_layers": 28, **_QWEN_WINDOW,
+    },
+    "qwen3_moe": {
+        "hidden_size": 2048, "intermediate_size": 6144, "num_hidden_layers": 24,
+        "num_attention_heads": 32, "num_key_value_heads": 4,
+        "max_position_embeddings": 32768, "decoder_sparse_step": 1,
+        "moe_intermediate_size": 768, "num_experts_per_tok": 8, "num_experts": 128,
+        **_QWEN_WINDOW,
+    },
+    "qwen3_next": {
+        "hidden_size": 2048, "intermediate_size": 5632, "num_hidden_layers": 48,
+        "num_attention_heads": 16, "num_key_value_heads": 2, "head_dim": 256,
+        "max_position_embeddings": 32768, "decoder_sparse_step": 1,
+        "moe_intermediate_size": 512, "shared_expert_intermediate_size": 512,
+        "num_experts_per_tok": 10, "num_experts": 512, "full_attention_interval": 4,
+    },
+    "gemma3_text": {
+        "hidden_size": 2304, "intermediate_size": 9216, "num_hidden_layers": 26,
+        "num_attention_heads": 8, "num_key_value_heads": 4, "head_dim": 256,
+        "max_position_embeddings": 131072, "sliding_window": 4096,
+        "sliding_window_pattern": 6,
+    },
+    "gpt_oss": {
+        "hidden_size": 2880, "intermediate_size": 2880, "num_hidden_layers": 36,
+        "num_attention_heads": 64, "num_key_value_heads": 8, "head_dim": 64,
+        "max_position_embeddings": 131072, "sliding_window": 128,
+        "num_local_experts": 128, "num_experts_per_tok": 4,
+    },
+    "deepseek_v3": {**_DEEPSEEK, "max_position_embeddings": 4096},
+    "deepseek_v32": {**_DEEPSEEK, "max_position_embeddings": 163840, "index_head_dim": 128,
+                     "index_topk": 2048},
+    "llama4_text": {
+        "hidden_size": 5120, "intermediate_size": 8192, "num_hidden_layers": 48,
+        "num_attention_heads": 40, "num_key_value_heads": 8, "head_dim": 128,
+        "max_position_embeddings": 131072, "num_experts_per_tok": 1,
+        "num_local_experts": 16, "interleave_moe_layer_step": 1,
+        "no_rope_layer_interval": 4, "attention_chunk_size": 8192,
+    },
+    "jamba": {
+        "hidden_size": 4096, "intermediate_size": 14336, "num_hidden_layers": 32,
+        "num_attention_heads": 32, "num_key_value_heads": 8,
+        "max_position_embeddings": 262144, "num_experts_per_tok": 2,
+        "num_experts": 16, "expert_layer_period": 2, "expert_layer_offset": 1,
+        "attn_layer_period": 8, "attn_layer_offset": 4,
+    },
+    "opt": {
+        "hidden_size": 768, "num_hidden_layers": 12, "num_attention_heads": 12,
+        "max_position_embeddings": 2048,
+    },
+    "gpt2": {"n_embd": 768, "n_layer": 12, "n_head": 12, "n_positions": 1024},
+}
+
+
+def source_url(model_type: str) -> str:
+    """URL of the transformers configuration file for `model_type`."""
+    folder = {"gemma3_text": "gemma3", "llama4_text": "llama4"}.get(model_type, model_type)
+    return (
+        f"https://github.com/huggingface/transformers/blob/v{TRANSFORMERS_VERSION}"
+        f"/src/transformers/models/{folder}/configuration_{folder}.py"
+    )

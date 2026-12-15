@@ -1,0 +1,140 @@
+"""All Hugging Face network access."""
+
+import json
+import math
+import re
+import time
+from pathlib import Path
+
+import httpx2
+from huggingface_hub import HfApi, hf_hub_download
+from huggingface_hub.errors import (
+    EntryNotFoundError,
+    GatedRepoError,
+    HfHubHTTPError,
+    LocalEntryNotFoundError,
+    RemoteEntryNotFoundError,
+)
+
+ATTEMPTS = 4
+BACKOFF_SECONDS = 2.0
+
+
+def _chain(error: BaseException):
+    """The error and everything it was raised from."""
+    seen = set()
+    while error is not None and id(error) not in seen:
+        seen.add(id(error))
+        yield error
+        error = error.__cause__ or error.__context__
+
+
+def _status_code(error: BaseException) -> int | None:
+    response = getattr(error, "response", None)
+    return getattr(response, "status_code", None)
+
+
+def is_transient(error: BaseException) -> bool:
+    """Connection trouble, rate limiting or a server error."""
+    for e in _chain(error):
+        if isinstance(e, httpx2.TransportError):
+            return True
+        if isinstance(e, HfHubHTTPError):
+            code = _status_code(e)
+            return code == 429 or (code is not None and code >= 500)
+    return False
+
+
+def with_retry(call, sleep=time.sleep):
+    for attempt in range(ATTEMPTS):
+        try:
+            return call()
+        except Exception as error:
+            if attempt == ATTEMPTS - 1 or not is_transient(error):
+                raise
+            sleep(BACKOFF_SECONDS * 2**attempt)
+
+
+def classify_error(error: BaseException) -> tuple[str, str]:
+    """Map a config download failure to (status, reason)."""
+    message = str(error).strip().split("\n\n")[0][:300]
+    for e in _chain(error):
+        code = _status_code(e)
+        if isinstance(e, GatedRepoError) or code in (401, 403):
+            return "gated", (
+                f"access denied (HTTP {code}): set HF_TOKEN to a token from an account "
+                "with access to this repository"
+            )
+        if isinstance(e, RemoteEntryNotFoundError):
+            return "no_config", "repository has no config.json"
+    if isinstance(error, EntryNotFoundError) and not isinstance(error, LocalEntryNotFoundError):
+        return "no_config", "repository has no config.json"
+    return "error", f"{type(error).__name__}: {message}"
+
+
+def raw_path(raw_dir: Path, repo_id: str) -> Path:
+    return raw_dir / (repo_id.replace("/", "__") + ".json")
+
+
+class Hub:
+    def __init__(self, token: str | None):
+        # False stops the library from silently using a saved login.
+        self.token = token or False
+        self.api = HfApi(token=self.token)
+
+    def top_models(self, limit: int) -> list:
+        return with_retry(
+            lambda: list(
+                self.api.list_models(pipeline_tag="text-generation", sort="downloads", limit=limit)
+            )
+        )
+
+    def model_info(self, repo_id: str):
+        return with_retry(
+            lambda: self.api.model_info(repo_id, expand=["safetensors", "downloads"])
+        )
+
+    def config(self, repo_id: str, raw_dir: Path, refresh: bool) -> dict:
+        """Return the parsed config.json, from data/raw/ unless refresh is set."""
+        cached = raw_path(raw_dir, repo_id)
+        if refresh or not cached.exists():
+            source = with_retry(
+                lambda: hf_hub_download(
+                    repo_id, "config.json", token=self.token, force_download=refresh
+                )
+            )
+            raw_dir.mkdir(parents=True, exist_ok=True)
+            cached.write_bytes(Path(source).read_bytes())
+        config = json.loads(cached.read_text(encoding="utf-8"))
+        if not isinstance(config, dict):
+            raise ValueError("config.json is not a JSON object")
+        return config
+
+    def mtp_params(self, repo_id: str, num_layers: int) -> int | None:
+        """Parameters stored in layers past num_hidden_layers, from safetensors headers.
+
+        Only valid for unpacked checkpoints. Returns None if no such layer is found.
+        """
+        layer = re.compile(r"^(?:model\.)?layers\.(\d+)\.")
+
+        def is_extra(name: str) -> bool:
+            match = layer.match(name)
+            return bool(match) and int(match.group(1)) >= num_layers
+
+        try:
+            index = with_retry(
+                lambda: hf_hub_download(repo_id, "model.safetensors.index.json", token=self.token)
+            )
+        except RemoteEntryNotFoundError:
+            files = ["model.safetensors"]
+        else:
+            weight_map = json.loads(Path(index).read_text(encoding="utf-8"))["weight_map"]
+            files = sorted({f for name, f in weight_map.items() if is_extra(name)})
+
+        total = 0
+        for filename in files:
+            header = with_retry(
+                lambda: self.api.parse_safetensors_file_metadata(repo_id, filename)
+            )
+            total += sum(math.prod(t.shape) for n, t in header.tensors.items() if is_extra(n))
+        return total or None

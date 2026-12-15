@@ -1,0 +1,301 @@
+"""API tests. Real data files, plus synthetic records for cases they lack."""
+
+import ast
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api.main import app, create_app
+from engine.data import DATA_DIR
+
+ROOT = Path(__file__).parent.parent
+QWEN = "Qwen/Qwen3-8B"
+V32 = "deepseek-ai/DeepSeek-V3.2"
+H100 = "h100-80gb-sxm"
+UNSUPPORTED = "test/unsupported-arch"
+GATED = "test/gated-model"
+NULL_GPU = "test-null-fraction"
+
+REAL_MODELS = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
+NO_CONFIG = next(m["repo_id"] for m in REAL_MODELS if m["status"] == "no_config")
+
+
+def blank(repo_id, status, reason, **known):
+    """A record shaped as the scraper writes one for a model it cannot read."""
+    record = {key: None for key in REAL_MODELS[0]}
+    record.update(
+        repo_id=repo_id, status=status, status_reason=reason, warnings=[],
+        active_params_estimated=False,
+        sources={"config": f"https://huggingface.co/{repo_id}/resolve/main/config.json"},
+    )
+    record.update(known)
+    return record
+
+
+@pytest.fixture(scope="module")
+def client(tmp_path_factory):
+    data = tmp_path_factory.mktemp("data")
+    web = tmp_path_factory.mktemp("web")
+    (web / "index.html").write_text("<h1>placeholder</h1>", encoding="utf-8")
+    synthetic = [
+        blank(UNSUPPORTED, "unsupported_architecture", "model_type 'banana' is not supported",
+              model_type="banana", param_count=1_000_000_000, param_count_reliable=True),
+        blank(GATED, "gated", "gated repository: accept the licence and set HF_TOKEN"),
+    ]
+    (data / "models.json").write_text(json.dumps(REAL_MODELS + synthetic), encoding="utf-8")
+    gpus = json.loads((DATA_DIR / "gpus.json").read_text(encoding="utf-8"))
+    gpus.append({**gpus[0], "id": NULL_GPU, "usable_fraction": None})
+    (data / "gpus.json").write_text(json.dumps(gpus), encoding="utf-8")
+    shutil.copy(DATA_DIR / "context_limits.json", data)
+    return TestClient(create_app(data, web))
+
+
+def estimate(client, expect=200, **body):
+    body = {"model_id": QWEN, "context_tokens": 32_768, "weight_format": "BF16", **body}
+    response = client.post("/api/estimate", json=body)
+    assert response.status_code == expect, response.text
+    return response.json()
+
+
+# ---------------------------------------------------------------- lists
+
+def test_model_list_hides_unsupported_by_default(client):
+    body = client.get("/api/models").json()
+    assert body["count"] == len(body["models"]) > 0
+    assert all(m["supported"] for m in body["models"])
+    downloads = [m["downloads"] for m in body["models"]]
+    assert downloads == sorted(downloads, reverse=True)
+
+
+def test_model_list_can_include_unsupported_and_search(client):
+    ids = {m["repo_id"] for m in client.get("/api/models?include_unsupported=true").json()["models"]}
+    assert {UNSUPPORTED, GATED, NO_CONFIG, QWEN} <= ids
+    found = client.get("/api/models?q=qwen3-8b").json()["models"]
+    assert [m["repo_id"] for m in found] == [QWEN]
+    assert client.get("/api/models?q=deepseek_v32").json()["models"][0]["repo_id"] == V32
+    assert client.get("/api/models?q=zzzz").json() == {"count": 0, "models": []}
+
+
+def test_model_record_is_complete(client):
+    for model in REAL_MODELS:
+        body = client.get(f"/api/models/{model['repo_id']}").json()
+        body.pop("context_limits"), body.pop("card_context", None), body.pop("native_format")
+        assert body.keys() == model.keys()
+        assert body["param_count"] == model["param_count"]
+
+
+def test_qwen_context_limits_with_sources(client):
+    limits = client.get(f"/api/models/{QWEN}").json()["context_limits"]
+    assert [limits[k]["tokens"] for k in ("native", "default", "extended")] == [32_768, 40_960, 131_072]
+    assert limits["extended"]["method"] == "YaRN factor 4"
+    card = f"https://huggingface.co/{QWEN}/blob/"
+    assert limits["native"]["source_url"].startswith(card)
+    assert limits["extended"]["source_url"].startswith(card)
+    assert limits["default"]["source_url"].endswith(f"{QWEN}/resolve/main/config.json")
+
+
+def test_config_rope_scaling_limits_cite_the_config(client):
+    limits = client.get(f"/api/models/{V32}").json()["context_limits"]
+    assert [limits[k]["tokens"] for k in ("native", "default", "extended")] == [4096, 163_840, 163_840]
+    assert all(limits[k]["source_url"].endswith("config.json") for k in limits)
+
+
+def test_unknown_limits_are_null(client):
+    limits = client.get(f"/api/models/{GATED}").json()["context_limits"]
+    assert limits == {"native": None, "default": None, "extended": None}
+
+
+def test_unknown_model_is_404(client):
+    assert client.get("/api/models/nobody/nothing").status_code == 404
+    assert "unknown model" in estimate(client, 404, model_id="nobody/nothing")["detail"]
+
+
+def test_gpus_and_formats(client):
+    gpus = {g["id"]: g for g in client.get("/api/gpus").json()["gpus"]}
+    assert gpus[H100]["memory_gib"] == 80 and gpus[H100]["memory_bandwidth_gbps"] == 3350
+    formats = client.get("/api/formats").json()
+    assert formats["kv_bits"] == [32, 16, 8, 4]
+    assert {"BF16", "Q4_K_M", "AWQ_4BIT"} <= {f["id"] for f in formats["formats"]}
+    assert "lm_head" in formats["embedding_note"]
+
+
+# ---------------------------------------------------------------- estimate
+
+def test_estimate_totals(client):
+    body = estimate(client)
+    assert body["supported"] is True
+    assert body["weights"] == {
+        "bytes": 16_381_470_720, "exactness": "exact", "warnings": [], "reason": None}
+    assert body["kv"]["bytes"] == 4_831_838_208
+    assert body["total"]["bytes"] == 16_381_470_720 + 4_831_838_208
+    assert len(body["fit"]) == len(client.get("/api/gpus").json()["gpus"])
+
+
+def test_single_gpu_row_is_in_gib(client):
+    body = estimate(client, gpu_id=H100)
+    [row] = body["fit"]
+    assert (row["status"], row["min_count"], row["count"]) == ("fits", 1, 1)
+    usage = row["usage"]
+    assert usage["budget_gib"] == pytest.approx(80 * 0.92)
+    assert usage["kv_gib"] == 4.5 and usage["overhead_gib"] == 1.0
+    assert usage["used_gib"] == pytest.approx(usage["weights_gib"] + 4.5 + 1.0)
+    assert [c["count"] for c in row["counts"]] == [1, 2, 4, 8]
+    assert row["decode_ceiling"]["exactness"] == "upper_bound"
+    context = row["max_context"]
+    assert (context["lower_kind"], context["lower_limit"], context["limit"]) == ("default", 40_960, 131_072)
+
+
+def test_response_has_no_byte_sized_gpu_fields(client):
+    [row] = estimate(client, gpu_id=H100)["fit"]
+    assert not any(key.endswith("_bytes") for key in row["usage"])
+
+
+def test_chosen_count(client):
+    [row] = estimate(client, model_id=V32, weight_format="FP8", gpu_id="b200-hgx", gpu_count=2)["fit"]
+    assert (row["status"], row["count"], row["min_count"]) == ("does_not_fit", 2, 4)
+    assert [c["count"] for c in row["counts"]] == [2]
+    assert row["decode_ceiling"]["tokens_per_second"] is None
+    assert row["max_context"]["tokens"] is None and "exceed" in row["max_context"]["reason"]
+
+
+def test_nothing_fits(client):
+    [row] = estimate(client, model_id=V32, weight_format="FP8", gpu_id=H100)["fit"]
+    assert row["message"] == "does not fit on one node of 8"
+    assert row["usage"] is None and row["count"] is None
+    assert "gpu_count" in row["max_context"]["reason"]
+
+
+@pytest.mark.parametrize("body,field", [
+    ({"batch": 0}, "batch"),
+    ({"weight_format": "Q2"}, "weight_format"),
+    ({"kv_bits": 12}, "kv_bits"),
+    ({"context_tokens": -1}, "context_tokens"),
+    ({"usable_fraction": 0}, "usable_fraction"),
+    ({"usable_fraction": 1.01}, "usable_fraction"),
+    ({"overhead_gib_per_gpu": -1}, "overhead_gib_per_gpu"),
+    ({"overhead_gb_per_gpu": 1}, "overhead_gb_per_gpu"),   # unknown field, not ignored
+])
+def test_invalid_input(client, body, field):
+    detail = estimate(client, 422, **body)["detail"]
+    assert field in detail[0]["loc"]
+
+
+def test_non_finite_numbers_are_rejected_cleanly(client):
+    raw = ('{"model_id": "Qwen/Qwen3-8B", "context_tokens": 1, "weight_format": "BF16",'
+           ' "overhead_gib_per_gpu": Infinity}')
+    response = client.post("/api/estimate", content=raw, headers={"content-type": "application/json"})
+    assert response.status_code == 422
+
+
+def test_gpu_count_rules(client):
+    assert "needs gpu_id" in estimate(client, 422, gpu_count=2)["detail"][0]["msg"]
+    assert "must be one of" in estimate(client, 422, gpu_id=H100, gpu_count=3)["detail"]
+    assert "unknown GPU" in estimate(client, 404, gpu_id="abacus")["detail"]
+
+
+def test_usable_fraction_override_and_null(client):
+    [row] = estimate(client, gpu_id=NULL_GPU)["fit"]
+    assert row["status"] == "unavailable" and row["usable_fraction"] is None
+    assert row["usage"] is None and row["max_context"]["tokens"] is None
+    [row] = estimate(client, gpu_id=NULL_GPU, usable_fraction=0.5)["fit"]
+    assert row["status"] == "fits" and row["usable_fraction"] == 0.5
+    # without gpu_id the override applies to every row
+    assert {r["usable_fraction"] for r in estimate(client, usable_fraction=1)["fit"]} == {1}
+
+
+def test_include_mtp(client):
+    def weights(model, include):
+        return estimate(client, model_id=model, weight_format="FP8", include_mtp=include)["weights"]["bytes"]
+
+    assert weights(V32, True) - weights(V32, False) == 13_478_088_816
+    assert weights(QWEN, True) == weights(QWEN, False)
+
+
+def test_context_warnings_are_the_engines(client):
+    assert estimate(client, context_tokens=40_960)["warnings"] == []
+    over = estimate(client, context_tokens=131_072)["warnings"]
+    assert len(over) == 1 and "YaRN must be enabled" in over[0]
+    assert "above the extended limit" not in over[0]
+    above = estimate(client, context_tokens=200_000)
+    assert "above the extended limit" in above["warnings"][0]
+    assert above["total"]["bytes"] is not None  # warned, not blocked
+    assert above["warnings"][0] in above["kv"]["warnings"]
+
+
+def test_sparse_attention_note_is_present_even_when_nothing_fits(client):
+    body = estimate(client, model_id=V32, weight_format="FP8", gpu_id=H100)
+    assert any("min(T, 2,048)" in w for w in body["warnings"])
+    fitting = estimate(client, model_id=V32, weight_format="FP8", gpu_id="b200-hgx")
+    note = next(w for w in body["warnings"] if "min(T" in w)
+    assert note in fitting["fit"][0]["decode_ceiling"]["warnings"]
+    assert not any("Sparse" in w for w in estimate(client)["warnings"])
+
+
+@pytest.mark.parametrize("model", [GATED, NO_CONFIG])
+def test_unreadable_model_gives_no_numbers(client, model):
+    body = estimate(client, model_id=model)
+    assert body["supported"] is False and body["status_reason"]
+    for key in ("weights", "kv", "total"):
+        assert body[key]["bytes"] is None and body[key]["reason"]
+    assert {r["status"] for r in body["fit"]} == {"unavailable"}
+    assert all(r["decode_ceiling"]["tokens_per_second"] is None for r in body["fit"])
+
+
+def test_unsupported_architecture_keeps_only_what_is_known(client):
+    body = estimate(client, model_id=UNSUPPORTED)
+    assert body["status"] == "unsupported_architecture"
+    assert body["weights"]["bytes"] == 2_000_000_000  # from safetensors metadata
+    assert body["kv"]["bytes"] is None and body["total"]["bytes"] is None
+    assert {r["status"] for r in body["fit"]} == {"unavailable"}
+    without = estimate(client, model_id=UNSUPPORTED, include_mtp=False)["weights"]
+    assert without["exactness"] == "upper_bound" and "was not applied" in without["warnings"][0]
+
+
+@pytest.mark.parametrize("model,expected", [
+    (QWEN, "BF16"), (V32, "FP8"), ("openai-community/gpt2", "FP32"),
+    ("openai/gpt-oss-20b", None), (GATED, None),
+])
+def test_native_format(client, model, expected):
+    assert client.get(f"/api/models/{model}").json()["native_format"] == expected
+
+
+def test_context_warning_has_its_own_field(client):
+    assert estimate(client, context_tokens=40_960)["context"]["warning"] is None
+    body = estimate(client, context_tokens=40_961)
+    assert body["context"]["warning"] == body["warnings"][0]
+
+
+# ---------------------------------------------------------------- app
+
+def test_the_ui_is_served():
+    real = TestClient(app)
+    page = real.get("/")
+    assert page.status_code == 200 and 'src="app.js"' in page.text
+    assert "javascript" in real.get("/app.js").headers["content-type"]
+    assert "text/css" in real.get("/style.css").headers["content-type"]
+
+
+def test_the_ui_loads_nothing_from_other_sites_and_never_builds_html_from_data():
+    script = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    page = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    assert "innerHTML" not in script and "insertAdjacentHTML" not in script
+    assert 'src="http' not in page and 'rel="stylesheet" href="http' not in page
+
+def test_static_files_are_served_at_root(client):
+    assert "placeholder" in client.get("/").text
+
+
+def test_real_app_starts_and_data_is_not_reread():
+    assert TestClient(app).get("/api/gpus").status_code == 200
+
+
+def test_api_never_imports_hugging_face_or_the_scraper():
+    for folder in ("api", "engine"):
+        for path in (ROOT / folder).glob("*.py"):
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    names = [a.name for a in node.names] + [getattr(node, "module", None) or ""]
+                    assert not any(n.split(".")[0] in ("huggingface_hub", "scraper") for n in names), path
