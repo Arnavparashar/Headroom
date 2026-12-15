@@ -234,7 +234,7 @@ export function estimate(model, gpus, request) {
 }
 
 /**
- * What the API's POST /api/estimate did: check the request, find the GPU, answer for it or for
+ * What the API's estimate endpoint did: check the request, find the GPU, answer for it or for
  * every GPU in `gpus` (a list of GPU records). `model` is the model's record, or null when there
  * is none (a 404).
  */
