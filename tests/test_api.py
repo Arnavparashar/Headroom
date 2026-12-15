@@ -228,21 +228,23 @@ def test_include_mtp(client):
 def test_context_warnings_are_the_engines(client):
     assert estimate(client, context_tokens=40_960)["warnings"] == []
     over = estimate(client, context_tokens=131_072)["warnings"]
-    assert len(over) == 1 and "YaRN must be enabled" in over[0]
-    assert "above the extended limit" not in over[0]
+    assert len(over) == 1 and "YaRN must be enabled" in over[0]["text"]
+    assert "above the extended limit" not in over[0]["text"]
+    assert over[0]["kind"] == "warning"
     above = estimate(client, context_tokens=200_000)
-    assert "above the extended limit" in above["warnings"][0]
+    assert "above the extended limit" in above["warnings"][0]["text"]
     assert above["total"]["bytes"] is not None  # warned, not blocked
     assert above["warnings"][0] in above["kv"]["warnings"]
 
 
 def test_sparse_attention_note_is_present_even_when_nothing_fits(client):
     body = estimate(client, model_id=V32, weight_format="FP8", gpu_id=H100)
-    assert any("min(T, 2,048)" in w for w in body["warnings"])
+    assert any("min(T, 2,048)" in w["text"] for w in body["warnings"])
     fitting = estimate(client, model_id=V32, weight_format="FP8", gpu_id="b200-hgx")
-    note = next(w for w in body["warnings"] if "min(T" in w)
+    note = next(w for w in body["warnings"] if "min(T" in w["text"])
+    assert note["kind"] == "assumption"
     assert note in fitting["fit"][0]["decode_ceiling"]["warnings"]
-    assert not any("Sparse" in w for w in estimate(client)["warnings"])
+    assert not any("Sparse" in w["text"] for w in estimate(client)["warnings"])
 
 
 def test_a_record_with_nothing_known_gives_no_numbers(client):
@@ -275,7 +277,7 @@ def test_native_format(client, model, expected):
 def test_context_warning_has_its_own_field(client):
     assert estimate(client, context_tokens=40_960)["context"]["warning"] is None
     body = estimate(client, context_tokens=40_961)
-    assert body["context"]["warning"] == body["warnings"][0]
+    assert body["context"]["warning"] == body["warnings"][0]["text"]
 
 
 # ---------------------------------------------------------------- app
@@ -349,3 +351,19 @@ def test_estimate_cites_a_real_gguf_file_and_falls_back_to_a_lower_estimate(tmp_
     assert detail["gguf_files"]["Q4_K_M"]["file"] == "Qwen3-8B-Q4_K_M.gguf"
     formats = {f["id"]: f["exactness"] for f in client.get("/api/formats").json()["formats"]}
     assert formats["Q8_0"] == "lower_estimate" and formats["BF16"] == "exact"
+
+
+def test_every_message_carries_a_kind_from_the_engine(client):
+    """The page sorts messages by this tag, not by their wording."""
+    body = estimate(client, gpu_id=H100, weight_format="BF16", kv_bits=8)
+    messages = (
+        body["weights"]["warnings"] + body["kv"]["warnings"] + body["total"]["warnings"]
+        + body["fit"][0]["warnings"] + body["fit"][0]["decode_ceiling"]["warnings"]
+        + body["fit"][0]["max_context"]["warnings"]
+    )
+    assert messages and all(set(m) == {"kind", "text"} and m["kind"] in {"assumption", "warning"} for m in messages)
+    kinds = {m["text"]: m["kind"] for m in messages}
+    assert kinds["Runtime overhead of 1 GiB per GPU is approximate."] == "assumption"
+    assert kinds["Ceiling only: assumes perfect bandwidth use and no communication cost."] == "assumption"
+    # A figure that may be off is a warning.
+    assert any(k == "warning" and t.startswith("Scale/zero-point overhead") for t, k in kinds.items())

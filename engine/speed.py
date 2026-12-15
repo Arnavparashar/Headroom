@@ -20,7 +20,7 @@ from .gpu_fit import tensor_parallel_problem
 from .memory import (
     MLA_LATENT, active_weight_bytes, kv_elements, part_bytes, part_share,
 )
-from .results import UPPER_BOUND, Result, merge, unavailable
+from .results import UPPER_BOUND, Result, assumption, merge, unavailable
 from .settings import Settings
 
 
@@ -29,7 +29,7 @@ def sparse_attention_note(model: dict) -> str | None:
     mla = model.get("mla") or {}
     if not mla.get("index_head_dim") or not mla.get("index_topk"):
         return None
-    return (
+    return assumption(
         f"Sparse attention, per step: the latent cache read covers min(T, {mla['index_topk']:,}) "
         "tokens and the indexer keys read cover all T tokens. Memory stores all T for both."
     )
@@ -87,7 +87,7 @@ def decode_ceiling(model: dict, settings: Settings, gpu: dict, count: int = 1) -
         return unavailable("nothing is read per step")
     tokens_per_second = settings.batch * gpu["memory_bandwidth_gbps"] * 1e9 / per_gpu
 
-    warnings = ["Ceiling only: assumes perfect bandwidth use and no communication cost."]
+    warnings = [assumption("Ceiling only: assumes perfect bandwidth use and no communication cost.")]
     warnings += list(kv.warnings)
     if model.get("active_params_estimated"):
         warnings.append("Active parameter count is an estimate.")

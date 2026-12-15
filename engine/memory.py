@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from .context import context_warning
 from .formats import WeightFormat
-from .results import APPROXIMATE, EXACT, UPPER_BOUND, Result, combine, merge, unavailable
+from .results import APPROXIMATE, EXACT, UPPER_BOUND, Result, assumption, combine, merge, unavailable
 
 KV_BITS = (32, 16, 8, 4)
 
@@ -62,7 +62,7 @@ def _mxfp4_checkpoint_bytes(model: dict, fmt: WeightFormat) -> Result:
         return unavailable(f"the checkpoint also holds dtypes with no known size here: {', '.join(unknown)}")
     packed = dtypes[MXFP4_VALUES]
     total = weight_bytes(packed, fmt) + sum(n * _UNPACKED_BITS[name] / 8 for name, n in rest.items())
-    note = (
+    note = assumption(
         f"MXFP4 native: {packed:,} parameters at {fmt.bpw:g} bits and "
         f"{sum(rest.values()):,} at their stored precision."
     )
@@ -85,7 +85,7 @@ def active_weight_bytes(model: dict, fmt: WeightFormat) -> Result:
             # The file holds every expert; a decode step reads the active share of it.
             return Result(
                 file["bytes"] * active / model["param_count"], APPROXIMATE,
-                (f"Active share of the size of {file['file']}: active / total parameters.",),
+                (assumption(f"Active share of the size of {file['file']}: active / total parameters."),),
             )
         return Result(weight_bytes(active, fmt), fmt.exactness)
 
@@ -113,7 +113,7 @@ def model_weight_bytes(model: dict, fmt: WeightFormat, include_mtp: bool = True)
     if file:
         # A cited real file. Its size is exact for the file, but loading it adds a few runtime
         # buffers and the file also holds the header and the tokenizer, so it is approximate.
-        note = (
+        note = assumption(
             f"Real size of {file['file']} in {file['repo']}"
             f"{' (' + str(file['shards']) + ' parts)' if file['shards'] > 1 else ''}: "
             "the text model only. Vision encoders and MTP weights are separate files and are not counted; "
@@ -141,12 +141,12 @@ def model_weight_bytes(model: dict, fmt: WeightFormat, include_mtp: bool = True)
     if (model.get("num_nextn_predict_layers") or 0) > 0 and mtp != 0:  # 0: none are stored
         if include_mtp:
             size = f"{mtp:,} " if mtp else ""
-            warnings.append(f"Weight memory includes {size}MTP weights.")
+            warnings.append(assumption(f"Weight memory includes {size}MTP weights."))
         elif mtp is None:
             return unavailable("MTP weights could not be measured, so they cannot be excluded")
         else:
             total -= mtp
-            warnings.append(f"Weight memory excludes {mtp:,} MTP weights.")
+            warnings.append(assumption(f"Weight memory excludes {mtp:,} MTP weights."))
 
     # A native FP8 checkpoint keeps some tensors at higher precision.
     dtypes = model.get("safetensors_dtypes") or {}
@@ -195,7 +195,7 @@ def kv_elements(model: dict, context_tokens: int) -> KVElements:
             elif kind == "chunked":
                 tokens = min(tokens, layer["chunk_size"])
                 exactness = APPROXIMATE
-                warnings.append("Chunked-attention layers are approximated as capped at the chunk size.")
+                warnings.append(assumption("Chunked-attention layers are approximated as capped at the chunk size."))
             attention[heads] = attention.get(heads, 0) + 2 * heads_dim * tokens  # keys and values
         elif kind == "mla":
             mla = model.get("mla")
@@ -240,7 +240,7 @@ def kv_elements(model: dict, context_tokens: int) -> KVElements:
     )
 
 
-INDEX_AT_KV_NOTE = (
+INDEX_AT_KV_NOTE = assumption(
     "Indexer keys are sized at the KV precision, as the transformers cache stores them; "
     "a serving engine may store them in FP8, so this is an upper bound."
 )

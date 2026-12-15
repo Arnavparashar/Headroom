@@ -573,24 +573,6 @@ function weightsSource(source) {
     ` (${decimal(fromBytes(source.bytes))} ${unitName()}) in ${source.repo}, chosen as ${why}.`);
 }
 
-// A note says how a figure was worked out; a warning says it may be off or needs action.
-// Both come from the API as plain text, so the notes are recognised by their opening words.
-const ASSUMPTION = [
-  /^Weight memory (includes|excludes) .* MTP weights\./,
-  /^Real size of /,
-  /^Active share of the size of /,
-  /^MXFP4 native:/,
-  /^Per-GPU weights are total \/ count/,
-  /^Runtime overhead of /,
-  /^Ceiling only:/,
-  /^Chunked-attention layers are approximated/,
-  /^MLA latent cache \(and any indexer keys\) is not split/,
-  /^Indexer keys are sized at the KV precision/,
-  /^Sparse attention, per step:/,
-  /^Capped at the model's limit/,
-];
-const isAssumption = (text) => ASSUMPTION.some((pattern) => pattern.test(text));
-
 function settingsSummary(result) {
   const s = result.settings;
   const format = app.formats.formats.find((f) => f.id === s.weight_format);
@@ -644,12 +626,18 @@ function renderTotals() {
     box("Weights", result.weights, weightsSource(result.weights.source)),
     box("KV cache", result.kv, parts));
 
-  const warnings = new Set([...result.warnings, ...result.weights.warnings, ...result.kv.warnings]);
-  for (const row of result.fit) {
-    for (const text of [...row.warnings, ...row.decode_ceiling.warnings]) warnings.add(text);
-  }
-  const notes = [...warnings].filter(isAssumption);
-  const real = [...warnings].filter((text) => !isAssumption(text));
+  // Each message arrives from the API tagged "warning" or "assumption"; the page does not
+  // judge by wording. The same text under both tags counts as a warning.
+  const messages = new Map();
+  const collect = (list) => {
+    for (const { kind, text } of list) {
+      if (messages.get(text) !== "warning") messages.set(text, kind);
+    }
+  };
+  collect([...result.warnings, ...result.weights.warnings, ...result.kv.warnings]);
+  for (const row of result.fit) collect([...row.warnings, ...row.decode_ceiling.warnings]);
+  const notes = [...messages].filter(([, kind]) => kind === "assumption").map(([text]) => text);
+  const real = [...messages].filter(([, kind]) => kind === "warning").map(([text]) => text);
   $("warnings").replaceChildren(...real.map((text) => el("li", null, text)));
   $("warnings-title").hidden = real.length === 0;
   $("assumptions").replaceChildren(...notes.map((text) => el("li", null, text)));
@@ -767,7 +755,7 @@ function details(row, open) {
     el("p", { class: "hint" }, `Usable fraction ${fraction}, bandwidth ${whole(row.memory_bandwidth_gbps)} GB/s`),
     row.counts.length ? countTable(row) : null,
     row.max_context.warnings.length
-      ? el("ul", { class: "hint" }, ...row.max_context.warnings.map((w) => el("li", null, w)))
+      ? el("ul", { class: "hint" }, ...row.max_context.warnings.map((w) => el("li", null, w.text)))
       : null);
   return node;
 }

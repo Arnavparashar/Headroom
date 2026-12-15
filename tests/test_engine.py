@@ -797,3 +797,23 @@ def test_gguf_files_are_merged_by_format_id(tmp_path):
     assert models["org/Toy"]["gguf_files"]["Q4_K_M"]["url"] == "https://huggingface.co/org/Toy-GGUF/blob/main/Toy-Q4_K_M.gguf"
     assert "gguf_files" not in models["org/NoGguf"]
     merge_gguf_files(models, tmp_path / "missing")      # no file at all is fine
+
+
+def test_messages_are_strings_that_remember_their_kind():
+    import copy
+
+    from engine.results import ASSUMPTION, WARNING, Message, assumption, kind_of, merge
+
+    note = assumption("how it was computed")
+    assert note == "how it was computed" and kind_of(note) == ASSUMPTION
+    assert kind_of("a plain string") == WARNING and kind_of(Message("x")) == WARNING
+    assert kind_of(copy.deepcopy(note)) == ASSUMPTION
+    assert [kind_of(m) for m in merge([note], ["a plain string"])] == [ASSUMPTION, WARNING]
+    # The engine's own messages: overhead and per-GPU weights are assumptions, a missing GGUF file is a warning.
+    fit_report = fit(QWEN3_8B, Settings(context_tokens=1024), gpu())
+    kinds = {str(w): kind_of(w) for w in fit_report.warnings}
+    assert kinds["Runtime overhead of 1 GiB per GPU is approximate."] == ASSUMPTION
+    gguf = model_weight_bytes(toy(), FORMATS["Q4_K_M"])
+    assert kind_of(gguf.warnings[0]) == WARNING and "No GGUF Q4_K_M file" in gguf.warnings[0]
+    real = model_weight_bytes(toy(gguf_files={"Q4_K_M": GGUF_FILE}), FORMATS["Q4_K_M"])
+    assert kind_of(real.warnings[0]) == ASSUMPTION

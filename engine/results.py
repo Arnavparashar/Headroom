@@ -10,6 +10,32 @@ UPPER_BOUND = "upper_bound"
 LOWER_ESTIMATE = "lower_estimate"
 
 
+# What a message is for. A warning says a figure may be off or needs action; an assumption
+# says how the figure was worked out. The engine tags every message it writes; a plain string
+# (such as a note stored in a model record) is a warning.
+WARNING = "warning"
+ASSUMPTION = "assumption"
+
+
+class Message(str):
+    """Message text with its kind. It is a str, so it compares and merges like one."""
+
+    kind: str
+
+    def __new__(cls, text: str, kind: str = WARNING):
+        message = super().__new__(cls, text)
+        message.kind = kind
+        return message
+
+
+def assumption(text: str) -> Message:
+    return Message(text, ASSUMPTION)
+
+
+def kind_of(text: str) -> str:
+    return getattr(text, "kind", WARNING)
+
+
 @dataclass(frozen=True)
 class Result:
     """A number with its exactness and caveats.

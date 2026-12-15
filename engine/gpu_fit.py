@@ -10,14 +10,14 @@ from .context import context_limits
 from .memory import (
     SHARED_PARTS, kv_bytes, kv_elements, kv_head_counts, model_weight_bytes, part_bytes, part_share,
 )
-from .results import APPROXIMATE, Result, merge, unavailable
+from .results import APPROXIMATE, Result, assumption, merge, unavailable
 from .settings import GIB, Settings
 
 FITS = "fits"
 DOES_NOT_FIT = "does_not_fit"
 UNAVAILABLE = "unavailable"
 
-SHARED_NOTE = (
+SHARED_NOTE = assumption(
     "MLA latent cache (and any indexer keys) is not split by tensor parallelism: "
     "each GPU holds the full cache."
 )
@@ -125,8 +125,8 @@ def fit(model: dict, settings: Settings, gpu: dict) -> FitReport:
     if any(p.name in SHARED_PARTS for p in elements.parts):
         warnings.append(SHARED_NOTE)
     if max(gpu["allowed_counts"]) > 1:
-        warnings.append("Per-GPU weights are total / count; replicated embeddings and norms are ignored.")
-    warnings.append(f"Runtime overhead of {settings.overhead_gib_per_gpu:g} GiB per GPU is approximate.")
+        warnings.append(assumption("Per-GPU weights are total / count; replicated embeddings and norms are ignored."))
+    warnings.append(assumption(f"Runtime overhead of {settings.overhead_gib_per_gpu:g} GiB per GPU is approximate."))
 
     best = next((c.count for c in per_count if c.fits), None)
     if best is not None:
@@ -193,7 +193,7 @@ def max_context(model: dict, settings: Settings, gpu: dict, count: int) -> MaxCo
         else:
             high = middle - 1
 
-    warnings = [f"Capped at the model's limit of {limit:,}."] if low == limit else []
+    warnings = [assumption(f"Capped at the model's limit of {limit:,}.")] if low == limit else []
     warnings += list(kv_elements(model, low).warnings)
     lower, kind = limits.native, limits.native_label
     if model.get("card_context"):

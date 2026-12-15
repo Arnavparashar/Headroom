@@ -7,14 +7,31 @@ The record models forbid unknown keys, so a field added to the data files fails
 at startup instead of being dropped from responses.
 """
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 
 from engine.formats import FORMATS
+from engine.results import kind_of
 from engine.settings import DEFAULT_OVERHEAD_GIB
 
 Exactness = Literal["exact", "approximate", "upper_bound", "lower_estimate"]
+
+
+class Note(BaseModel):
+    """A message from the engine. kind says what it is for: a "warning" says the figure may be
+    off or needs action; an "assumption" says how the figure was worked out."""
+
+    kind: Literal["assumption", "warning"]
+    text: str
+
+
+def _tagged(messages) -> list[dict]:
+    """The engine's Message strings carry their kind; a plain string is a warning."""
+    return [{"kind": kind_of(m), "text": str(m)} for m in messages]
+
+
+Notes = Annotated[list[Note], BeforeValidator(_tagged)]
 
 
 # ------------------------------------------------------------------ data records
@@ -242,7 +259,7 @@ class Figure(BaseModel):
     """The number is null when unavailable; reason then says why."""
 
     exactness: Exactness | None
-    warnings: list[str]
+    warnings: Notes
     reason: str | None
 
 
@@ -307,7 +324,7 @@ class GpuFit(BaseModel):
     status: Literal["fits", "does_not_fit", "invalid_count", "unavailable"]
     message: str
     exactness: Exactness | None
-    warnings: list[str]
+    warnings: Notes
     min_count: int | None
     count: int | None          # what usage, max_context and decode_ceiling refer to
     usage: CountUsage | None
@@ -322,7 +339,7 @@ class EstimateResponse(BaseModel):
     model_id: str
     settings: EstimateRequest
     context: RequestContext
-    warnings: list[str]
+    warnings: Notes
     weights: WeightsFigure
     kv: KVFigure
     total: SizeFigure          # weights + KV; per-GPU overhead is not included

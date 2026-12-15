@@ -156,6 +156,12 @@ Unknown fields are rejected. GPU memory fields end in `_gib`; model sizes are in
 bytes. A model whose KV cache cannot be computed returns 200 with null KV
 figures and a reason; an unknown model or GPU returns 404.
 
+Every message in a response (`warnings` on the estimate, each figure and each GPU row) is an
+object `{"kind", "text"}`. The engine tags it: `"warning"` says a figure may be off or needs
+action; `"assumption"` says how it was worked out. The page sorts by the tag, not by the wording.
+A note stored in a model record (`warnings` on `/api/models/{id}`) is a plain string and
+comes through as a `"warning"`.
+
 ## Formulas
 
 `T` is context tokens, `t` the number of GPUs, `B` the batch size.
