@@ -1,10 +1,41 @@
+# Python
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.env
+.mypy_cache/
+.ruff_cache/
 
-# raw Hugging Face configs
+# Secrets: the Hugging Face token lives only here (and in the GitHub repo secret HF_TOKEN)
+.env
+.env.*
+!.env.example
+
+# raw Hugging Face configs (re-downloaded by the scraper)
 data/raw/*
 !data/raw/.gitkeep
+
+# Node (the browser checks use playwright-core from outside the repo)
+node_modules/
+
+# Screenshots and scratch work
 tests/browser/shots/
+shots*/
+screenshots/
+scratch/
+scratchpad/
+tmp/
+*.tmp
+
+# Local tools and editors
+.claude/
+.playwright/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and process files
+*.log
+*.pid
