@@ -4,11 +4,13 @@ GGUF block layouts come from llama.cpp v1.1.1:
 https://github.com/ggml-org/llama.cpp/blob/v1.1.1/ggml/src/ggml-common.h
 (bytes per block x 8 / weights per block; QK8_0 = QK4_0 = 32, QK_K = 256).
 
-Every GGUF format is APPROXIMATE, even Q8_0 and Q6_K. The block sizes are exact, but a
-GGUF file is not made of one block type: it adds a header and the tokenizer and keeps some
-tensors at higher precision. Measured against real files (validation/weights.py,
-data/validation.json) Q8_0 and Q6_K come out within about 0.3% on most models, but the figure is
-a size per block, not a size per file.
+Every GGUF format is a LOWER ESTIMATE when no real file is known, even Q8_0 and Q6_K. The
+block sizes are exact, but a GGUF file is not made of one block type: it adds a header and the
+tokenizer and keeps some tensors at higher precision. Measured against real files
+(validation/weights.py, data/validation.json) all 16 files measured came out larger than the table
+figure, by 0.1% to 15%, but that is a handful of files and not a guaranteed bound. When a GGUF
+repository of the model exists on Hugging Face its real file size is used instead
+(data/gguf_files.json, scraper/gguf.py), labelled approximate and citing the file.
 
 Q4_K_M and Q5_K_M mix tensor types, so their average depends on the model. The
 values used are llama.cpp's measurements on Llama-3.1-8B:
@@ -25,7 +27,7 @@ is sized from the checkpoint's own per-dtype counts and applies to no other.
 
 from dataclasses import dataclass
 
-from .results import APPROXIMATE, EXACT
+from .results import APPROXIMATE, EXACT, LOWER_ESTIMATE
 
 # The UI must show this next to the format selector.
 EMBEDDING_NOTE = (
@@ -42,6 +44,8 @@ class WeightFormat:
     exactness: str
     # Only for checkpoints published in it; bpw then covers the packed part.
     native_only: bool = False
+    # A GGUF quantization: the size comes from a real file when one is known (memory.py).
+    gguf: bool = False
 
 
 # 4-bit weights, plus an fp16 scale and a 4-bit zero point per group of 128.
@@ -56,21 +60,28 @@ FORMATS = {
         WeightFormat("FP8", "FP8", 8, EXACT),
         WeightFormat("INT8", "INT8", 8, EXACT),
         # block_q8_0: 2-byte scale + 32 x int8 = 34 bytes / 32 weights
-        WeightFormat("Q8_0", "GGUF Q8_0", 34 * 8 / 32, APPROXIMATE),
+        WeightFormat("Q8_0", "GGUF Q8_0", 34 * 8 / 32, LOWER_ESTIMATE, gguf=True),
         # block_q6_K: 128 + 64 + 16 + 2 = 210 bytes / 256 weights
-        WeightFormat("Q6_K", "GGUF Q6_K", 210 * 8 / 256, APPROXIMATE),
+        WeightFormat("Q6_K", "GGUF Q6_K", 210 * 8 / 256, LOWER_ESTIMATE, gguf=True),
         # block_q5_K: 2x2 + 12 + 128 + 32 = 176 bytes / 256 weights
-        WeightFormat("Q5_K", "GGUF Q5_K", 176 * 8 / 256, APPROXIMATE),
+        WeightFormat("Q5_K", "GGUF Q5_K", 176 * 8 / 256, LOWER_ESTIMATE, gguf=True),
         # block_q4_K: 2x2 + 12 + 128 = 144 bytes / 256 weights
-        WeightFormat("Q4_K", "GGUF Q4_K", 144 * 8 / 256, APPROXIMATE),
+        WeightFormat("Q4_K", "GGUF Q4_K", 144 * 8 / 256, LOWER_ESTIMATE, gguf=True),
         # block_q4_0: 2-byte scale + 16 = 18 bytes / 32 weights
-        WeightFormat("Q4_0", "GGUF Q4_0", 18 * 8 / 32, APPROXIMATE),
-        WeightFormat("Q5_K_M", "GGUF Q5_K_M", 5.7036, APPROXIMATE),
-        WeightFormat("Q4_K_M", "GGUF Q4_K_M", 4.8944, APPROXIMATE),
+        WeightFormat("Q4_0", "GGUF Q4_0", 18 * 8 / 32, LOWER_ESTIMATE, gguf=True),
+        WeightFormat("Q5_K_M", "GGUF Q5_K_M", 5.7036, LOWER_ESTIMATE, gguf=True),
+        WeightFormat("Q4_K_M", "GGUF Q4_K_M", 4.8944, LOWER_ESTIMATE, gguf=True),
         WeightFormat("AWQ_4BIT", "AWQ 4-bit (group 128)", _GROUPED_4BIT, APPROXIMATE),
         WeightFormat("GPTQ_4BIT", "GPTQ 4-bit (group 128)", _GROUPED_4BIT, APPROXIMATE),
         WeightFormat("MXFP4", "MXFP4 native (mixed)", 4 + 8 / 32, APPROXIMATE, native_only=True),
     )
+}
+
+
+# GGUF file-name quantization (lower case, as scraper.gguf.quant_of returns it) -> our format id.
+GGUF_QUANT_TO_FORMAT = {
+    "q8_0": "Q8_0", "q6_k": "Q6_K", "q5_k_m": "Q5_K_M", "q4_k_m": "Q4_K_M",
+    "q4_0": "Q4_0", "q5_k": "Q5_K", "q4_k": "Q4_K",
 }
 
 

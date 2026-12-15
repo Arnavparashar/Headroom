@@ -5,6 +5,9 @@ from dataclasses import dataclass
 EXACT = "exact"
 APPROXIMATE = "approximate"
 UPPER_BOUND = "upper_bound"
+# A table-based GGUF weight size when no real file is known. The measured files were all larger
+# than the table figure, but five samples do not make it a guaranteed bound.
+LOWER_ESTIMATE = "lower_estimate"
 
 
 @dataclass(frozen=True)
@@ -18,6 +21,7 @@ class Result:
     exactness: str | None = None
     warnings: tuple[str, ...] = ()
     reason: str | None = None
+    source: dict | None = None   # where a figure comes from, when it is a cited file
 
     @property
     def available(self) -> bool:
@@ -31,9 +35,12 @@ def unavailable(reason: str, warnings: tuple[str, ...] = ()) -> Result:
 def combine(*exactness: str) -> str:
     """A figure built from several is only exact if all of them are.
 
-    Approximate wins over upper_bound, which wins over exact.
+    Approximate wins. A lower estimate and an upper bound together say nothing about the
+    direction, so they are approximate; either alone stays, and both beat exact.
     """
-    for label in (APPROXIMATE, UPPER_BOUND):
+    if APPROXIMATE in exactness or (LOWER_ESTIMATE in exactness and UPPER_BOUND in exactness):
+        return APPROXIMATE
+    for label in (LOWER_ESTIMATE, UPPER_BOUND):
         if label in exactness:
             return label
     return EXACT

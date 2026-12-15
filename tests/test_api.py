@@ -138,7 +138,7 @@ def test_estimate_totals(client):
     body = estimate(client)
     assert {"supported", "status", "status_reason"}.isdisjoint(body)
     assert body["weights"] == {
-        "bytes": 16_381_470_720, "exactness": "exact", "warnings": [], "reason": None}
+        "bytes": 16_381_470_720, "exactness": "exact", "warnings": [], "reason": None, "source": None}
     assert body["kv"]["bytes"] == 4_831_838_208
     assert body["total"]["bytes"] == 16_381_470_720 + 4_831_838_208
     assert len(body["fit"]) == len(client.get("/api/gpus").json()["gpus"])
@@ -319,3 +319,33 @@ def test_page_files_are_revalidated_so_edits_show_on_a_plain_refresh():
         response = real.get(path)
         assert response.status_code == 200 and response.headers["cache-control"] == "no-cache"
         assert response.headers.get("etag")   # so an unchanged file costs a 304, not a download
+
+
+def test_estimate_cites_a_real_gguf_file_and_falls_back_to_a_lower_estimate(tmp_path):
+    data = tmp_path / "data"
+    web = tmp_path / "web"
+    data.mkdir(); web.mkdir()
+    (web / "index.html").write_text("x", encoding="utf-8")
+    (data / "models.json").write_text(json.dumps(REAL_MODELS), encoding="utf-8")
+    shutil.copy(DATA_DIR / "gpus.json", data)
+    shutil.copy(DATA_DIR / "context_limits.json", data)
+    entry = {"repo_id": QWEN, "gguf_repo": "Qwen/Qwen3-8B-GGUF", "selected_by": "lab", "files": [
+        {"quant": "q4_k_m", "file": "Qwen3-8B-Q4_K_M.gguf", "bytes": 5_027_783_488, "shards": 1}]}
+    (data / "gguf_files.json").write_text(json.dumps([entry]), encoding="utf-8")
+    client = TestClient(create_app(data, web))
+
+    real = estimate(client, weight_format="Q4_K_M")["weights"]
+    assert real["bytes"] == 5_027_783_488 and real["exactness"] == "approximate"
+    assert real["source"]["url"] == "https://huggingface.co/Qwen/Qwen3-8B-GGUF/blob/main/Qwen3-8B-Q4_K_M.gguf"
+    assert real["source"]["selected_by"] == "lab"
+
+    fallback = estimate(client, weight_format="Q8_0")["weights"]       # no Q8_0 file in the data
+    assert fallback["exactness"] == "lower_estimate" and fallback["source"] is None
+    assert fallback["bytes"] == round(8_190_735_360 * 8.5 / 8)
+
+    total = estimate(client, weight_format="Q8_0")["total"]
+    assert total["exactness"] == "lower_estimate"                      # weights low + KV exact
+    detail = client.get(f"/api/models/{QWEN}").json()
+    assert detail["gguf_files"]["Q4_K_M"]["file"] == "Qwen3-8B-Q4_K_M.gguf"
+    formats = {f["id"]: f["exactness"] for f in client.get("/api/formats").json()["formats"]}
+    assert formats["Q8_0"] == "lower_estimate" and formats["BF16"] == "exact"

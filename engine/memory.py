@@ -69,12 +69,24 @@ def _mxfp4_checkpoint_bytes(model: dict, fmt: WeightFormat) -> Result:
     return Result(total, fmt.exactness, (note,))
 
 
+def _gguf_file(model: dict, fmt: WeightFormat) -> dict | None:
+    """The real GGUF file for this format, if the scraper found one."""
+    return (model.get("gguf_files") or {}).get(fmt.id) if fmt.gguf else None
+
+
 def active_weight_bytes(model: dict, fmt: WeightFormat) -> Result:
     """Weight bytes read per decode step."""
     active = model.get("active_params")
     if active is None:
         return unavailable(f"active parameters unknown: {model.get('active_params_reason')}")
     if not fmt.native_only:
+        file = _gguf_file(model, fmt)
+        if file and model.get("param_count"):
+            # The file holds every expert; a decode step reads the active share of it.
+            return Result(
+                file["bytes"] * active / model["param_count"], APPROXIMATE,
+                (f"Active share of the size of {file['file']}: active / total parameters.",),
+            )
         return Result(weight_bytes(active, fmt), fmt.exactness)
 
     whole = _mxfp4_checkpoint_bytes(model, fmt)
@@ -97,9 +109,27 @@ def model_weight_bytes(model: dict, fmt: WeightFormat, include_mtp: bool = True)
     if model.get("param_count_reliable") is not True:
         return unavailable(f"parameter count is not reliable: {model.get('param_count_reason')}")
 
+    file = _gguf_file(model, fmt)
+    if file:
+        # A cited real file. Its size is exact for the file, but loading it adds a few runtime
+        # buffers and the file also holds the header and the tokenizer, so it is approximate.
+        note = (
+            f"Real size of {file['file']} in {file['repo']}"
+            f"{' (' + str(file['shards']) + ' parts)' if file['shards'] > 1 else ''}: "
+            "the text model only. Vision encoders and MTP weights are separate files and are not counted; "
+            "the multi-token-prediction switch has no effect."
+        )
+        return Result(file["bytes"], APPROXIMATE, (note,), source=dict(file))
+
     warnings = list(model.get("warnings") or [])
     exactness = fmt.exactness
     mtp = model.get("mtp_params")
+    if fmt.gguf:
+        warnings.append(
+            f"No {fmt.label} file of this model was found on Hugging Face, so the size is the format's "
+            f"average of {fmt.bpw:g} bits per weight. Measured GGUF files were all larger, by up to about "
+            "15% for hybrid and large-vocabulary models."
+        )
 
     if not include_mtp and model.get("num_nextn_predict_layers") is None:
         # Excluding could only lower the figure.

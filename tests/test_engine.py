@@ -13,7 +13,7 @@ from engine.gpu_fit import DOES_NOT_FIT, FITS, UNAVAILABLE, fit, max_context, te
 from engine.memory import (
     active_weight_bytes, kv_bytes, kv_elements, model_weight_bytes, weight_bytes,
 )
-from engine.results import APPROXIMATE, EXACT, UPPER_BOUND
+from engine.results import APPROXIMATE, EXACT, LOWER_ESTIMATE, UPPER_BOUND
 from engine.settings import GIB, Settings
 from engine.speed import decode_ceiling, kv_bytes_read
 from scraper.normalize import normalize
@@ -246,9 +246,12 @@ def test_format_bits_per_weight():
     }
     assert {f.id: f.bpw for f in FORMATS.values()} == expected
     approximate = {f.id for f in FORMATS.values() if f.exactness == APPROXIMATE}
-    # Every GGUF format is approximate, even Q8_0 and Q6_K: a file is not one block type.
-    assert approximate == {"Q8_0", "Q6_K", "Q5_K", "Q4_K", "Q4_0", "Q5_K_M", "Q4_K_M", "AWQ_4BIT", "GPTQ_4BIT", "MXFP4"}
-    assert all(FORMATS[f].exactness == APPROXIMATE for f in FORMATS if f.startswith("Q"))
+    assert approximate == {"AWQ_4BIT", "GPTQ_4BIT", "MXFP4"}
+    # Every GGUF format is a lower estimate without a real file, even Q8_0 and Q6_K: a file is
+    # not one block type. They are flagged as GGUF so a real file can replace the table figure.
+    gguf = {f.id for f in FORMATS.values() if f.gguf}
+    assert gguf == {"Q8_0", "Q6_K", "Q5_K", "Q4_K", "Q4_0", "Q5_K_M", "Q4_K_M"}
+    assert all(FORMATS[f].exactness == LOWER_ESTIMATE for f in gguf)
 
 
 def test_weight_bytes():
@@ -722,3 +725,75 @@ def test_lfm3_attention_sliding_and_conv_layers():
     # 1,024 tokens: full 6 x 1,024 x 1,024 = 6,291,456; sliding 5 x 1,024 x 256 = 1,310,720.
     assert result.value == 6_291_456 + 1_310_720 == 7_602_176
     assert result.exactness == APPROXIMATE and "fixed" in result.warnings[0]
+
+
+# ------------------------------------------------- real GGUF file sizes and the lower estimate
+
+GGUF_FILE = {
+    "quant": "q4_k_m", "file": "Toy-Q4_K_M.gguf", "bytes": 600_000, "shards": 1,
+    "repo": "org/Toy-GGUF", "selected_by": "lab",
+    "url": "https://huggingface.co/org/Toy-GGUF/blob/main/Toy-Q4_K_M.gguf",
+}
+
+
+def toy(**extra):
+    return record(param_count=1_000_000, active_params=250_000, **extra)
+
+
+def test_a_real_gguf_file_replaces_the_table_figure_and_is_cited():
+    result = model_weight_bytes(toy(gguf_files={"Q4_K_M": GGUF_FILE}), FORMATS["Q4_K_M"])
+    assert result.value == 600_000                      # the file's bytes, not 1,000,000 x 4.8944 / 8
+    assert result.exactness == APPROXIMATE
+    assert result.source["url"].endswith("Toy-Q4_K_M.gguf") and result.source["repo"] == "org/Toy-GGUF"
+    assert "Toy-Q4_K_M.gguf" in result.warnings[0] and "multi-token-prediction switch has no effect" in result.warnings[0]
+
+
+def test_without_a_file_the_table_figure_is_a_lower_estimate():
+    # 1,000,000 x 4.8944 / 8 = 611,800 bytes.
+    result = model_weight_bytes(toy(), FORMATS["Q4_K_M"])
+    assert result.value == 611_800 and result.exactness == LOWER_ESTIMATE and result.source is None
+    assert "No GGUF Q4_K_M file" in result.warnings[0]
+    # A file for another quantization does not help this one; Q8_0 = 8.5 bits -> 1,062,500.
+    other = model_weight_bytes(toy(gguf_files={"Q4_K_M": GGUF_FILE}), FORMATS["Q8_0"])
+    assert other.value == 1_062_500 and other.exactness == LOWER_ESTIMATE
+
+
+def test_files_are_only_used_for_gguf_formats():
+    result = model_weight_bytes(toy(gguf_files={"Q4_K_M": GGUF_FILE}), FORMATS["BF16"])
+    assert result.value == 2_000_000 and result.exactness == EXACT and result.source is None
+
+
+def test_decode_reads_the_active_share_of_the_real_file():
+    # 600,000 bytes x 250,000 active / 1,000,000 total = 150,000 bytes per step.
+    assert active_weight_bytes(toy(gguf_files={"Q4_K_M": GGUF_FILE}), FORMATS["Q4_K_M"]).value == 150_000
+    # Without the file: 250,000 x 4.8944 / 8 = 152,950.
+    fallback = active_weight_bytes(toy(), FORMATS["Q4_K_M"])
+    assert fallback.value == 152_950 and fallback.exactness == LOWER_ESTIMATE
+
+
+def test_exactness_combines_with_a_lower_estimate():
+    from engine.results import combine
+
+    assert combine(LOWER_ESTIMATE, EXACT) == LOWER_ESTIMATE      # weights low, KV exact: still a lower estimate
+    assert combine(LOWER_ESTIMATE, UPPER_BOUND) == APPROXIMATE   # opposite directions say nothing
+    assert combine(LOWER_ESTIMATE, APPROXIMATE) == APPROXIMATE
+    assert combine(UPPER_BOUND, EXACT) == UPPER_BOUND and combine(EXACT, EXACT) == EXACT
+
+
+def test_gguf_files_are_merged_by_format_id(tmp_path):
+    from engine.data import merge_gguf_files
+
+    entry = {"repo_id": "org/Toy", "gguf_repo": "org/Toy-GGUF", "selected_by": "lab", "files": [
+        {"quant": "q4_k_m", "file": "Toy-UD-Q4_K_M-extra-long-name.gguf", "bytes": 9, "shards": 1},
+        {"quant": "q4_k_m", "file": "Toy-Q4_K_M.gguf", "bytes": 5, "shards": 1},        # the plainest name wins
+        {"quant": "q4_k_xl", "file": "Toy-UD-Q4_K_XL.gguf", "bytes": 7, "shards": 1},  # not a format we list
+        {"quant": "q8_0", "file": "Toy-Q8_0.gguf", "bytes": 11, "shards": 1},
+    ]}
+    (tmp_path / "gguf_files.json").write_text(json.dumps([entry, {**entry, "repo_id": "org/Unknown"}]), encoding="utf-8")
+    models = {"org/Toy": {"repo_id": "org/Toy"}, "org/NoGguf": {"repo_id": "org/NoGguf"}}
+    merge_gguf_files(models, tmp_path)
+    assert set(models["org/Toy"]["gguf_files"]) == {"Q4_K_M", "Q8_0"}
+    assert models["org/Toy"]["gguf_files"]["Q4_K_M"]["bytes"] == 5
+    assert models["org/Toy"]["gguf_files"]["Q4_K_M"]["url"] == "https://huggingface.co/org/Toy-GGUF/blob/main/Toy-Q4_K_M.gguf"
+    assert "gguf_files" not in models["org/NoGguf"]
+    merge_gguf_files(models, tmp_path / "missing")      # no file at all is fine

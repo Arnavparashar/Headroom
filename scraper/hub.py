@@ -117,6 +117,15 @@ class Hub:
             raise ValueError("config.json is not a JSON object")
         return config
 
+    def gguf_candidates(self, repo_id: str) -> list:
+        """Repositories that declare themselves a GGUF quantization of `repo_id`, most downloaded first."""
+        return with_retry(lambda: list(self.api.list_models(
+            filter=[f"base_model:quantized:{repo_id}", "gguf"], sort="downloads", limit=50)))
+
+    def gguf_info(self, repo_id: str):
+        """model_info with file sizes (no download) and the GGUF header summary."""
+        return with_retry(lambda: self.api.model_info(repo_id, files_metadata=True))
+
     def tensors(self, repo_id: str) -> dict:
         """{tensor name: (dtype, shape)} for every safetensors file, from the headers only."""
         metadata = with_retry(lambda: self.api.get_safetensors_metadata(repo_id))

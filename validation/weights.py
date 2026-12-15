@@ -19,7 +19,8 @@ import re
 from datetime import date
 from pathlib import Path
 
-from engine.formats import FORMATS
+from engine.formats import FORMATS, GGUF_QUANT_TO_FORMAT
+from scraper.gguf import quant_of  # noqa: F401  (re-exported: the file-name parser lives with the scraper)
 
 ROOT = Path(__file__).resolve().parent.parent
 VALIDATION_PATH = ROOT / "data" / "validation.json"
@@ -35,19 +36,7 @@ REPOS = {
 }
 
 # GGUF file-name suffix (lower-cased) -> our format id.
-SUFFIX_TO_FORMAT = {
-    "f32": "FP32", "f16": "FP16", "bf16": "BF16",
-    "q8_0": "Q8_0", "q6_k": "Q6_K", "q5_k_m": "Q5_K_M", "q4_k_m": "Q4_K_M", "q4_0": "Q4_0",
-}
-
-
-def quant_of(filename: str) -> str | None:
-    """'Qwen3-4B-Q4_K_M.gguf' -> 'q4_k_m'; None for files that are not weights (mmproj, mtp)."""
-    name = filename.rsplit("/", 1)[-1]
-    if not name.endswith(".gguf") or name.startswith(("mmproj", "mtp")):
-        return None
-    match = re.search(r"[-.]((?:i?q\d[\w]*)|f32|f16|bf16)\.gguf$", name, flags=re.IGNORECASE)
-    return match.group(1).lower() if match else None
+SUFFIX_TO_FORMAT = {"f32": "FP32", "f16": "FP16", "bf16": "BF16", **GGUF_QUANT_TO_FORMAT}
 
 
 def observed_bits(file_bytes: int, params: int) -> float:

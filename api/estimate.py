@@ -10,7 +10,7 @@ from engine.speed import decode_ceiling, sparse_attention_note
 from .schemas import (
     ContextLimit, ContextLimits, CountUsage, EstimateRequest, EstimateResponse,
     ExtendedLimit, GpuFit, KVFigure, KVPart, MaxContextFigure, NativeLimit,
-    RequestContext, SizeFigure, SpeedFigure,
+    RequestContext, SizeFigure, SpeedFigure, WeightsFigure,
 )
 
 INVALID_COUNT = "invalid_count"
@@ -66,7 +66,7 @@ def estimate(model: dict, gpus: list[dict], request: EstimateRequest) -> Estimat
             requested=settings.context_tokens, warning=over, **dict(limits_for(model))
         ),
         warnings=list(merge([n for n in notes if n], model["warnings"])),
-        weights=_size(weights),
+        weights=WeightsFigure(bytes=weights.value, source=weights.source, **_labels(weights)),
         kv=KVFigure(
             bytes=kv.value,
             **_labels(kv),

@@ -10,7 +10,9 @@ const SORTS = [
   ["", "Default order"], ["name", "GPU"], ["memory", "Memory"], ["needed", "GPUs needed"],
   ["usage", "Per-GPU usage"], ["context", "Max context"], ["speed", "Decode ceiling"],
 ];
-const BADGES = { exact: "exact", approximate: "approximate", upper_bound: "upper bound" };
+const BADGES = {
+  exact: "exact", approximate: "approximate", upper_bound: "upper bound", lower_estimate: "lower estimate",
+};
 
 const $ = (id) => document.getElementById(id);
 
@@ -453,6 +455,12 @@ function describeFormat() {
     const option = [...$("fmt").options].find((o) => o.value === f.id);
     option.disabled = !model || model.native_format !== f.id;
   }
+  // A GGUF format whose size is a real file of this model says so in the list.
+  for (const f of app.formats.formats) {
+    const option = [...$("fmt").options].find((o) => o.value === f.id);
+    const real = model && model.gguf_files && model.gguf_files[f.id];
+    option.textContent = real ? `${f.label} · real file` : f.label;
+  }
   let note = "";
   if (model && model.native_format) {
     note = $("fmt").value === model.native_format
@@ -549,6 +557,14 @@ function render() {
   showNotice("context-warning", app.result && app.result.context.warning);
 }
 
+// The real GGUF file a size comes from, cited: the file, its repository, who chose the repository.
+function weightsSource(source) {
+  if (!source) return null;
+  const why = { lab: "the model's own organisation", "ggml-org": "ggml-org" }[source.selected_by] || "most downloaded";
+  return el("p", { class: "hint" }, "Real file ", link(source.url, source.file),
+    ` (${decimal(fromBytes(source.bytes))} ${unitName()}) in ${source.repo}, chosen as ${why}.`);
+}
+
 function renderTotals() {
   const result = app.result;
   const box = (title, figure, extra, hero) => el("div", { class: hero ? "total hero" : "total" },
@@ -578,7 +594,7 @@ function renderTotals() {
     : null;
   $("totals").replaceChildren(
     box("Total (without overhead)", result.total, null, true),
-    box("Weights", result.weights),
+    box("Weights", result.weights, weightsSource(result.weights.source)),
     box("KV cache", result.kv, parts));
 
   const warnings = new Set([...result.warnings, ...result.weights.warnings, ...result.kv.warnings]);

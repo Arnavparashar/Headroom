@@ -4,8 +4,8 @@ How much memory an LLM needs for inference, which GPUs it fits on, and the
 fastest it could decode there. A scraper, a hand-kept GPU table, a calculation
 engine, an API and a web page.
 
-Every figure is labelled **exact**, **approximate** or an **upper bound**, or is
-reported as unavailable with a reason.
+Every figure is labelled **exact**, **approximate**, an **upper bound** or a
+**lower estimate**, or is reported as unavailable with a reason.
 
 ## Setup and run (Windows PowerShell)
 
@@ -71,6 +71,7 @@ A `HF_TOKEN` environment variable, if set, takes precedence over the file.
 | Architecture | each repository's `config.json`; missing fields come from transformers 5.27.1 defaults, with a warning and URL | `data/models.json` |
 | GPU memory and bandwidth | vendor spec pages and datasheets, one `source_url` per entry | `data/gpus.json` |
 | Native and extended context where the config is silent | model cards at pinned revisions | `data/context_limits.json` |
+| Real GGUF file sizes | Hugging Face API (file sizes only, nothing downloaded) | `data/gguf_files.json` |
 
 `data/models.json` is generated. **The GPU table and the context table are
 maintained by hand**: each entry needs a `source_url` that states the figure,
@@ -280,19 +281,43 @@ On a Mac, the real memory limit can be read from
 | FP32 | 32 | exact |
 | BF16, FP16 | 16 | exact |
 | FP8, INT8 | 8 | exact |
-| GGUF Q8_0 | 8.5 | approximate |
-| GGUF Q6_K | 6.5625 | approximate |
-| GGUF Q5_K | 5.5 | approximate |
-| GGUF Q4_K, Q4_0 | 4.5 | approximate |
-| GGUF Q5_K_M | 5.7036 | approximate |
-| GGUF Q4_K_M | 4.8944 | approximate |
+| GGUF Q8_0 | 8.5 | lower estimate |
+| GGUF Q6_K | 6.5625 | lower estimate |
+| GGUF Q5_K | 5.5 | lower estimate |
+| GGUF Q4_K, Q4_0 | 4.5 | lower estimate |
+| GGUF Q5_K_M | 5.7036 | lower estimate |
+| GGUF Q4_K_M | 4.8944 | lower estimate |
 | AWQ 4-bit, GPTQ 4-bit (group 128) | 4.15625 | approximate |
 | MXFP4 (its quantized part only) | 4.25 | approximate overall |
 
 "Exact" means exact for a tensor stored entirely in that format; real runtimes
-may keep some tensors at higher precision. **Every GGUF format is approximate**, even Q8_0 and
-Q6_K: the block sizes are exact, but a file also holds a header and the tokenizer and keeps some
-tensors at higher precision (see Validation below). GGUF block layouts are from
+may keep some tensors at higher precision. **Every GGUF format is a lower estimate** when
+no real file is known, even Q8_0 and Q6_K: the block sizes are exact, but a file also holds a
+header and the tokenizer and keeps some tensors at higher precision (see Validation below).
+
+**Real GGUF files.** `python -m scraper.gguf` asks the Hub API (sizes only, nothing is
+downloaded) for GGUF repositories that declare themselves a quantization of each model
+(`base_model:quantized:<repo>`), reads the size of every quantization file in the one it
+picks, and writes `data/gguf_files.json`: repository, file name, quantization, bytes and
+URL. The repository is chosen in this order: the model's own organisation, then
+`ggml-org`, then the most downloaded. A candidate's name must end with the model's name,
+and its GGUF parameter count must be 0.6 to 1.1 times ours (vision encoders and MTP
+weights are separate files, so it can be lower). Encoder, draft, adapter and `imatrix`
+files are skipped, sharded files are summed, incomplete shard sets are dropped, and a file
+whose bits per weight is not within 0.85 to 1.35 times the table figure of its format is
+dropped as not being this model's weights. When the selected format is a GGUF quantization
+the model has a file for, the weights are that file's size, **approximate** (the page cites
+the file; decode reads the active share of it), and the multi-token-prediction switch has
+no effect, because the file holds the text model only. Otherwise the table figure is used and
+labelled **lower estimate**.
+
+**What "lower estimate" means, and what it does not.** Every one of the 16 files measured in the five
+repositories under Validation below came out larger than the table figure, by 0.1% to
+15%, so the figure is read as a floor. That rests on 16 measured files from five repositories; it is **not a
+guaranteed bound**, and a quantization recipe that stores tensors more cheaply than the
+table assumes could break it. A total built from a lower estimate and exact figures is a
+lower estimate; with an upper bound it is approximate (the two point in opposite
+directions). GGUF block layouts are from
 [llama.cpp v1.1.1](https://github.com/ggml-org/llama.cpp/blob/v1.1.1/ggml/src/ggml-common.h),
 and the two `_M` mixes are its
 [measurements on Llama-3.1-8B](https://github.com/ggml-org/llama.cpp/blob/v1.1.1/tools/quantize/README.md).
@@ -342,13 +367,13 @@ Five repositories were read: Qwen3-4B, Gemma 3 4B, Qwen3.5-4B, Nemotron-3-Nano-4
 | Format | Result | Reading |
 |---|---|---|
 | FP16, BF16 | within 0.2% | file header and tokenizer only |
-| Q8_0 | within 0.3% | the file adds a header and tokenizer; labelled approximate |
+| Q8_0 | within 0.3% | the file adds a header and tokenizer; the table figure is a lower estimate |
 | Q6_K | 0.2% on Qwen3-4B, 8.3% on Moonlight | a few tensors are kept at higher precision |
 | Q4_0 | 1.2% on Moonlight | |
 | Q5_K_M, Q4_K_M | 0.8% to 15% below the file | see below |
 
 **Q4_K_M and Q5_K_M are approximate, and the spread is real.** Our 4.8944 and 5.7036 bits per weight were measured on Llama-3.1-8B. Q4_K_M files observed here: 4.97 (Qwen3-4B, our figure 1.5% low), 5.13 (Gemma 3 4B, 4.7% low), 5.28 (Moonlight, 7.3% low), 5.71 (Nemotron-3-Nano-4B, 14.3% low) and 5.77 (Qwen3.5-4B, 15.1% low). The two largest gaps are hybrid models with linear-attention or state-space layers. The cause was not checked (it needs the tensor list inside the file, which means downloading part of it), so treat the explanation as a guess: those layers probably keep tensors at higher precision than Q4_K.
-For these architectures the Q4_K_M figure can be 15% too low. The page already labels it approximate; read it as a lower estimate.
+For these architectures the Q4_K_M figure can be 15% too low. That is why the table figure is labelled a lower estimate, and why a real file is used when one exists.
 
 Formats we do not list (Q2_K, Q3_K_*, Q4_K_S, Q5_0, Q5_K_S, IQ*) are recorded with their observed bits per weight and no comparison.
 

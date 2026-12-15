@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>LLM memory and GPU calculator</h1>
-  <p>Inference only. Every figure is labelled exact, approximate, upper bound or unavailable.</p>
+  <p>Inference only. Every figure is labelled exact, approximate, upper bound, lower estimate or unavailable.</p>
 </header>
 
 <main>
@@ -114,6 +114,7 @@
       <li>Multi-token-prediction (MTP) weights are included unless you switch them off.</li>
       <li>A native FP8 checkpoint keeps some tensors above 8 bits, so its FP8 figure is marked approximate.</li>
       <li>MXFP4 checkpoints (such as gpt-oss) are sized in two parts, from the checkpoint's own counts: the packed weights at 4.25 bits and the rest as stored. The 4.25 bits (32 values of 4 bits plus an 8-bit scale) is from the <a href="https://www.opencompute.org/wp-content/uploads/2026/10/OCP_MicroXcaling_Spec_v1.1.0.pdf" target="_blank" rel="noopener noreferrer">OCP MX specification</a>.</li>
+      <li><b>GGUF formats:</b> when a GGUF repository of the model exists on Hugging Face, the weights are the real size of that quantization's file (labelled approximate, with the file cited): first the model's own organisation's repository, then ggml-org, then the most downloaded one. The file holds the text model only; vision encoders and MTP weights are separate files and are not counted. Without such a file the format's bits per weight above is used and labelled <b>lower estimate</b>: every real file measured here (16 files in five repositories) was larger than that figure, but that is a small sample and not a guaranteed bound.</li>
       <li id="embedding-note"></li>
     </ul>
     <table class="plain"><thead><tr><th>Format</th><th>Bits per weight</th><th>Label</th></tr></thead><tbody id="format-table"></tbody></table>

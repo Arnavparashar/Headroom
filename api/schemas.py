@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from engine.formats import FORMATS
 from engine.settings import DEFAULT_OVERHEAD_GIB
 
-Exactness = Literal["exact", "approximate", "upper_bound"]
+Exactness = Literal["exact", "approximate", "upper_bound", "lower_estimate"]
 
 
 # ------------------------------------------------------------------ data records
@@ -70,6 +70,18 @@ class CardContext(Record):
     source_url: str
 
 
+class GgufFile(Record):
+    """A real GGUF file of the model on Hugging Face (data/gguf_files.json)."""
+
+    quant: str
+    file: str
+    bytes: int
+    shards: int
+    repo: str
+    selected_by: str       # "lab", "ggml-org" or "most downloaded"
+    url: str
+
+
 class ModelRecord(Record):
     repo_id: str
     model_type: str | None
@@ -102,6 +114,7 @@ class ModelRecord(Record):
     warnings: list[str]
     sources: dict[str, str]
     card_context: CardContext | None = None
+    gguf_files: dict[str, GgufFile] | None = None   # weight format id -> real file
 
 
 class ContextLimit(BaseModel):
@@ -237,6 +250,10 @@ class SizeFigure(Figure):
     bytes: float | None
 
 
+class WeightsFigure(SizeFigure):
+    source: GgufFile | None = None   # the cited file when the size is a real GGUF file
+
+
 class KVPart(BaseModel):
     name: str
     elements_per_sequence: int
@@ -306,7 +323,7 @@ class EstimateResponse(BaseModel):
     settings: EstimateRequest
     context: RequestContext
     warnings: list[str]
-    weights: SizeFigure
+    weights: WeightsFigure
     kv: KVFigure
     total: SizeFigure          # weights + KV; per-GPU overhead is not included
     fit: list[GpuFit]
