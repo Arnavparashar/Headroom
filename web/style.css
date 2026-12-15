@@ -39,6 +39,8 @@
   --pad-card: 24px;
   --pad-block: 16px;
   --gap: 16px;
+  --page-max: 1840px;                      /* the page fills the window up to this width */
+  --page-pad: clamp(16px, 2.5vw, 40px);
   --bar-height: 8px;
   --hero-size: clamp(2.6rem, 8vw, 4.25rem);
   --stat-size: clamp(1.6rem, 4.5vw, 2.25rem);
@@ -51,7 +53,7 @@ body {
   font: 16px/1.5 var(--font-body);
   overflow-wrap: anywhere;
 }
-header, main { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+header, main { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-pad); }
 header { padding-top: 24px; }
 h1, h2, h3, .number { font-family: var(--font-head); }
 h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 4px; }
@@ -167,6 +169,7 @@ details > summary { color: var(--muted); font-size: 0.85rem; }
   background: var(--card); color: var(--muted); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase;
 }
 #method h3 { margin-top: 24px; }
+#method > :not(table) { max-width: 120ch; }   /* keep running text readable on a wide window */
 #method ul { color: var(--muted); padding-left: 20px; }
 #method ul li { margin-bottom: 6px; }
 #method b { color: var(--text); font-weight: 600; }
