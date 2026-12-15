@@ -288,6 +288,40 @@ For Qwen3 4B, 8B, 14B and 32B the
 (`rope_type` yarn, `factor` 4.0, `original_max_position_embeddings` 32768), and
 the cards say static YaRN may hurt quality on shorter texts.
 
+## Validation against real files
+
+`data/validation.json` holds what was checked and how. Nothing is downloaded for these checks.
+
+### GGUF weight sizes (done)
+
+`python -m validation.weights` asks the Hugging Face API for the size of every `.gguf` file and for the GGUF's own parameter count (`gguf.total`), and compares `bytes × 8 ÷ parameters` with the bits per weight in `engine/formats.py`.
+Five repositories were read: Qwen3-4B, Gemma 3 4B, Qwen3.5-4B, Nemotron-3-Nano-4B and Moonlight-16B-A3B.
+
+| Format | Result | Reading |
+|---|---|---|
+| FP16, BF16 | within 0.2% | file header and tokenizer only |
+| Q8_0 | within 0.3% | exact format; the file adds a header and tokenizer |
+| Q6_K | 0.2% on Qwen3-4B, 8.3% on Moonlight | a few tensors are kept at higher precision |
+| Q4_0 | 1.2% on Moonlight | |
+| Q5_K_M, Q4_K_M | 0.8% to 15% below the file | see below |
+
+**Q4_K_M and Q5_K_M are approximate, and the spread is real.** Our 4.8944 and 5.7036 bits per weight were measured on Llama-3.1-8B. Q4_K_M files observed here: 4.97 (Qwen3-4B, our figure 1.5% low), 5.13 (Gemma 3 4B, 4.7% low), 5.28 (Moonlight, 7.3% low), 5.71 (Nemotron-3-Nano-4B, 14.3% low) and 5.77 (Qwen3.5-4B, 15.1% low). The two largest gaps are hybrid models with linear-attention or state-space layers. The cause was not checked (it needs the tensor list inside the file, which means downloading part of it), so treat the explanation as a guess: those layers probably keep tensors at higher precision than Q4_K.
+For these architectures the Q4_K_M figure can be 15% too low. The page already labels it approximate; read it as a lower estimate.
+
+Formats we do not list (Q2_K, Q3_K_*, Q4_K_S, Q5_0, Q5_K_S, IQ*) are recorded with their observed bits per weight and no comparison.
+
+**Parameter counts.** For Qwen3-4B, Nemotron-3-Nano-4B and Moonlight our count equals the GGUF's, to within 1,728 weights. Qwen3.5-4B differs by 333.5 million: our count covers the whole checkpoint, vision tower included (the GGUF keeps that in a separate `mmproj` file of 675.6 MB, about 338 million 16-bit weights), and the 120.6 million MTP weights sit in a separate `mtp` file.
+Gemma 3 4B is not in our model list (its configuration is gated), so only the observed figures are recorded for it.
+
+### KV cache (not done yet)
+
+The plan is a cut-down model per layer type, built from the real `config.json` with random weights on CPU, run for T tokens, with the bytes in the transformers cache summed and compared with our engine.
+It needs PyTorch. The copy installed in the system Python and a fresh CPU wheel from PyPI in an isolated venv were both blocked by a Windows Application Control policy (WinError 4551), which was not worked around, so **the KV check has not run** and the KV figures are validated only by the hand-computed golden tests in `tests/test_engine.py` and the transformers source citations in `scraper/normalize.py`.
+
+### RTX 3050 6GB Laptop bandwidth
+
+NVIDIA publishes no bandwidth for this part and gives its memory width only as the range "64 - 128-bit" for the whole RTX 3050 Laptop family. `data/gpus.json` therefore holds 224.03 GB/s as an **upper bound measured on this machine**: the max memory clock from `nvidia-smi -q -d CLOCK` (7001 MHz) times 128 bits, times 2 for double data rate (the formula in NVIDIA's blog "How to Implement Performance Metrics in CUDA C/C++"). If the real 6GB part is narrower than 128 bits, the true figure is lower, so its decode ceiling is an upper bound twice over.
+
 ## Known limitations
 
 - No prefill or activation modelling beyond the fixed overhead.

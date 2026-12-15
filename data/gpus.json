@@ -39,6 +39,19 @@
     "notes": "Source is NVIDIA's RTX Blackwell architecture document: the product web page lists 32 GB but no bandwidth figure. usable_fraction 0.92: vLLM default through v0.33 (https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py). Releases v0.11.0 and v0.14.0 used 0.9; from v0.34 it is unset."
   },
   {
+    "id": "rtx-3050-6gb-laptop",
+    "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "vendor": "NVIDIA",
+    "category": "consumer",
+    "memory_gib": 6,
+    "memory_bandwidth_gbps": 224.03,
+    "multi_gpu": false,
+    "allowed_counts": [1],
+    "usable_fraction": 0.92,
+    "source_url": "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/",
+    "notes": "Bandwidth is an UPPER BOUND, measured on this machine: NVIDIA publishes no bandwidth figure for this part. Max memory clock 7001 MHz from `nvidia-smi -q -d CLOCK` on an RTX 3050 6GB Laptop GPU (driver 617.71), times a 128-bit interface, times 2 for double data rate: 7001e6 x (128/8) x 2 / 1e9 = 224.03 GB/s. The width is the top of NVIDIA's own range for the RTX 3050 Laptop GPU, '64 - 128-bit', on the source_url page, which does not split it by 4 GB and 6 GB; the real 6 GB part may be narrower, so the true bandwidth may be lower. The double-data-rate formula is from NVIDIA's blog 'How to Implement Performance Metrics in CUDA C/C++' (https://developer.nvidia.com/blog/how-implement-performance-metrics-cuda-cc/); applying it to the nvidia-smi clock assumes nvidia-smi reports the same memory clock. Memory: NVIDIA lists 6 GB GDDR6 for this part; nvidia-smi reports 6144 MiB = 6 GiB. Laptop power limits can lower real clocks. usable_fraction 0.92: vLLM default through v0.33 (https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py). Releases v0.11.0 and v0.14.0 used 0.9; from v0.34 it is unset."
+  },
+  {
     "id": "a100-40gb-pcie",
     "name": "NVIDIA A100 40GB PCIe",
     "vendor": "NVIDIA",

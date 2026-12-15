@@ -1,0 +1,469 @@
+{
+  "generated": "2026-12-15",
+  "method_weights": "GGUF file sizes and gguf.total from the Hugging Face API (no download). bits per weight = bytes * 8 / gguf.total; compared with engine/formats.py.",
+  "weights": {
+    "Qwen/Qwen3-4B-GGUF": {
+      "gguf_repo": "Qwen/Qwen3-4B-GGUF",
+      "gguf_architecture": "qwen3",
+      "gguf_parameters": 4022468096,
+      "other_gguf_files": {},
+      "files": [
+        {
+          "file": "Qwen3-4B-Q4_K_M.gguf",
+          "bytes": 2497280256,
+          "quant": "q4_k_m",
+          "observed_bits_per_weight": 4.9667,
+          "our_format": "Q4_K_M",
+          "our_label": "GGUF Q4_K_M",
+          "our_bits_per_weight": 4.8944,
+          "predicted_bytes": 2460945981,
+          "error_percent": -1.45
+        },
+        {
+          "file": "Qwen3-4B-Q5_0.gguf",
+          "bytes": 2823710976,
+          "quant": "q5_0",
+          "observed_bits_per_weight": 5.6159,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Qwen3-4B-Q5_K_M.gguf",
+          "bytes": 2889513184,
+          "quant": "q5_k_m",
+          "observed_bits_per_weight": 5.7467,
+          "our_format": "Q5_K_M",
+          "our_label": "GGUF Q5_K_M",
+          "our_bits_per_weight": 5.7036,
+          "predicted_bytes": 2867818629,
+          "error_percent": -0.75
+        },
+        {
+          "file": "Qwen3-4B-Q6_K.gguf",
+          "bytes": 3306260704,
+          "quant": "q6_k",
+          "observed_bits_per_weight": 6.5756,
+          "our_format": "Q6_K",
+          "our_label": "GGUF Q6_K",
+          "our_bits_per_weight": 6.5625,
+          "predicted_bytes": 3299680860,
+          "error_percent": -0.2
+        },
+        {
+          "file": "Qwen3-4B-Q8_0.gguf",
+          "bytes": 4280404704,
+          "quant": "q8_0",
+          "observed_bits_per_weight": 8.513,
+          "our_format": "Q8_0",
+          "our_label": "GGUF Q8_0",
+          "our_bits_per_weight": 8.5,
+          "predicted_bytes": 4273872352,
+          "error_percent": -0.15
+        }
+      ],
+      "our_record": "Qwen/Qwen3-4B",
+      "our_parameters": 4022468096,
+      "our_parameters_minus_mtp": 4022468096,
+      "parameter_difference_vs_gguf": 0,
+      "parameter_note": "Our count covers the whole checkpoint (vision or audio encoders included, MTP weights taken off here); the GGUF holds the text model only, with the encoder and MTP in separate files (see other_gguf_files)."
+    },
+    "ggml-org/gemma-3-4b-it-GGUF": {
+      "gguf_repo": "ggml-org/gemma-3-4b-it-GGUF",
+      "gguf_architecture": "gemma3",
+      "gguf_parameters": 3880099328,
+      "other_gguf_files": {
+        "mmproj-model-f16.gguf": 851251104
+      },
+      "files": [
+        {
+          "file": "gemma-3-4b-it-Q4_K_M.gguf",
+          "bytes": 2489757856,
+          "quant": "q4_k_m",
+          "observed_bits_per_weight": 5.1334,
+          "our_format": "Q4_K_M",
+          "our_label": "GGUF Q4_K_M",
+          "our_bits_per_weight": 4.8944,
+          "predicted_bytes": 2373844769,
+          "error_percent": -4.66
+        },
+        {
+          "file": "gemma-3-4b-it-Q8_0.gguf",
+          "bytes": 4130226336,
+          "quant": "q8_0",
+          "observed_bits_per_weight": 8.5157,
+          "our_format": "Q8_0",
+          "our_label": "GGUF Q8_0",
+          "our_bits_per_weight": 8.5,
+          "predicted_bytes": 4122605536,
+          "error_percent": -0.18
+        },
+        {
+          "file": "gemma-3-4b-it-f16.gguf",
+          "bytes": 7767474336,
+          "quant": "f16",
+          "observed_bits_per_weight": 16.015,
+          "our_format": "FP16",
+          "our_label": "FP16",
+          "our_bits_per_weight": 16,
+          "predicted_bytes": 7760198656,
+          "error_percent": -0.09
+        }
+      ],
+      "our_record": null,
+      "parameter_note": "Not in our model list, so there is no parameter count of ours to compare."
+    },
+    "ggml-org/Qwen3.5-4B-GGUF": {
+      "gguf_repo": "ggml-org/Qwen3.5-4B-GGUF",
+      "gguf_architecture": "qwen35",
+      "gguf_parameters": 4205751296,
+      "other_gguf_files": {
+        "mmproj-Qwen3.5-4B-BF16.gguf": 675569120,
+        "mmproj-Qwen3.5-4B-Q8_0.gguf": 366894560,
+        "mtp-Qwen3.5-4B-BF16.gguf": 1523578304,
+        "mtp-Qwen3.5-4B-Q4_0.gguf": 436417984,
+        "mtp-Qwen3.5-4B-Q8_0.gguf": 814560704
+      },
+      "files": [
+        {
+          "file": "Qwen3.5-4B-Q4_K_M.gguf",
+          "bytes": 3032091584,
+          "quant": "q4_k_m",
+          "observed_bits_per_weight": 5.7675,
+          "our_format": "Q4_K_M",
+          "our_label": "GGUF Q4_K_M",
+          "our_bits_per_weight": 4.8944,
+          "predicted_bytes": 2573078643,
+          "error_percent": -15.14
+        },
+        {
+          "file": "Qwen3.5-4B-Q8_0.gguf",
+          "bytes": 4482403264,
+          "quant": "q8_0",
+          "observed_bits_per_weight": 8.5262,
+          "our_format": "Q8_0",
+          "our_label": "GGUF Q8_0",
+          "our_bits_per_weight": 8.5,
+          "predicted_bytes": 4468610752,
+          "error_percent": -0.31
+        },
+        {
+          "file": "Qwen3.5-4B-BF16.gguf",
+          "bytes": 8424393664,
+          "quant": "bf16",
+          "observed_bits_per_weight": 16.0245,
+          "our_format": "BF16",
+          "our_label": "BF16",
+          "our_bits_per_weight": 16,
+          "predicted_bytes": 8411502592,
+          "error_percent": -0.15
+        }
+      ],
+      "our_record": "Qwen/Qwen3.5-4B",
+      "our_parameters": 4659865088,
+      "our_parameters_minus_mtp": 4539265536,
+      "parameter_difference_vs_gguf": 333514240,
+      "parameter_note": "Our count covers the whole checkpoint (vision or audio encoders included, MTP weights taken off here); the GGUF holds the text model only, with the encoder and MTP in separate files (see other_gguf_files)."
+    },
+    "nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF": {
+      "gguf_repo": "nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF",
+      "gguf_architecture": "nemotron_h",
+      "gguf_parameters": 3973556832,
+      "other_gguf_files": {},
+      "files": [
+        {
+          "file": "NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf",
+          "bytes": 2837072864,
+          "quant": "q4_k_m",
+          "observed_bits_per_weight": 5.7119,
+          "our_format": "Q4_K_M",
+          "our_label": "GGUF Q4_K_M",
+          "our_bits_per_weight": 4.8944,
+          "predicted_bytes": 2431022070,
+          "error_percent": -14.31
+        }
+      ],
+      "our_record": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+      "our_parameters": 3973556832,
+      "our_parameters_minus_mtp": 3973556832,
+      "parameter_difference_vs_gguf": 0,
+      "parameter_note": "Our count covers the whole checkpoint (vision or audio encoders included, MTP weights taken off here); the GGUF holds the text model only, with the encoder and MTP in separate files (see other_gguf_files)."
+    },
+    "mmnga/Moonlight-16B-A3B-Instruct-gguf": {
+      "gguf_repo": "mmnga/Moonlight-16B-A3B-Instruct-gguf",
+      "gguf_architecture": "deepseek2",
+      "gguf_parameters": 15960110208,
+      "other_gguf_files": {},
+      "files": [
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ1_S.gguf",
+          "bytes": 5120089216,
+          "quant": "iq1_s",
+          "observed_bits_per_weight": 2.5664,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ1_M.gguf",
+          "bytes": 5362552960,
+          "quant": "iq1_m",
+          "observed_bits_per_weight": 2.688,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ2_XXS.gguf",
+          "bytes": 5766659200,
+          "quant": "iq2_xxs",
+          "observed_bits_per_weight": 2.8905,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ2_XS.gguf",
+          "bytes": 6093483136,
+          "quant": "iq2_xs",
+          "observed_bits_per_weight": 3.0544,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ2_S.gguf",
+          "bytes": 6146415744,
+          "quant": "iq2_s",
+          "observed_bits_per_weight": 3.0809,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ2_M.gguf",
+          "bytes": 6469700736,
+          "quant": "iq2_m",
+          "observed_bits_per_weight": 3.2429,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q2_K.gguf",
+          "bytes": 6575650688,
+          "quant": "q2_k",
+          "observed_bits_per_weight": 3.296,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ3_XXS.gguf",
+          "bytes": 7104302208,
+          "quant": "iq3_xxs",
+          "observed_bits_per_weight": 3.561,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ3_XS.gguf",
+          "bytes": 7280956544,
+          "quant": "iq3_xs",
+          "observed_bits_per_weight": 3.6496,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q3_K_S.gguf",
+          "bytes": 7645762432,
+          "quant": "q3_k_s",
+          "observed_bits_per_weight": 3.8324,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ3_S.gguf",
+          "bytes": 7645762688,
+          "quant": "iq3_s",
+          "observed_bits_per_weight": 3.8324,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ3_M.gguf",
+          "bytes": 7711536256,
+          "quant": "iq3_m",
+          "observed_bits_per_weight": 3.8654,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q3_K_M.gguf",
+          "bytes": 8286450560,
+          "quant": "q3_k_m",
+          "observed_bits_per_weight": 4.1536,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q3_K_L.gguf",
+          "bytes": 8619242368,
+          "quant": "q3_k_l",
+          "observed_bits_per_weight": 4.3204,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ4_XS.gguf",
+          "bytes": 8744947840,
+          "quant": "iq4_xs",
+          "observed_bits_per_weight": 4.3834,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q4_0.gguf",
+          "bytes": 9083158400,
+          "quant": "q4_0",
+          "observed_bits_per_weight": 4.5529,
+          "our_format": "Q4_0",
+          "our_label": "GGUF Q4_0",
+          "our_bits_per_weight": 4.5,
+          "predicted_bytes": 8977561992,
+          "error_percent": -1.16
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-IQ4_NL.gguf",
+          "bytes": 9083158656,
+          "quant": "iq4_nl",
+          "observed_bits_per_weight": 4.5529,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q4_K_S.gguf",
+          "bytes": 9710337920,
+          "quant": "q4_k_s",
+          "observed_bits_per_weight": 4.8673,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q4_K_M.gguf",
+          "bytes": 10537205632,
+          "quant": "q4_k_m",
+          "observed_bits_per_weight": 5.2818,
+          "our_format": "Q4_K_M",
+          "our_label": "GGUF Q4_K_M",
+          "our_bits_per_weight": 4.8944,
+          "predicted_bytes": 9764395425,
+          "error_percent": -7.33
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q5_0.gguf",
+          "bytes": 11035787136,
+          "quant": "q5_0",
+          "observed_bits_per_weight": 5.5317,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q5_K_S.gguf",
+          "bytes": 11335679872,
+          "quant": "q5_k_s",
+          "observed_bits_per_weight": 5.682,
+          "our_format": null,
+          "our_bits_per_weight": null,
+          "predicted_bytes": null,
+          "error_percent": null
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q5_K_M.gguf",
+          "bytes": 12039995264,
+          "quant": "q5_k_m",
+          "observed_bits_per_weight": 6.035,
+          "our_format": "Q5_K_M",
+          "our_label": "GGUF Q5_K_M",
+          "our_bits_per_weight": 5.7036,
+          "predicted_bytes": 11378760573,
+          "error_percent": -5.49
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q6_K.gguf",
+          "bytes": 14272539520,
+          "quant": "q6_k",
+          "observed_bits_per_weight": 7.1541,
+          "our_format": "Q6_K",
+          "our_label": "GGUF Q6_K",
+          "our_bits_per_weight": 6.5625,
+          "predicted_bytes": 13092277905,
+          "error_percent": -8.27
+        },
+        {
+          "file": "Moonlight-16B-A3B-Instruct-Q8_0.gguf",
+          "bytes": 16974937984,
+          "quant": "q8_0",
+          "observed_bits_per_weight": 8.5087,
+          "our_format": "Q8_0",
+          "our_label": "GGUF Q8_0",
+          "our_bits_per_weight": 8.5,
+          "predicted_bytes": 16957617096,
+          "error_percent": -0.1
+        }
+      ],
+      "our_record": "moonshotai/Moonlight-16B-A3B-Instruct",
+      "our_parameters": 15960111936,
+      "our_parameters_minus_mtp": 15960111936,
+      "parameter_difference_vs_gguf": 1728,
+      "parameter_note": "Our count covers the whole checkpoint (vision or audio encoders included, MTP weights taken off here); the GGUF holds the text model only, with the encoder and MTP in separate files (see other_gguf_files)."
+    }
+  },
+  "kv_cache": {
+    "status": "not run",
+    "reason": "PyTorch is needed to build the cut-down model. The copy in the system Python 3.12 and a fresh CPU wheel installed from PyPI into an isolated venv were both blocked by a Windows Application Control policy (WinError 4551 on torch_python.dll). The policy was not worked around; the venv was deleted.",
+    "plan": "Cut-down model from the real config.json (a couple of layers of each type, random weights, CPU), run T tokens, sum the bytes in the transformers 5.27.1 cache, compare with engine.kv."
+  },
+  "gpu_bandwidth_measured": {
+    "gpu": "rtx-3050-6gb-laptop",
+    "label": "measured on this machine (upper bound)",
+    "command": "nvidia-smi -q -d CLOCK",
+    "max_memory_clock_mhz": 7001,
+    "bus_width_bits_used": 128,
+    "bus_width_source": "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/ (RTX 3050 Laptop GPU: '64 - 128-bit'; not split by 4 GB / 6 GB, so 128 is the top of the range)",
+    "formula": "clock x (width / 8) x 2 for double data rate: 7001e6 x 16 x 2 / 1e9",
+    "formula_source": "https://developer.nvidia.com/blog/how-implement-performance-metrics-cuda-cc/",
+    "gb_per_s": 224.03,
+    "assumption": "nvidia-smi reports the same memory clock as the formula's; if the real width is below 128 bits the true bandwidth is lower."
+  }
+}
