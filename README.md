@@ -268,11 +268,20 @@ prediction.
 
 - Bandwidth is `memory_bandwidth_gbps x 1e9`.
 - Active parameters, for MoE:
-  `(total - MTP - vision) - (experts - experts_per_token) x matrices x expert_input_size x expert_intermediate_size x moe_layers`.
+  `(total - MTP - vision - untied input embedding) - (experts - experts_per_token) x matrices x expert_input_size x expert_intermediate_size x moe_layers`.
   `matrices` is 3 (gate, up, down), or 2 for Nemotron-H whose experts have no
   gate; `expert_input_size` is `hidden_size`, or `moe_latent_size` for
   Nemotron-H's latent MoE. This is an estimate. Gemma 4 models with per-layer
   input embeddings get no estimate (their lookup table is not read in full).
+- Input embedding: a decode step reads one row of it but all of `lm_head`, so with untied
+  embeddings the input embedding table is left out of the active parameters (it stays in the
+  weight memory). With tied embeddings the one matrix is counted once, as the output layer.
+  `input_embedding_params` is measured from the safetensors headers (0 when tied); the 24
+  repositories where no single input embedding tensor can be identified (draft heads and
+  the two-tower Nemotron) keep it in the count, are marked approximate and say so. For an
+  MXFP4 checkpoint it is skipped at its stored precision (BF16), the inactive experts at
+  MXFP4. Position embeddings (GPT-2's `wpe`, OPT's) are not separated. 
+  `python -m scraper --rebuild all` re-measures every record.
 - Vision-language models: the vision encoder and the projector into the language model stay
   in the weight memory (servers load them) but are left out of the active parameters,
   because they run only while an image is read, not in a decode step. `vision_params` is

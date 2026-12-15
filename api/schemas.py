@@ -111,6 +111,9 @@ class ModelRecord(Record):
     safetensors_dtypes: dict[str, int] | None
     quant_method: str | None
     mtp_params: int | None
+    input_embedding_params: int | None = None   # untied input embedding: in the weights, not read per token
+    input_embedding_dtype: str | None = None
+    input_embedding_reason: str | None = None
     vision_params: int | None = None        # vision-encoder parameters, in the weights but not read per token
     vision_params_reason: str | None = None
     unloaded_params: int | None = None

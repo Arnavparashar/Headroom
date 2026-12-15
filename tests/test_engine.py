@@ -888,3 +888,39 @@ def test_gguf_active_share_of_a_vision_language_model_is_of_the_text_parameters(
     result = active_weight_bytes(model, FORMATS["Q4_K_M"])
     assert result.value == 600_000 * 400 / 800 == 300_000
     assert "language-model parameters" in result.warnings[0]
+
+
+def test_speed_ceiling_reads_the_output_layer_but_one_row_of_the_input_embedding():
+    # An 8-weight toy: 3 in the input embedding (untied), 5 elsewhere, BF16. One step reads 5 weights = 10 bytes.
+    # With 100 bytes/s that is 10 tokens/s; the old figure (all 8 weights, 16 bytes) was 6.25.
+    toy = dense([FULL], param_count=8, active_params=5, input_embedding_params=3)
+    assert decode_ceiling(toy, Settings(context_tokens=0), gpu(bandwidth=100e-9), 1).value == pytest.approx(10)
+    # Weight memory keeps the embedding: all 8 weights.
+    assert model_weight_bytes(toy, FORMATS["BF16"]).value == 16
+
+
+def test_mxfp4_active_bytes_skip_the_embedding_at_its_stored_precision():
+    # gpt-oss-20b: whole checkpoint minus inactive experts (4.25 bits) minus the BF16 input embedding.
+    model = load_models()["openai/gpt-oss-20b"]
+    from engine.memory import active_weight_bytes
+    fmt = FORMATS["MXFP4"]
+    whole = model_weight_bytes(model, fmt).value
+    inactive_experts = 20_914_757_184 - 3_614_113_344 - 579_133_440          # 16,721,510,400
+    assert active_weight_bytes(model, fmt).value == pytest.approx(whole - inactive_experts * 4.25 / 8 - 579_133_440 * 2)
+
+
+def test_qwen3_8b_decode_ceiling_on_an_h100_golden():
+    # H100 SXM 3,350 GB/s, BF16, 4,096 tokens, one GPU. Qwen3-8B's input embedding (151,936 x 4,096 =
+    # 622,329,856, untied) is not read in a decode step, only its lm_head is.
+    #   active weights  (8,190,735,360 - 622,329,856) x 2 bytes = 7,568,405,504 x 2 = 15,136,811,008
+    #   KV cache        36 layers x 2 x 8 heads x 128 x 4,096 tokens x 2 bytes     =    603,979,776
+    #   3,350e9 / 15,740,790,784 = 212.8 tokens/s   (it was 197.2 with the embedding counted as read)
+    from engine.data import load_gpus
+    model, h100 = load_models()["Qwen/Qwen3-8B"], load_gpus()["h100-80gb-sxm"]
+    result = decode_ceiling(model, Settings(context_tokens=4_096), h100, 1)
+    assert result.value == pytest.approx(3350e9 / 15_740_790_784) == pytest.approx(212.82, abs=0.01)
+    old = 3350e9 / (8_190_735_360 * 2 + 603_979_776)
+    assert old == pytest.approx(197.22, abs=0.01)
+    # Qwen3-0.6B ties its embedding: counted once, as the output layer, so nothing changes.
+    tied = load_models()["Qwen/Qwen3-0.6B"]
+    assert tied["input_embedding_params"] == 0 and tied["active_params"] == tied["param_count"]

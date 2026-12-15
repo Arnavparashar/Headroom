@@ -16,7 +16,7 @@ from huggingface_hub.errors import (
     RemoteEntryNotFoundError,
 )
 
-from .params import is_packed_tensor, is_vision_tensor
+from .params import is_input_embedding, is_output_head, is_packed_tensor, is_vision_tensor
 
 ATTEMPTS = 6
 BACKOFF_SECONDS = 2.0
@@ -163,6 +163,29 @@ class Hub:
                     total += math.prod(tensor.shape)
                     packed = packed or is_packed_tensor(name)
         return total, packed
+
+    def embedding_tensors(self, repo_id: str) -> tuple[dict, dict]:
+        """({name: (dtype, shape)} of the input embedding, same for lm_head), from the headers."""
+        try:
+            index = with_retry(
+                lambda: hf_hub_download(repo_id, "model.safetensors.index.json", token=self.token)
+            )
+        except RemoteEntryNotFoundError:
+            files = ["model.safetensors"]
+        else:
+            weight_map = json.loads(Path(index).read_text(encoding="utf-8"))["weight_map"]
+            files = sorted({f for n, f in weight_map.items() if is_input_embedding(n) or is_output_head(n)})
+        embeddings, heads = {}, {}
+        for filename in files:
+            header = with_retry(
+                lambda: self.api.parse_safetensors_file_metadata(repo_id, filename)
+            )
+            for name, tensor in header.tensors.items():
+                if is_input_embedding(name):
+                    embeddings[name] = (tensor.dtype, tensor.shape)
+                elif is_output_head(name):
+                    heads[name] = (tensor.dtype, tensor.shape)
+        return embeddings, heads
 
     def mtp_params(self, repo_id: str, num_layers: int) -> int:
         """Parameters stored in layers past num_hidden_layers, or under an `mtp.` prefix.

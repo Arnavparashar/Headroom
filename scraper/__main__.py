@@ -11,7 +11,7 @@ is listed with its reason in data/dropped.json.
 rebuilds only the dropped entries whose status or model type is listed (and any include.txt
 repo not yet seen) and merges the results into the existing files: the quick way to pick up a
 newly supported architecture or newly granted access. `--rebuild multimodal` rebuilds usable
-records in place (repo ids, model types or "multimodal").
+records in place (repo ids, model types, "multimodal" or "all").
 """
 
 import argparse
@@ -168,7 +168,7 @@ def rebuild(hub, selectors: set[str], workers: int, refresh: bool) -> None:
     kept = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
     dropped = json.loads((DATA_DIR / "dropped.json").read_text(encoding="utf-8"))
     chosen = {r["repo_id"]: r["downloads"] for r in kept
-              if r["repo_id"] in selectors or r["model_type"] in selectors
+              if "all" in selectors or r["repo_id"] in selectors or r["model_type"] in selectors
               or r["text_model_type"] in selectors or ("multimodal" in selectors and r["multimodal"])}
     print(f"Rebuilding {len(chosen)} usable records", flush=True)
     with ThreadPoolExecutor(workers) as pool:
@@ -209,7 +209,7 @@ def main(argv: list[str] | None = None) -> None:
                              "(for example gated,falcon_h1), and merge them into the existing files")
     parser.add_argument("--rebuild", default="", metavar="REPO_OR_TYPE,...",
                         help="rebuild usable records in place: repo ids, model types, or 'multimodal' "
-                             "(to pick up a changed rule such as the vision-encoder measurement)")
+                             "or 'all' (to pick up a changed rule such as the vision-encoder measurement)")
     parser.add_argument("--refresh", action="store_true", help="re-download cached configs")
     parser.add_argument("--retry-failed", action="store_true",
                         help="only retry repositories that data/dropped.json lists as 'metadata request "

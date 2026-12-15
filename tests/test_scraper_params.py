@@ -379,7 +379,8 @@ def test_real_vision_language_records_exclude_their_encoder():
       merger: LayerNorm 2,560, Linear 5120 x 5120 + 5120, Linear 5120 x 3584 + 3584   44,575,744
       vision encoder                                                           675,759,104
     The Hub's total is 8,291,375,616, so the language model is 8,291,375,616 - 675,759,104 =
-    7,615,616,512, which is Qwen2-7B's size."""
+    7,615,616,512, which is Qwen2-7B's size. A decode step also skips the untied input embedding,
+    152,064 x 3,584 = 544,997,376, leaving 7,070,619,136 read per step."""
     block = 2 * 2_560 + (1_280 * 3_840 + 3_840) + (1_280 * 1_280 + 1_280) + (1_280 * 5_120 + 5_120) + (5_120 * 1_280 + 1_280)
     assert block == 19_677_440
     merger = 2_560 + (5_120 * 5_120 + 5_120) + (5_120 * 3_584 + 3_584)
@@ -388,12 +389,15 @@ def test_real_vision_language_records_exclude_their_encoder():
     models = {m["repo_id"]: m for m in json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))}
     qwen = models["Qwen/Qwen2-VL-7B-Instruct"]
     assert qwen["param_count"] == 8_291_375_616 and qwen["vision_params"] == vision
-    assert qwen["active_params"] == 8_291_375_616 - vision == 7_615_616_512 and qwen["active_params_estimated"] is False
+    assert 152_064 * 3_584 == qwen["input_embedding_params"] == 544_997_376
+    assert qwen["active_params"] == 8_291_375_616 - vision - 544_997_376 == 7_070_619_136
+    assert qwen["active_params_estimated"] is False
     # Qwen2.5-VL-7B-Instruct has the same language model.
-    assert models["Qwen/Qwen2.5-VL-7B-Instruct"]["active_params"] == 7_615_616_512
-    # Qwen3-VL-30B-A3B: the vision encoder used to inflate the active count to 3.89B and trigger the "A3B" warning.
+    assert models["Qwen/Qwen2.5-VL-7B-Instruct"]["active_params"] == 7_070_619_136
+    # Qwen3-VL-30B-A3B: the vision encoder used to inflate the active count to 3.89B and trigger the "A3B"
+    # warning; with it and the 151,936 x 2,048 = 311,164,928 input embedding left out it is 3.04B.
     moe = models["Qwen/Qwen3-VL-30B-A3B-Instruct"]
-    assert moe["active_params"] == 3_353_032_704 and moe["vision_params"] == 538_631_408
+    assert moe["active_params"] == 3_041_867_776 and moe["vision_params"] == 538_631_408
     assert not any("differ by more than" in w for w in moe["warnings"])
 
 
@@ -403,6 +407,89 @@ def test_the_decode_ceiling_reads_only_the_language_model():
     models = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
     qwen = next(m for m in models if m["repo_id"] == "Qwen/Qwen2-VL-7B-Instruct")
     bf16 = FORMATS["BF16"]
-    # Weights keep the whole checkpoint: 8,291,375,616 x 2 bytes. A decode step reads 7,615,616,512 x 2.
+    # Weights keep the whole checkpoint: 8,291,375,616 x 2 bytes. A decode step reads 7,070,619,136 x 2
+    # (no vision encoder, one row of the input embedding).
     assert model_weight_bytes(qwen, bf16).value == 8_291_375_616 * 2
-    assert active_weight_bytes(qwen, bf16).value == 7_615_616_512 * 2
+    assert active_weight_bytes(qwen, bf16).value == 7_070_619_136 * 2
+
+
+# ------------------------------------------ input embedding: in the weights, one row read per step
+
+def test_embedding_and_head_tensors_are_found_by_name():
+    from scraper.params import is_input_embedding, is_output_head
+    for name in ("model.embed_tokens.weight", "model.language_model.embed_tokens.weight", "transformer.wte.weight",
+                 "transformer.word_embeddings.weight", "backbone.embeddings.weight"):
+        assert is_input_embedding(name), name
+    for name in ("model.layers.61.embed_tokens.weight",          # a multi-token-prediction layer's own copy
+                 "model.vision_tower.vision_model.embeddings.weight", "model.embed_tokens_per_layer.weight",
+                 "lm_head.weight", "mtp.embed_tokens.weight"):
+        assert not is_input_embedding(name), name
+    assert is_output_head("lm_head.weight") and is_output_head("model.language_model.lm_head.weight")
+    assert not is_output_head("model.layers.61.lm_head.weight")
+
+
+def test_untied_input_embedding_is_left_out_and_tied_is_counted_once():
+    from scraper.params import input_embedding_excluded
+    emb = {"model.embed_tokens.weight": ("BF16", [10, 4])}
+    head = {"lm_head.weight": ("BF16", [10, 4])}
+    # Untied (separate lm_head tensor counted): the 40-value embedding is not read in a decode step.
+    assert input_embedding_excluded(False, emb, head) == (40, "BF16", None)
+    assert input_embedding_excluded(None, emb, head) == (40, "BF16", None)   # config silent, both counted
+    # Tied: no lm_head tensor, or one stored twice that is counted once; the matrix is the output layer.
+    assert input_embedding_excluded(True, emb, {}) == (0, "BF16", None)
+    assert input_embedding_excluded(True, emb, head) == (0, "BF16", None)
+    # Not found, or more than one candidate: unknown, never guessed.
+    assert input_embedding_excluded(False, {}, head)[0] is None
+    assert "2 input embedding tensors" in input_embedding_excluded(False, {**emb, "a.wte.weight": ("BF16", [1])}, head)[2]
+
+
+def test_active_params_take_off_the_untied_embedding_before_the_experts():
+    dense = {"num_nextn_predict_layers": 0, "moe": None, "hidden_size": 8, "multimodal": False}
+    assert active_params(1_000, True, dense, None, None, 120) == (880, False, None)
+    assert active_params(1_000, True, dense, None, None, 0) == (1_000, False, None)           # tied
+    # Unknown embedding: still counted, and the figure is an estimate.
+    assert active_params(1_000, True, dense, None, None, None) == (1_000, True, None)
+    moe = {"num_experts": 8, "experts_per_token": 2, "matrices_per_expert": 3, "expert_intermediate_size": 5,
+           "num_moe_layers": 4, "expert_input_size": None}
+    inactive = (8 - 2) * 3 * 8 * 5 * 4                                                         # 2,880
+    assert active_params(10_000, True, {**dense, "moe": moe}, None, None, 400) == (10_000 - 400 - inactive, True, None)
+    # With MTP and vision too: 10,000 - 300 (MTP) - 200 (vision) - 400 (embedding) - 2,880.
+    both = {**dense, "moe": moe, "multimodal": True, "num_nextn_predict_layers": 1}
+    assert active_params(10_000, True, both, 300, 200, 400) == (10_000 - 300 - 200 - 400 - inactive, True, None)
+
+
+def test_hub_reads_the_embedding_and_head_headers(monkeypatch, tmp_path):
+    import scraper.hub as hub_module
+    from types import SimpleNamespace
+
+    names = {
+        "model.embed_tokens.weight": ("BF16", [10, 4]), "lm_head.weight": ("BF16", [10, 4]),
+        "model.layers.0.mlp.w": ("BF16", [99]), "model.layers.2.embed_tokens.weight": ("BF16", [7]),
+    }
+    header = SimpleNamespace(tensors={n: SimpleNamespace(dtype=d, shape=s) for n, (d, s) in names.items()})
+    hub = hub_module.Hub.__new__(hub_module.Hub)
+    hub.token, hub.api = False, SimpleNamespace(parse_safetensors_file_metadata=lambda repo, filename: header)
+    index = tmp_path / "model.safetensors.index.json"
+    index.write_text(json.dumps({"weight_map": {n: "f.safetensors" for n in names}}), encoding="utf-8")
+    monkeypatch.setattr(hub_module, "hf_hub_download", lambda *a, **k: str(index))
+    embeddings, heads = hub.embedding_tensors("a/b")
+    assert list(embeddings) == ["model.embed_tokens.weight"] and list(heads) == ["lm_head.weight"]
+
+
+def test_real_records_follow_the_rule_and_the_a_names_agree():
+    """Qwen3-8B (untied) and Qwen3-0.6B (tied), checked against their published shapes.
+
+    Qwen3-8B: vocabulary 151,936 x hidden 4,096 = 622,329,856 left out of 8,190,735,360, so a decode
+    step reads 7,568,405,504 parameters. Qwen3-0.6B ties its embedding: 596,049,920 are all read, once."""
+    models = {m["repo_id"]: m for m in json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))}
+    big = models["Qwen/Qwen3-8B"]
+    assert 151_936 * 4_096 == big["input_embedding_params"] == 622_329_856
+    assert big["active_params"] == 8_190_735_360 - 622_329_856 == 7_568_405_504 and not big["active_params_estimated"]
+    small = models["Qwen/Qwen3-0.6B"]
+    assert small["input_embedding_params"] == 0 and small["active_params"] == small["param_count"] == 596_049_920
+    # Qwen3.5-35B-A3B: 2.95B once its 248,320 x 2,048 = 508,559,360 input embedding is left out, as the name says.
+    qwen35 = models["Qwen/Qwen3.5-35B-A3B"]
+    assert qwen35["input_embedding_params"] == 248_320 * 2_048 and abs(qwen35["active_params"] / 3e9 - 1) < 0.15
+    assert not any("differ by more than" in w for w in qwen35["warnings"])
+    # gpt-oss-20b: the model card's 3.6B active parameters.
+    assert abs(models["openai/gpt-oss-20b"]["active_params"] - 3.6e9) < 0.05e9

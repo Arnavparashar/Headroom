@@ -98,10 +98,18 @@ def active_weight_bytes(model: dict, fmt: WeightFormat) -> Result:
     if (model.get("num_nextn_predict_layers") or 0) > 0:
         return unavailable("MTP weights cannot be separated by dtype in an MXFP4 checkpoint")
     # The skipped weights are those of inactive experts, which are all MXFP4.
-    inactive = model["param_count"] - active
+    # What a step skips: inactive experts (MXFP4) and the untied input embedding (stored as is).
+    embedding = model.get("input_embedding_params") or 0
+    if model.get("vision_params"):
+        return unavailable("a vision encoder inside an MXFP4 checkpoint is not modelled")
+    embedding_bits = _UNPACKED_BITS.get(model.get("input_embedding_dtype"))
+    if embedding and embedding_bits is None:
+        return unavailable(f"input embedding stored as {model.get('input_embedding_dtype')} has no known size here")
+    inactive = model["param_count"] - active - embedding
     if not 0 <= inactive <= model["safetensors_dtypes"][MXFP4_VALUES]:
         return unavailable("inactive weights do not fit inside the MXFP4 part")
-    return Result(whole.value - weight_bytes(inactive, fmt), fmt.exactness, whole.warnings)
+    skipped = weight_bytes(inactive, fmt) + (embedding * embedding_bits / 8 if embedding else 0)
+    return Result(whole.value - skipped, fmt.exactness, whole.warnings)
 
 
 def model_weight_bytes(model: dict, fmt: WeightFormat, include_mtp: bool = True) -> Result:

@@ -11,6 +11,7 @@ from .params import (
     active_params,
     active_params_blocker,
     name_check,
+    input_embedding_excluded,
     needs_tensor_headers,
     quantization_info,
     unloaded_tensors,
@@ -39,6 +40,9 @@ def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, r
         "quant_method": None,
         "mtp_params": None,
         "unloaded_params": None,
+        "input_embedding_params": None,
+        "input_embedding_dtype": None,
+        "input_embedding_reason": None,
         "vision_params": None,
         "vision_params_reason": None,
         "active_params": None,
@@ -71,6 +75,7 @@ def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, r
         record if record["status"] == "ok" else None,
         record["mtp_params"],
         record["vision_params"],
+        record["input_embedding_params"],
     )
     if active is not None and record["status"] == "ok":
         blocked = active_params_blocker(record["text_model_type"], find_text_config(config)[0])
@@ -156,8 +161,29 @@ def _add_config(hub: Hub, record: dict, config: dict) -> None:
         )
     if fields["multimodal"] and record["param_count"] is not None and record["param_count_reliable"]:
         _add_vision(hub, record)
+    if record["param_count"] is not None and record["param_count_reliable"]:
+        _add_embedding(hub, record, config, text)
     if fields["num_nextn_predict_layers"] > 0 and record["param_count"] is not None:
         _add_mtp(hub, record, text)
+
+
+def _add_embedding(hub: Hub, record: dict, config: dict, text: dict) -> None:
+    """Find the input embedding, which a decode step does not read in full (see input_embedding_excluded)."""
+    try:
+        embeddings, heads = hub.embedding_tensors(record["repo_id"])
+    except Exception as error:
+        record["input_embedding_reason"] = f"tensor headers could not be read: {classify_error(error)[1]}"
+    else:
+        tie = text.get("tie_word_embeddings", config.get("tie_word_embeddings"))
+        count, dtype, reason = input_embedding_excluded(tie, embeddings, heads)
+        record["input_embedding_params"] = count
+        record["input_embedding_dtype"] = dtype
+        record["input_embedding_reason"] = reason
+    if record["input_embedding_params"] is None:
+        record["warnings"].append(
+            f"Input embedding not separated ({record['input_embedding_reason']}): "
+            "it is counted as read in every decode step, so the speed ceiling is a little low."
+        )
 
 
 def _add_vision(hub: Hub, record: dict) -> None:

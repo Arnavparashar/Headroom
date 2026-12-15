@@ -53,6 +53,10 @@ def quantization_info(config: dict) -> tuple[str | None, bool, str | None]:
 
 _LM_HEAD = re.compile(r"(^|\.)lm_head\.weight$")
 _INPUT_EMBEDDING = re.compile(r"(^|\.)(embed_tokens|wte|word_embeddings)\.weight$")
+# Names the active-parameter rule looks for (found in the 1,047 repositories of data/models.json).
+# Nemotron-H calls its input embedding backbone.embeddings.weight. A "layers.N." tensor belongs to
+# a multi-token-prediction layer, which has its own count (mtp_params).
+_DECODE_EMBEDDING = re.compile(r"(^|\.)(embed_tokens|wte|word_embeddings|embeddings)\.weight$")
 # GPT-2 causal-mask buffers. transformers 5.27.1 lists them in
 # GPT2PreTrainedModel._keys_to_ignore_on_load_unexpected, so they are never loaded.
 _GPT2_MASK = re.compile(r"\.(attn|crossattention)\.(bias|masked_bias)$")
@@ -157,6 +161,45 @@ def is_packed_tensor(name: str) -> bool:
     return name.endswith(PACKED_SUFFIXES)
 
 
+def _language_tensor(name: str) -> bool:
+    return not is_vision_tensor(name) and not re.search(r"(^|\.)(layers\.\d+|mtp)\.", name)
+
+
+def is_input_embedding(name: str) -> bool:
+    return bool(_DECODE_EMBEDDING.search(name)) and _language_tensor(name)
+
+
+def is_output_head(name: str) -> bool:
+    return bool(_LM_HEAD.search(name)) and _language_tensor(name)
+
+
+def input_embedding_excluded(
+    tie: bool | None, embeddings: dict, heads: dict
+) -> tuple[int | None, str | None, str | None]:
+    """(parameters of the input embedding a decode step does not read, its dtype, reason if unknown).
+
+    embeddings and heads map tensor name -> (dtype, shape) for the language model's input embedding
+    and lm_head tensors. A decode step reads one row of the input embedding but all of lm_head.
+    With tied embeddings there is one matrix, counted once as the output layer, so nothing is left
+    out. With a separate lm_head tensor the input embedding is left out of the active count.
+    """
+    if len(embeddings) != 1:
+        return None, None, (
+            "no input embedding tensor found" if not embeddings
+            else f"{len(embeddings)} input embedding tensors found: {', '.join(sorted(embeddings))}"
+        )
+    (name, (dtype, shape)), = embeddings.items()
+    count = math.prod(shape)
+    if not heads:
+        return 0, dtype, None           # tied: the one matrix serves as lm_head
+    if len(heads) > 1:
+        return None, None, f"{len(heads)} lm_head tensors found"
+    (_, (_, head_shape)), = heads.items()
+    if tie is True and list(head_shape) == list(shape):
+        return 0, dtype, None           # stored twice, counted once (unloaded_tensors)
+    return count, dtype, None
+
+
 def active_params_blocker(model_type: str | None, text: dict) -> str | None:
     """Why the active-parameter estimate cannot be made for this config, or None.
 
@@ -176,14 +219,19 @@ def active_params(
     fields: dict | None,
     mtp_params: int | None,
     vision_params: int | None = None,
+    input_embedding_params: int | None = 0,
 ) -> tuple[int | None, bool, str | None]:
     """Return (active parameters, is it an estimate, reason when null).
 
-    active = (total - MTP params - vision-encoder params)
+    active = (total - MTP params - vision-encoder params - untied input embedding)
              - (experts - experts_per_token)
                * matrices * expert_input_size * expert_intermediate_size * moe_layers
     matrices is 3 (gate, up, down) for gated experts and 2 for Nemotron-H, whose
     experts have no gate; expert_input_size is hidden_size unless a latent width is used.
+    A decode step reads one row of an untied input embedding but all of lm_head, so the input
+    embedding is left out of the active count (input_embedding_params, 0 when tied: the single
+    matrix is counted once as the output layer); None means it could not be identified, and the
+    count then still includes it and is marked an estimate.
     The vision encoder (vision_params, measured from tensor headers) runs only while an image
     is prefilled, so a multimodal model without a measurement has no active count.
     """
@@ -204,6 +252,11 @@ def active_params(
         if vision_params is None:
             return None, False, "vision encoder size could not be measured"
         base -= vision_params
+
+    if input_embedding_params is None:
+        estimated = True
+    else:
+        base -= input_embedding_params
 
     moe = fields["moe"]
     if moe is None:

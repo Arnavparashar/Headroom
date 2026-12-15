@@ -383,6 +383,9 @@ function renderModel() {
       model.active_params_estimated ? badge("approximate") : null,
       model.vision_params
         ? el("span", { class: "reason" }, ` without the vision encoder (${whole(model.vision_params)}): it runs only while an image is read, not per token`)
+        : null,
+      model.input_embedding_params
+        ? el("span", { class: "reason" }, ` without the input embedding (${whole(model.input_embedding_params)}): a step reads one row of it`)
         : null)
     : missing(model.active_params_reason));
   row("Context window", model.max_position_embeddings
