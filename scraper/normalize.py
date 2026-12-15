@@ -22,11 +22,40 @@ LAYER_TYPE_NAMES = {
     "chunked_attention": "chunked",
     "linear_attention": "linear_or_recurrent",
     "mamba": "linear_or_recurrent",
+    # LFM2 (and LFM2-MoE) layers are "full_attention" or "conv" (modeling_lfm2.py:423,
+    # modeling_lfm2_moe.py:508: anything but "conv" is attention). An attention layer is
+    # Lfm2Attention: K and V via cache.update (modeling_lfm2.py:240), num_key_value_heads x
+    # head_dim with head_dim = hidden_size // num_attention_heads (:210; Lfm2Config has no
+    # head_dim). A "conv" layer is Lfm2ShortConv (:373-395), whose cache entry is the same
+    # LinearAttentionLayer as linear attention (cache_utils.py:1730-1731) holding one conv state
+    # of width conv_L_cache, allocated once (cache_utils.py:1414-1435), so it does not grow.
+    # Paths are src/transformers/... in v5.27.1.
+    "conv": "linear_or_recurrent",
     "indexed_attention": "mla",  # DeepSeek Sparse Attention: MLA latent cache + index keys
 }
 
 QWEN_WINDOW_TYPES = ("qwen2", "qwen3", "qwen3_moe")
-MLA_TYPES = ("deepseek_v3", "deepseek_v32", "glm4_moe_lite", "glm_moe_dsa")
+# Types whose layer_types may say "sliding_attention" while use_sliding_window is off: the
+# attention class (modeling_qwen2_moe.py:226-227, modeling_smollm3.py:193-195) then ignores the
+# window but the cache would still build a sliding layer (cache_utils.py:2224-2266), so the
+# layer is refused as unknown instead of guessed.
+WINDOW_FLAG_TYPES = QWEN_WINDOW_TYPES + ("qwen2_moe", "smollm3")
+# DeepseekV2 keeps the compressed latent: modeling_deepseek_v2.py:371-380 (kv_nope of
+# kv_lora_rank and k_pe of qk_rope_head_dim, both 4D with one head, go into cache.update).
+MLA_TYPES = ("deepseek_v3", "deepseek_v32", "deepseek_v2", "glm4_moe_lite", "glm_moe_dsa")
+
+# Plain decoder LLMs whose attention is full K/V at num_key_value_heads x head_dim in every
+# layer: Attention.forward calls cache.update(key_states, value_states, layer_idx) at
+# modeling_granite.py:161, modeling_granitemoe.py:309, modeling_olmo.py:251,
+# modeling_olmo2.py:239, modeling_olmoe.py:255, modeling_flex_olmo.py:252, modeling_phi.py:216,
+# modeling_glm.py:242, modeling_glm4.py:242, modeling_glm4_moe.py:231 and, for Falcon,
+# layer_past.update at modeling_falcon.py:318. Their configuration classes have no
+# sliding_window or layer_types field, so the cache layer is a full DynamicLayer
+# (cache_utils.py:2224-2242). All paths are src/transformers/... in v5.27.1.
+PLAIN_FULL_TYPES = (
+    "granite", "granitemoe", "olmo", "olmo2", "olmoe", "flex_olmo", "phi", "glm", "glm4",
+    "glm4_moe", "falcon",
+)
 SPARSE_INDEXER_TYPES = ("deepseek_v32", "glm_moe_dsa")
 
 # Models whose MTP layer count is stored under another key. The weights sit under
@@ -40,6 +69,7 @@ MTP_COUNT_KEYS = {
 
 NEMOTRON_PATTERN = {"M": "linear_attention", "E": "moe", "*": "full_attention", "-": "mlp"}
 NEMOTRON_BLOCKS = {"full_attention", "linear_attention", "moe", "mlp"}
+NEMOTRON_LEGACY = {"attention": "full_attention", "mamba": "linear_attention"}
 
 # Where the indexer keys of a sparse-attention model are stored, and how big.
 INDEX_KEYS_FP8 = "fp8_scaled"        # DeepSeek V3.2: FP8 values and FP32 block scales
@@ -115,7 +145,18 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
         max_positions = r.integer("max_position_embeddings")
 
     kv_heads = r.get("num_key_value_heads")
-    if kv_heads is None:
+    if model_type == "falcon":
+        # configuration_falcon.py:94-96 (num_kv_heads falls back to num_attention_heads, then
+        # num_key_value_heads is that value for the new architecture or without multi_query,
+        # else 1) and modeling_falcon.py:278 (FalconAttention.num_kv_heads, the same rule).
+        declared_kv = r.get("num_kv_heads")
+        multi_query = r.get("multi_query")
+        if declared_kv is not None and (not isinstance(declared_kv, int) or declared_kv < 1):
+            raise UnsupportedArchitecture(f"'num_kv_heads' is invalid (got {declared_kv!r})")
+        kv_heads = (heads if declared_kv is None else declared_kv) if (
+            r.get("new_decoder_architecture") or not multi_query
+        ) else 1
+    elif kv_heads is None:
         kv_heads = heads
     elif not isinstance(kv_heads, int) or kv_heads < 1:
         raise UnsupportedArchitecture(f"'num_key_value_heads' is invalid (got {kv_heads!r})")
@@ -171,6 +212,11 @@ def _head_dim(r: _Reader, hidden: int, heads: int) -> int:
     When the key is absent and the library class defines its own head_dim
     default (e.g. Gemma 3: 256), the library uses that rather than the quotient.
     """
+    if r.model_type == "falcon":
+        # modeling_falcon.py:244: head_dim = hidden_size // num_heads (no config.head_dim).
+        if hidden % heads:
+            raise UnsupportedArchitecture(f"hidden_size {hidden} is not divisible by {heads} heads")
+        return hidden // heads
     if r.model_type in ("glm4_moe_lite", "glm_moe_dsa"):
         # MLA: the caches hold latents, not heads. transformers points head_dim at the
         # rotary slice (configuration_glm4_moe_lite.py:75; configuration_glm_moe_dsa.py:148).
@@ -217,7 +263,7 @@ def _declared_layer(r: _Reader, name: str) -> dict:
     if kind is None:
         return _unknown(f"unrecognized layer type {name!r}")
     if kind == "sliding":
-        if r.model_type in QWEN_WINDOW_TYPES and not r.config.get("use_sliding_window"):
+        if r.model_type in WINDOW_FLAG_TYPES and not r.get("use_sliding_window"):
             return _unknown("layer_types says sliding but use_sliding_window is not true")
         return _sliding(r.get("sliding_window"))
     if kind == "chunked":
@@ -237,7 +283,23 @@ def _derived_layers(r: _Reader, layers: int) -> list[dict]:
     if model_type in ("llama", "opt", "gpt2"):
         return [full] * layers
 
-    if model_type in ("mistral", "mixtral"):
+    if model_type in PLAIN_FULL_TYPES:
+        # See PLAIN_FULL_TYPES. These classes do not read sliding_window or
+        # attention_chunk_size, but transformers stores any leftover config key as an attribute
+        # (configuration_utils.py:507-510) and the cache looks at those attributes, so a config
+        # that sets one would be cached differently from what the model computes: refuse it.
+        for key in ("sliding_window", "attention_chunk_size"):
+            if r.config.get(key) is not None:
+                return [_unknown(
+                    f"config.json sets {key}={r.config[key]!r}, which {model_type} ignores in its "
+                    f"attention but the transformers cache would apply"
+                )] * layers
+        return [full] * layers
+
+    if model_type in ("mistral", "mixtral", "phi3", "phimoe"):
+        # phi3 (modeling_phi3.py:233,247) and phimoe pass config.sliding_window to the
+        # attention function like Mistral; with no layer_types the cache is sliding when
+        # sliding_window is set (cache_utils.py:2234-2238). Defaults: sliding_window = None.
         window = r.get("sliding_window")
         return [full if window is None else _sliding(window)] * layers
 
@@ -255,6 +317,63 @@ def _derived_layers(r: _Reader, layers: int) -> list[dict]:
             return [_unknown("sliding window enabled but max_window_layers is absent")] * layers
         # Layers below max_window_layers keep full attention.
         return [_sliding(window) if i >= first else full for i in range(layers)]
+
+    if model_type == "qwen2_moe":
+        # configuration_qwen2_moe.py:108-115 derives layer_types: "sliding_attention" when
+        # (i + 1) is odd and i < max_window_layers and use_sliding_window, else "full_attention".
+        # (This differs from qwen2/qwen3, where the layers from max_window_layers on slide.)
+        # modeling_qwen2_moe.py:226-227 reads layer_types, :249 caches K and V.
+        if not r.get("use_sliding_window"):
+            return [full] * layers
+        window = r.get("sliding_window")
+        first = r.integer("max_window_layers", minimum=0)
+        return [_sliding(window) if (i + 1) % 2 and i < first else full for i in range(layers)]
+
+    if model_type == "olmo3":
+        # configuration_olmo3.py:95-99: without layer_types, sliding_attention unless (i + 1) % 4
+        # is 0, which is full_attention. modeling_olmo3.py:160-161 and :187 (cache.update).
+        names = ["sliding_attention" if (i + 1) % 4 else "full_attention" for i in range(layers)]
+        return [_declared_layer(r, name) for name in names]
+
+    if model_type == "smollm3":
+        # configuration_smollm3.py:99-113: a layer is sliding_attention only when
+        # use_sliding_window is on, sliding_window is set and the layer has no RoPE
+        # (no_rope_layers, by default every no_rope_layer_interval-th layer); else full.
+        # modeling_smollm3.py:193-195 (window) and :220 (cache.update).
+        interval = r.integer("no_rope_layer_interval")
+        flags = r.config.get("no_rope_layers")
+        if flags is None:
+            flags = [int((i + 1) % interval != 0) for i in range(layers)]
+        if len(flags) != layers:
+            raise UnsupportedArchitecture(f"no_rope_layers has {len(flags)} entries for {layers} layers")
+        slides = bool(r.get("use_sliding_window")) and r.get("sliding_window") is not None
+        return [_sliding(r.get("sliding_window")) if slides and not flags[i] else full for i in range(layers)]
+
+    if model_type == "lfm3":
+        # configuration_lfm3.py:106-110: without layer_types, "full_attention" when i % 4 == 2,
+        # "sliding_attention" when i % 4 == 0 and i > 0, else "conv". Lfm3Attention caches K and
+        # V (modeling_lfm3.py:263, sliding_window passed at :236/:277); a conv layer's state is
+        # updated in place by cache.update_conv_state (:388) and does not grow, as for LFM2.
+        names = [
+            "full_attention" if i % 4 == 2 else "sliding_attention" if i % 4 == 0 and i > 0 else "conv"
+            for i in range(layers)
+        ]
+        return [_declared_layer(r, name) for name in names]
+
+    if model_type == "lfm2":
+        # configuration_lfm2.py:92-98: with no layer_types, full_attn_idxs names the attention
+        # layers (every layer when it is absent too) and all others are "conv".
+        idxs = r.config.get("full_attn_idxs")
+        if idxs is not None and (
+            not isinstance(idxs, list) or any(not isinstance(i, int) or not 0 <= i < layers for i in idxs)
+        ):
+            raise UnsupportedArchitecture("full_attn_idxs is not a list of layer indices")
+        names = ["full_attention" if idxs is None or i in idxs else "conv" for i in range(layers)]
+        return [_declared_layer(r, name) for name in names]
+
+    if model_type == "lfm2_moe":
+        # Lfm2MoeConfig has no default for layer_types (modeling_lfm2_moe.py:508 indexes it).
+        return [_unknown("lfm2_moe config has no layer_types")] * layers
 
     if model_type == "gemma3_text":
         if r.config.get("use_bidirectional_attention"):
@@ -328,6 +447,10 @@ def _nemotron_blocks(r: _Reader) -> list[str]:
         if bad:
             raise UnsupportedArchitecture(f"hybrid_override_pattern has unknown letters {bad}")
         blocks = [NEMOTRON_PATTERN[c] for c in pattern]
+    # transformers renames the old words in place for every model (configuration_utils.py:
+    # _LEGACY_LAYER_TYPE_REMAP, lines 93-99, applied at line 520): newer Nemotron-3 repos
+    # still list "attention" and "mamba".
+    blocks = [NEMOTRON_LEGACY.get(block, block) for block in blocks]
     bad = sorted(set(blocks) - NEMOTRON_BLOCKS)
     if bad:
         raise UnsupportedArchitecture(f"unknown Nemotron-H block types {bad}")
@@ -515,15 +638,26 @@ def _moe(r: _Reader, layers: int) -> dict | None:
     per_token_keys = ("num_experts_per_tok", "experts_per_token")
     matrices, input_size = 3, r.integer("hidden_size") if model_type != "gpt2" else None
 
-    if model_type == "mixtral":
+    if model_type in ("mixtral", "granitemoe", "phimoe"):
+        # granitemoe: every layer is block_sparse_moe = GraniteMoeMoE (modeling_granitemoe.py:338),
+        # experts gate_up_proj (2 x intermediate_size) and down_proj (:143-145), no shared expert.
+        # phimoe: every layer is PhimoeSparseMoeBlock (modeling_phimoe.py:526), experts at
+        # :308-310 with config.intermediate_size.
         experts = r.integer("num_local_experts", "num_experts")
+        inter = r.integer("intermediate_size")
+        sparse = range(layers)
+    elif model_type in ("olmoe", "flex_olmo"):
+        # Every layer is a SparseMoeBlock (modeling_olmoe.py:360, modeling_flex_olmo.py:356);
+        # experts gate_up_proj (2 x intermediate_size) and down_proj (olmoe :286-288,
+        # flex_olmo :303-305): three matrices of config.intermediate_size. No shared expert.
+        experts = r.integer("num_experts")
         inter = r.integer("intermediate_size")
         sparse = range(layers)
     elif model_type == "gpt_oss":
         experts = r.integer("num_local_experts", "num_experts")
         inter = r.integer("intermediate_size")
         sparse = range(layers)
-    elif model_type in ("qwen3_moe", "qwen3_next"):
+    elif model_type in ("qwen3_moe", "qwen3_next", "qwen2_moe"):
         experts = r.integer("num_experts", "num_local_experts", minimum=0)
         inter = r.integer("moe_intermediate_size")
         step = r.integer("decoder_sparse_step")
@@ -532,8 +666,17 @@ def _moe(r: _Reader, layers: int) -> dict | None:
             i for i in range(layers)
             if i not in dense_only and experts > 0 and (i + 1) % step == 0
         ]
-        if model_type == "qwen3_next":
+        if model_type in ("qwen3_next", "qwen2_moe"):
+            # qwen2_moe: modeling_qwen2_moe.py:358-363 (same sparse rule) and :337 (one shared
+            # Qwen2MoeMLP of shared_expert_intermediate_size); experts :279-281, three matrices.
             shared_count, shared_size = 1, r.integer("shared_expert_intermediate_size")
+    elif model_type == "lfm2_moe":
+        # modeling_lfm2_moe.py:514-517: layers below num_dense_layers use a dense MLP, the
+        # rest Lfm2MoeSparseMoeBlock; experts hold gate_up_proj (2 x moe_intermediate_size)
+        # and down_proj, i.e. three matrices (lines 132-140). No shared expert.
+        experts = r.integer("num_experts")
+        inter = r.integer("moe_intermediate_size")
+        sparse = range(r.integer("num_dense_layers", minimum=0), layers)
     elif model_type == "qwen3_5_moe_text":
         # modeling_qwen3_5_moe.py:1037-1046 (DecoderLayer) and 994-1000: every layer is a
         # Qwen3_5MoeSparseMoeBlock, with one shared expert (shared_expert_intermediate_size).
@@ -573,7 +716,10 @@ def _moe(r: _Reader, layers: int) -> dict | None:
             raise UnsupportedArchitecture("mlp_layer_types is not understood")
         sparse = range(layers)
         shared_count, shared_size = 1, inter
-    elif model_type in MLA_TYPES:
+    elif model_type in MLA_TYPES or model_type == "glm4_moe":
+        # deepseek_v2: layers from first_k_dense_replace are DeepseekV2Moe (modeling_deepseek_v2.py:412),
+        # one shared MLP of moe_intermediate_size x n_shared_experts (:126), experts :53-55.
+        # glm4_moe: the same (modeling_glm4_moe.py:402-405 and :381-382, experts :339-341).
         experts = r.integer("n_routed_experts")
         inter = r.integer("moe_intermediate_size")
         if r.config.get("moe_layer_freq", 1) != 1:

@@ -25,17 +25,22 @@ Run the web app, then open http://127.0.0.1:8000:
 Refresh the model data (the app reads it at startup, so restart it afterwards):
 
 ```powershell
-.\.venv\Scripts\python.exe -m scraper --top-n 100 --include deepseek-ai/DeepSeek-V3
+.\.venv\Scripts\python.exe -m scraper
 ```
 
-`--top-n` (required) looks at the N most-downloaded text-generation models, then
-filters them: only models the calculator can use are kept in `data/models.json`
-(status `ok` with a reliable parameter count), so **fewer than N end up in the
-list**. Every other repository is written to `data/dropped.json` with its status
-and the reason: no `config.json` (GGUF-only repositories), an unsupported
-architecture, a gated repository, no safetensors metadata, or a parameter count
-that cannot be trusted (NVFP4, MLX and packed FP4 checkpoints). The run summary
-prints the counts. `--include` adds repositories; quote a list, because PowerShell splits on
+The list is built from **organisations, not download rank**. `data/orgs.txt` has
+one Hugging Face organisation per line (`#` starts a comment). For each, the
+scraper lists every repository with the `text-generation` or `image-text-to-text`
+tag whose author is that organisation, however few downloads it has. (Many
+current models, such as Qwen3.5 and Gemma 4, carry the second tag. Only their
+text model is modelled.) Only models the calculator can use are kept in
+`data/models.json` (status `ok` with a reliable parameter count). Every other
+repository is written to `data/dropped.json` with its status and the reason: no
+`config.json` (GGUF-only repositories), an unsupported architecture, a gated
+repository, no safetensors metadata, or a parameter count that cannot be
+trusted (NVFP4, MLX and packed FP4 checkpoints). The run summary prints the
+counts. `--orgs` reads another file, `--workers` sets how many repositories are
+processed at once (default 8). `--include` adds repositories; quote a list, because PowerShell splits on
 commas: `--include "org/a,org/b"`. `--refresh` re-downloads configs that are
 already cached in `data/raw/`.
 
@@ -75,10 +80,38 @@ Model types with layer rules: `llama`, `mistral`, `mixtral`, `qwen2`, `qwen3`,
 `qwen3_moe`, `qwen3_next`, `qwen3_5_text`, `qwen3_5_moe_text`, `gemma3_text`,
 `gemma4_text`, `llama4_text`, `gpt_oss`, `deepseek_v3`, `deepseek_v32`,
 `deepseek_v4`, `glm4_moe_lite`, `glm_moe_dsa`, `nemotron_h`, `jamba`, `opt`,
-`gpt2`. Each rule is read from the transformers 5.27.1 modeling code, and the
+`gpt2`, `lfm2`, `lfm2_moe` and the plain decoder LLMs `granite`, `granitemoe`,
+`olmo`, `olmo2`, `olmo3`, `olmoe`, `flex_olmo`, `phi`, `phi3`, `phimoe`,
+`qwen2_moe`, `glm`, `glm4`, `glm4_moe`, `deepseek_v2` (MLA, latent cache),
+`falcon` (one KV head with `multi_query`, else `num_kv_heads`), `smollm3` and
+`lfm3`. Each rule is read from the transformers 5.27.1 modeling code, and the
 comments in `scraper/normalize.py` cite the file and lines. Anything else
 (`gemma2` and `bloom` among them) is not supported and goes to
-`data/dropped.json`.
+`data/dropped.json`. Vision wrappers (`qwen2_vl`, `qwen3_vl`, `glm4v`, ...),
+hybrids with state-space layers beyond those above (`granitemoehybrid`,
+`falcon_h1`, `falcon_mamba`, `olmo_hybrid`) and models that need custom code
+are not supported yet.
+
+A plain family whose `config.json` sets `sliding_window` or
+`attention_chunk_size` although its attention class ignores them is not guessed:
+transformers would still build a sliding cache from the leftover attribute, so
+the layers are marked unknown and the KV figure is unavailable.
+
+**Coverage of the 2026-12-15 scrape** (it changes whenever the scraper is rerun): 890 models
+from 16 organisations (Qwen 249, nvidia 156, allenai 104, ibm-granite 78, LiquidAI 67, deepseek-ai 58,
+microsoft 55, zai-org 40, HuggingFaceTB 32, tiiuae 17, meta-llama 13, google 8, openai 4, moonshotai 3,
+MiniMaxAI 3, mistralai 3). 1,496 repositories are dropped: 459 unsupported architecture (90 model
+types, the largest being `falcon_h1` 38, `qwen3_vl_text` 25, `qwen2_vl` 21, `qwen` 20,
+`granitemoehybrid` 20), 416 gated, 348 with no usable weights (172 without safetensors
+metadata, 92 with an unverified quantization), 188 without a `config.json` and 85 excluded by name.
+Every dropped repository and its reason is in `data/dropped.json`.
+
+**Excluded by name.** `scraper/exclude.py` drops repositories that are not text
+LLMs to size, before any network call, and `data/dropped.json` lists them with
+status `excluded` and the reason: the Dayhoff protein language models
+(`microsoft/Dayhoff-*`), `microsoft/chatbench-distilgpt2`, and the
+speculative-decoding draft heads (`nvidia/*-Eagle3`, `nvidia/*-Draft`). The
+`nvidia/Eagle2-*` vision-language models are kept.
 
 DeepSeek V4 is understood (weights, MoE) but its compressed attention (CSA and
 HCA) is not modelled, so its KV cache is reported unavailable instead of
@@ -97,12 +130,19 @@ record says so in a warning.
 the address bar, so a link restores the view. "Max" fills the model's default
 limit (`max_position_embeddings`).
 
+The model box searches as you type and lists every match, grouped by
+organisation. Inside an organisation, the variants of one model sit together
+under its name (base, instruct, quantized: `Qwen3-4B-Instruct-2507` and its
+`-FP8` build), each with its total parameters and weight format. Every word of
+the search must appear in the repository id, the model type or the format
+(`qwen fp8`). With nothing typed, the organisations are listed closed.
+
 Interactive API docs are at http://127.0.0.1:8000/docs. Nothing contacts
 Hugging Face while serving.
 
 | Endpoint | Returns |
 |---|---|
-| `GET /api/models?q=` | models, most downloaded first |
+| `GET /api/models?q=` | models, most downloaded first; every word of `q` must be in the repo id or model type |
 | `GET /api/models/{repo_id}` | the full record, context limits with their sources, native format |
 | `GET /api/gpus` | the GPU table |
 | `GET /api/formats` | weight formats and KV precisions |

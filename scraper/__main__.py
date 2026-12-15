@@ -1,15 +1,17 @@
-"""python -m scraper --top-n <N> [--include repo1,repo2] [--refresh]
+"""python -m scraper [--orgs data/orgs.txt] [--include repo1,repo2] [--refresh]
 
-Takes the N most-downloaded text-generation models plus any --include repos, builds a
-record for each, and keeps only the usable ones in data/models.json: status "ok" with a
-reliable parameter count. Every other repository is listed with its reason in
-data/dropped.json, so fewer than N models end up in the list.
+Lists every text-generation and image-text-to-text repository of each organisation in
+data/orgs.txt (author = the organisation, whatever its downloads), adds any --include
+repos, builds a record for each, and keeps only the usable ones in data/models.json:
+status "ok" with a reliable parameter count. Every other repository is listed with its
+reason in data/dropped.json.
 """
 
 import argparse
 import json
 import os
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -22,9 +24,30 @@ os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 
 from .build import build_record  # noqa: E402  (env vars must be set first)
+from .exclude import exclusion_reason  # noqa: E402
 from .hub import Hub  # noqa: E402
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+# Image-text-to-text is a model's task tag on the Hub when it also reads images (Qwen3.5,
+# Gemma 4 and others); only the text model is modelled, with the multimodal warning.
+PIPELINE_TAGS = ("text-generation", "image-text-to-text")
+
+
+def read_orgs(path: Path) -> list[str]:
+    """Organisation ids from a text file: one per line, blank lines and # comments skipped."""
+    orgs = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        name = line.split("#", 1)[0].strip()
+        if name and name not in orgs:
+            orgs.append(name)
+    return orgs
+
+
+def excluded_record(repo_id: str, downloads: int | None, reason: str) -> dict:
+    """The dropped.json entry for a repository excluded by name (scraper/exclude.py)."""
+    return {"repo_id": repo_id, "downloads": downloads, "model_type": None, "status": "excluded",
+            "reason": f"excluded: {reason}"}
 
 
 def drop_reason(record: dict) -> str | None:
@@ -44,34 +67,87 @@ def write_json(target: Path, data) -> None:
     partial.replace(target)
 
 
-def positive_int(text: str) -> int:
-    value = int(text)
-    if value < 1:
-        raise argparse.ArgumentTypeError("must be at least 1")
-    return value
+TRANSIENT = "metadata request failed"
+
+
+def retry_failed(hub, workers: int, refresh: bool) -> None:
+    """Rebuild only the repositories dropped for a failed metadata request, then merge."""
+    kept = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
+    dropped = json.loads((DATA_DIR / "dropped.json").read_text(encoding="utf-8"))
+    again = {d["repo_id"]: d["downloads"] for d in dropped if TRANSIENT in d["reason"]}
+    print(f"Retrying {len(again)} repositories dropped for a failed metadata request", flush=True)
+    with ThreadPoolExecutor(workers) as pool:
+        futures = {pool.submit(build_record, hub, repo, downloads, DATA_DIR / "raw", refresh): repo
+                   for repo, downloads in again.items()}
+        rebuilt = {futures[f]: f.result() for f in as_completed(futures)}
+    still, recovered = [], 0
+    for entry in dropped:
+        record = rebuilt.get(entry["repo_id"])
+        if record is None:
+            still.append(entry)
+            continue
+        reason = drop_reason(record)
+        if reason is None:
+            kept.append(record)
+            recovered += 1
+        else:
+            still.append({**entry, "model_type": record["model_type"], "status": record["status"], "reason": reason})
+    write_json(DATA_DIR / "models.json", kept)
+    write_json(DATA_DIR / "dropped.json", still)
+    left = sum(TRANSIENT in d["reason"] for d in still)
+    print(f"Recovered {recovered}; {left} still failed; kept {len(kept)}, dropped {len(still)}")
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m scraper")
-    parser.add_argument("--top-n", type=positive_int, required=True,
-                        help="number of most-downloaded text-generation models to look at; "
-                             "the unusable ones are dropped, so fewer end up in the list")
+    parser.add_argument("--orgs", type=Path, default=DATA_DIR / "orgs.txt",
+                        help="file of organisation ids whose repos are all listed")
     parser.add_argument("--include", default="", help="extra repo ids, comma separated")
     parser.add_argument("--refresh", action="store_true", help="re-download cached configs")
+    parser.add_argument("--retry-failed", action="store_true",
+                        help="only retry repositories that data/dropped.json lists as 'metadata request "
+                             "failed' (a transient Hub error), and merge the results into the existing files")
+    parser.add_argument("--workers", type=int, default=8, choices=range(1, 33), metavar="1-32",
+                        help="repositories processed at once (default 8)")
     args = parser.parse_args(argv)
 
     hub = Hub(os.environ.get("HF_TOKEN"))
-    wanted = {m.id: m.downloads for m in hub.top_models(args.top_n)}
+    if args.retry_failed:
+        return retry_failed(hub, args.workers, args.refresh)
+    orgs = read_orgs(args.orgs)
+    if not orgs:
+        parser.error(f"{args.orgs} lists no organisations")
+    wanted = {}
+    for org in orgs:
+        listed = hub.org_models(org, PIPELINE_TAGS)
+        print(f"{org}: {len(listed)} repositories", flush=True)
+        for model in listed:
+            wanted.setdefault(model.id, model.downloads)
     for repo_id in filter(None, (r.strip() for r in args.include.split(","))):
         wanted.setdefault(repo_id, None)
 
-    records = []
-    for number, (repo_id, downloads) in enumerate(wanted.items(), 1):
-        record = build_record(hub, repo_id, downloads, DATA_DIR / "raw", args.refresh)
-        records.append(record)
-        print(f"[{number}/{len(wanted)}] {record['status']:<24} {repo_id}", flush=True)
+    # Repositories that are not text LLMs are dropped by name, before any network call.
+    excluded = {}
+    for repo_id in list(wanted):
+        reason = exclusion_reason(repo_id)
+        if reason is not None:
+            excluded[repo_id] = excluded_record(repo_id, wanted.pop(repo_id), reason)
 
-    kept, dropped = [], []
+    # Each repository is independent and mostly waits on the network, so run several at a
+    # time. The records are put back in listing order afterwards.
+    built = {}
+    with ThreadPoolExecutor(args.workers) as pool:
+        futures = {
+            pool.submit(build_record, hub, repo_id, downloads, DATA_DIR / "raw", args.refresh): repo_id
+            for repo_id, downloads in wanted.items()
+        }
+        for number, future in enumerate(as_completed(futures), 1):
+            record = future.result()
+            built[futures[future]] = record
+            print(f"[{number}/{len(wanted)}] {record['status']:<24} {record['repo_id']}", flush=True)
+    records = [built[repo_id] for repo_id in wanted]
+
+    kept, dropped = [], list(excluded.values())
     for record in records:
         reason = drop_reason(record)
         if reason is None:
@@ -88,7 +164,8 @@ def main(argv: list[str] | None = None) -> None:
     write_json(DATA_DIR / "models.json", kept)
     write_json(DATA_DIR / "dropped.json", dropped)
 
-    print(f"\nLooked at {len(records)} repositories; kept {len(kept)} in {DATA_DIR / 'models.json'}")
+    print(f"\nLooked at {len(records) + len(excluded)} repositories ({len(excluded)} excluded by name); "
+          f"kept {len(kept)} in {DATA_DIR / 'models.json'}")
     print(f"Dropped {len(dropped)}, listed with reasons in {DATA_DIR / 'dropped.json'}:")
     for status, count in Counter(d["status"] for d in dropped).most_common():
         print(f"  {'ok but weights unavailable' if status == 'ok' else status}: {count}")

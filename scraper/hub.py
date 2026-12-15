@@ -16,8 +16,9 @@ from huggingface_hub.errors import (
     RemoteEntryNotFoundError,
 )
 
-ATTEMPTS = 4
+ATTEMPTS = 6
 BACKOFF_SECONDS = 2.0
+MAX_WAIT_SECONDS = 30.0
 
 
 def _chain(error: BaseException):
@@ -52,7 +53,7 @@ def with_retry(call, sleep=time.sleep):
         except Exception as error:
             if attempt == ATTEMPTS - 1 or not is_transient(error):
                 raise
-            sleep(BACKOFF_SECONDS * 2**attempt)
+            sleep(min(BACKOFF_SECONDS * 2**attempt, MAX_WAIT_SECONDS))
 
 
 def classify_error(error: BaseException) -> tuple[str, str]:
@@ -69,7 +70,9 @@ def classify_error(error: BaseException) -> tuple[str, str]:
             return "no_config", "repository has no config.json"
     if isinstance(error, EntryNotFoundError) and not isinstance(error, LocalEntryNotFoundError):
         return "no_config", "repository has no config.json"
-    return "error", f"{type(error).__name__}: {message}"
+    code = next((c for c in map(_status_code, _chain(error)) if c is not None), None)
+    where = f" (HTTP {code})" if code is not None else ""
+    return "error", f"{type(error).__name__}{where}: {message}"
 
 
 def raw_path(raw_dir: Path, repo_id: str) -> Path:
@@ -82,12 +85,16 @@ class Hub:
         self.token = token or False
         self.api = HfApi(token=self.token)
 
-    def top_models(self, limit: int) -> list:
-        return with_retry(
-            lambda: list(
-                self.api.list_models(pipeline_tag="text-generation", sort="downloads", limit=limit)
+    def org_models(self, org: str, pipeline_tags: tuple[str, ...]) -> list:
+        """Every repo whose author is `org` under any of the pipeline tags, each once."""
+        found = {}
+        for tag in pipeline_tags:
+            listed = with_retry(
+                lambda: list(self.api.list_models(author=org, pipeline_tag=tag, limit=None))
             )
-        )
+            for model in listed:
+                found.setdefault(model.id, model)
+        return list(found.values())
 
     def model_info(self, repo_id: str):
         return with_retry(

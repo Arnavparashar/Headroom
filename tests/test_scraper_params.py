@@ -96,7 +96,8 @@ def test_transient_errors_are_retried_then_raised():
     with pytest.raises(LocalEntryNotFoundError):
         with_retry(fail, sleep=waits.append)
     assert len(calls) == ATTEMPTS
-    assert waits == [2.0, 4.0, 8.0]
+    # 6 attempts, doubling from 2 s, never waiting longer than 30 s: five waits.
+    assert waits == [2.0, 4.0, 8.0, 16.0, 30.0]
 
 
 def test_other_errors_are_not_retried():

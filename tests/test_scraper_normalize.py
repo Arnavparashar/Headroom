@@ -363,3 +363,156 @@ def test_gemma2_and_bloom_stay_unsupported():
     for name in ("gemma2", "bloom"):
         with pytest.raises(UnsupportedArchitecture, match="not supported"):
             normalize({"model_type": name})
+
+
+# ------------------------------------------------------------------ Phase 9: LFM2, Nemotron-H legacy names
+# Paths are src/transformers/... in v5.27.1 (see the comments in scraper/normalize.py).
+
+def test_lfm2_names_attention_layers_by_full_attn_idxs_when_there_is_no_layer_types():
+    config = load("lfm2_1_2b")
+    assert "layer_types" not in config and config["full_attn_idxs"] == [2, 5, 8, 10, 12, 14]
+    fields, _ = normalize(config)   # configuration_lfm2.py:92-98
+    check(fields, text_model_type="lfm2", num_layers=16, num_kv_heads=8, head_dim=64, moe=None)
+    kinds = [layer["type"] for layer in fields["attention_layers"]]
+    assert [i for i, k in enumerate(kinds) if k == "full"] == config["full_attn_idxs"]
+    assert kinds.count("linear_or_recurrent") == 10   # the "conv" layers: a fixed conv state
+
+
+def test_lfm2_moe_reads_layer_types_and_has_three_matrix_experts_after_the_dense_layers():
+    config = load("lfm2_8b_a1b")
+    fields, _ = normalize(config)
+    check(fields, text_model_type="lfm2_moe", num_layers=24, num_kv_heads=8, head_dim=64)
+    assert [layer["type"] for layer in fields["attention_layers"]] == [
+        {"full_attention": "full", "conv": "linear_or_recurrent"}[t] for t in config["layer_types"]
+    ]
+    moe = fields["moe"]   # modeling_lfm2_moe.py:514-517 (dense below num_dense_layers) and 132-140
+    assert (moe["num_experts"], moe["experts_per_token"], moe["expert_intermediate_size"]) == (32, 4, 1792)
+    assert (moe["matrices_per_expert"], moe["expert_input_size"], moe["num_shared_experts"]) == (3, 2048, 0)
+    assert moe["dense_layer_indices"] == [0, 1] and moe["num_moe_layers"] == 22
+
+
+def test_lfm2_vl_wrapper_is_read_through_its_text_config():
+    fields, _ = normalize(load("lfm2_vl_1_6b"))
+    check(fields, text_model_type="lfm2", multimodal=True, num_layers=16, num_kv_heads=8)
+    assert [i for i, l in enumerate(fields["attention_layers"]) if l["type"] == "full"] == [2, 5, 8, 10, 12, 14]
+
+
+def test_lfm2_with_neither_layer_list_is_all_attention_as_the_transformers_default_is():
+    config = {k: v for k, v in load("lfm2_1_2b").items() if k != "full_attn_idxs"}
+    assert {l["type"] for l in normalize(config)[0]["attention_layers"]} == {"full"}
+
+
+def test_lfm2_moe_without_layer_types_and_bad_full_attn_idxs_are_not_guessed():
+    config = {k: v for k, v in load("lfm2_8b_a1b").items() if k != "layer_types"}
+    fields, warnings = normalize(config)
+    assert {l["type"] for l in fields["attention_layers"]} == {"unknown"} and "no layer_types" in warnings[0]
+    with pytest.raises(UnsupportedArchitecture, match="full_attn_idxs"):
+        normalize({**load("lfm2_1_2b"), "full_attn_idxs": [2, 99]})
+
+
+def test_nemotron_h_legacy_block_names_are_renamed_as_transformers_does():
+    config = load("nemotron3_ultra_550b")
+    assert set(config["layers_block_type"]) == {"mamba", "moe", "attention"}   # legacy words
+    fields, _ = normalize(config)
+    kinds = [layer["type"] for layer in fields["attention_layers"]]
+    assert (kinds.count("full"), kinds.count("linear_or_recurrent"), kinds.count("no_cache")) == (12, 48, 48)
+    renamed = {**config, "layers_block_type": [
+        {"mamba": "linear_attention", "attention": "full_attention"}.get(b, b) for b in config["layers_block_type"]
+    ]}
+    assert normalize(renamed)[0] == fields   # the new words give the identical record
+
+
+# ------------------------------------------------- Phase 9, Tier A: plain decoder LLM families
+
+def kinds(fields):
+    return [layer["type"] for layer in fields["attention_layers"]]
+
+
+def test_tier_a_fixtures_all_normalize_without_unknown_layers():
+    for name in ("granite_3_0_8b", "granitemoe_3b_a800m", "olmo_1b", "olmo2_32b", "olmo3_7b", "olmoe_1b_7b",
+                 "flex_olmo_bar_2x7b", "phi_2", "phi3_mini_4k", "phimoe_3_5", "qwen2_moe_a2_7b",
+                 "glm_4_9b_chat_hf", "glm4_9b_0414", "glm4_5_air", "deepseek_v2_lite", "falcon_7b",
+                 "falcon_40b", "smollm3_3b", "lfm3_1_7b"):
+        fields, _ = normalize(load(name))
+        assert "unknown" not in kinds(fields), name
+
+
+def test_moe_layouts_of_the_new_families():
+    # Every layer sparse, three matrices per expert, no shared expert: granitemoe, olmoe, flex_olmo, phimoe.
+    for name, experts, top, size, layers in [
+        ("granitemoe_3b_a800m", 40, 8, 512, 32), ("olmoe_1b_7b", 64, 8, 1024, 16),
+        ("flex_olmo_bar_2x7b", 2, 2, 11008, 32), ("phimoe_3_5", 16, 2, 6400, 32),
+    ]:
+        moe = normalize(load(name))[0]["moe"]
+        assert (moe["num_experts"], moe["experts_per_token"], moe["expert_intermediate_size"], moe["num_moe_layers"]) \
+            == (experts, top, size, layers), name
+        assert moe["num_shared_experts"] == 0 and moe["matrices_per_expert"] == 3
+    # qwen2_moe: all 24 layers sparse plus one shared expert of 5,632.
+    moe = normalize(load("qwen2_moe_a2_7b"))[0]["moe"]
+    assert (moe["num_experts"], moe["experts_per_token"], moe["num_moe_layers"]) == (60, 4, 24)
+    assert (moe["num_shared_experts"], moe["shared_expert_intermediate_size"]) == (1, 5632)
+    # glm4_moe: layer 0 dense (first_k_dense_replace 1), 45 sparse, shared = 1 x 1,408.
+    moe = normalize(load("glm4_5_air"))[0]["moe"]
+    assert (moe["num_experts"], moe["num_moe_layers"], moe["dense_layer_indices"]) == (128, 45, [0])
+    assert moe["shared_expert_intermediate_size"] == 1408
+    # deepseek_v2 (Lite): layer 0 dense, 26 sparse, 2 shared experts of 1,408 = 2,816.
+    moe = normalize(load("deepseek_v2_lite"))[0]["moe"]
+    assert (moe["num_experts"], moe["experts_per_token"], moe["num_moe_layers"]) == (64, 6, 26)
+    assert moe["shared_expert_intermediate_size"] == 2816 and moe["dense_layer_indices"] == [0]
+
+
+def test_derived_layer_rules_without_layer_types():
+    # olmo3: sliding unless (i + 1) % 4 == 0.
+    config = {k: v for k, v in load("olmo3_7b").items() if k != "layer_types"}
+    assert kinds(normalize(config)[0]) == (["sliding"] * 3 + ["full"]) * 8
+    # lfm3: full when i % 4 == 2, sliding when i % 4 == 0 and i > 0, else conv.
+    config = {k: v for k, v in load("lfm3_1_7b").items() if k != "layer_types"}
+    layers = kinds(normalize({**config, "num_hidden_layers": 8})[0])
+    assert layers == ["linear_or_recurrent", "linear_or_recurrent", "full", "linear_or_recurrent",
+                      "sliding", "linear_or_recurrent", "full", "linear_or_recurrent"]
+    # qwen2_moe: with the window on, even-index layers below max_window_layers slide.
+    config = {**load("qwen2_moe_a2_7b"), "use_sliding_window": True, "sliding_window": 100, "max_window_layers": 6}
+    layers = normalize(config)[0]["attention_layers"]
+    assert [i for i, l in enumerate(layers) if l["type"] == "sliding"] == [0, 2, 4]
+    assert layers[0] == sliding(100) and layers[1] == FULL and layers[6] == FULL
+    # smollm3: only no-RoPE layers (every 4th) slide, and only with use_sliding_window and a window.
+    config = {**load("smollm3_3b"), "use_sliding_window": True, "sliding_window": 50, "num_hidden_layers": 8}
+    config.pop("layer_types", None); config.pop("no_rope_layers", None)
+    layers = normalize(config)[0]["attention_layers"]
+    assert [i for i, l in enumerate(layers) if l["type"] == "sliding"] == [3, 7]
+
+
+def test_declared_sliding_layers_without_the_switch_are_not_guessed():
+    for name, key in [("smollm3_3b", "smollm3"), ("qwen2_moe_a2_7b", "qwen2_moe")]:
+        config = {**load(name), "use_sliding_window": False, "sliding_window": 64,
+                  "layer_types": ["sliding_attention"] + ["full_attention"] * (load(name)["num_hidden_layers"] - 1)}
+        assert normalize(config)[0]["attention_layers"][0]["type"] == "unknown", key
+
+
+def test_a_plain_family_with_a_window_key_is_refused_not_guessed():
+    # granite ignores sliding_window, but the transformers cache would build a sliding layer from
+    # the leftover attribute (configuration_utils.py:507-510, cache_utils.py:2234-2238).
+    fields, warnings = normalize({**load("granite_3_0_8b"), "sliding_window": 1024})
+    assert set(kinds(fields)) == {"unknown"} and "granite ignores" in warnings[0]
+    assert set(kinds(normalize({**load("granite_3_0_8b"), "sliding_window": None})[0])) == {"full"}
+
+
+def test_falcon_kv_heads():
+    config = load("falcon_7b")
+    check(normalize(config)[0], num_kv_heads=1, head_dim=64, num_layers=32)
+    # Without multi_query and without num_kv_heads every head has its own K and V.
+    check(normalize({**config, "multi_query": False})[0], num_kv_heads=71)
+    check(normalize({**config, "multi_query": False, "num_kv_heads": 8})[0], num_kv_heads=8)
+    check(normalize(load("falcon_40b"))[0], num_kv_heads=8, head_dim=64)
+    with pytest.raises(UnsupportedArchitecture, match="num_kv_heads"):
+        normalize({**config, "num_kv_heads": 0})
+
+
+def test_deepseek_v2_is_mla_without_an_indexer():
+    fields, _ = normalize(load("deepseek_v2_lite"))
+    assert set(kinds(fields)) == {"mla"} and fields["mla"] == {
+        "kv_lora_rank": 512, "qk_rope_head_dim": 64,
+        "index_head_dim": None, "index_topk": None, "index_keys": None,
+    }
+    with pytest.raises(UnsupportedArchitecture, match="num_experts_per_tok"):
+        normalize({k: v for k, v in load("deepseek_v2_lite").items() if k != "num_experts_per_tok"})

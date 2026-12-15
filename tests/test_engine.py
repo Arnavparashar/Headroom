@@ -615,3 +615,110 @@ def test_mtp_declared_but_not_stored_changes_nothing():
     kept = model_weight_bytes(model, FORMATS["BF16"], include_mtp=True)
     dropped = model_weight_bytes(model, FORMATS["BF16"], include_mtp=False)
     assert kept.value == dropped.value == 2_000_000 and kept.warnings == dropped.warnings == ()
+
+
+# ------------------------------------------------------------------ Phase 9: LFM2, Nemotron-H legacy names
+
+def test_lfm2_counts_only_the_attention_layers_and_keeps_the_fixed_state_warning():
+    # LFM2-1.2B: 16 layers, 6 attention (2, 5, 8, 10, 12, 14), 10 "conv" layers with a fixed state.
+    # head_dim = 2048 / 32 = 64, 8 KV heads: 2 x 8 x 64 = 1,024 per attention layer, x 6 = 6,144.
+    model = fixture_record("lfm2_1_2b")
+    elements = kv_elements(model, 1)
+    assert elements.value == 6 * 1_024 == 6_144
+    assert elements.exactness == APPROXIMATE and "fixed" in elements.warnings[0]
+    # 4,096 tokens: 6,144 x 4,096 = 25,165,824 elements, 2 bytes each at 16 bits = 48 MiB.
+    assert kv_bytes(kv_elements(model, 4_096), 1, 16).value == 6_144 * 4_096 * 2 == 50_331_648
+
+
+def test_lfm2_moe_and_lfm2_vl_have_the_same_six_attention_layers():
+    # LFM2-8B-A1B: layers 2, 6, 10, 14, 18, 21 are attention; 8 KV heads x 64 -> 6 x 1,024.
+    assert kv_elements(fixture_record("lfm2_8b_a1b"), 1).value == 6 * 1_024 == 6_144
+    # LFM2-VL-1.6B (text model lfm2): attention in 2, 5, 8, 10, 12, 14 -> 6 x 1,024.
+    assert kv_elements(fixture_record("lfm2_vl_1_6b"), 1).value == 6_144
+
+
+def test_nemotron_3_ultra_with_legacy_block_names():
+    # 108 layers: 12 attention x (2 x 2 KV heads x 128 = 512) = 6,144; 48 Mamba layers keep a
+    # fixed state (warning); the 48 MoE layers cache nothing.
+    result = kv_elements(fixture_record("nemotron3_ultra_550b"), 1)
+    assert result.value == 12 * 512 == 6_144
+    assert result.exactness == APPROXIMATE and len(result.warnings) == 1
+
+
+# ------------------------------------------------- Phase 9, Tier A: plain decoder LLM families
+# Every expected value is worked out by hand. K and V are two tensors, so a full-attention
+# layer holds 2 x KV heads x head_dim elements per token; a sliding layer holds that for at most
+# `window` tokens; MLA holds (kv_lora_rank + qk_rope_head_dim) with no factor of 2.
+
+def per_token(name):
+    return kv_elements(fixture_record(name), 1).value
+
+
+def test_granite_family_full_attention():
+    # granite-3.0-8b: 40 layers x (2 x 8 KV heads x 128) = 40 x 2,048 = 81,920 per token.
+    assert per_token("granite_3_0_8b") == 40 * 2_048 == 81_920
+    # 4,096 tokens at 16 bits: 81,920 x 4,096 x 2 bytes = 671,088,640.
+    assert kv_bytes(kv_elements(fixture_record("granite_3_0_8b"), 4_096), 1, 16).value == 671_088_640
+    # granite-3.0-3b-a800m (granitemoe): 32 x (2 x 8 x 64 = 1,024) = 32,768.
+    assert per_token("granitemoe_3b_a800m") == 32 * 1_024 == 32_768
+
+
+def test_olmo_family():
+    assert per_token("olmo_1b") == 16 * (2 * 16 * 128) == 65_536            # 16 layers, 16 KV heads
+    assert per_token("olmo2_32b") == 64 * (2 * 8 * 128) == 131_072          # 64 layers, 8 KV heads
+    assert per_token("olmoe_1b_7b") == 16 * (2 * 16 * 128) == 65_536        # 16 layers, 16 KV heads
+    assert per_token("flex_olmo_bar_2x7b") == 32 * (2 * 32 * 128) == 262_144
+
+
+def test_olmo3_sliding_and_full_layers():
+    # Olmo-3-7B: 32 layers, layers 3, 7, ... 31 are full (8), the other 24 slide over 4,096 tokens.
+    # Each layer is 2 x 32 KV heads x 128 = 8,192 per token.
+    model = fixture_record("olmo3_7b")
+    assert kv_elements(model, 1).value == 32 * 8_192 == 262_144
+    # 8,192 tokens: sliding 24 x 8,192 x 4,096 = 805,306,368; full 8 x 8,192 x 8,192 = 536,870,912.
+    assert kv_elements(model, 8_192).value == 805_306_368 + 536_870_912 == 1_342_177_280
+
+
+def test_phi_family():
+    assert per_token("phi_2") == 32 * (2 * 32 * 80) == 163_840              # head_dim 2,560 / 32 = 80
+    # Phi-3-mini-4k: sliding_window 2,047 on all 32 layers, 2 x 32 x 96 = 6,144 per layer.
+    # 4,096 tokens: min(4,096, 2,047) = 2,047 -> 32 x 6,144 x 2,047 = 402,456,576.
+    assert kv_elements(fixture_record("phi3_mini_4k"), 4_096).value == 32 * 6_144 * 2_047 == 402_456_576
+    # Phi-3.5-MoE: window 131,072 on 32 layers, 2 x 8 x 128 = 2,048 -> 65,536 per token below it.
+    assert per_token("phimoe_3_5") == 32 * 2_048 == 65_536
+
+
+def test_qwen2_moe_and_the_glm_family():
+    assert per_token("qwen2_moe_a2_7b") == 24 * (2 * 16 * 128) == 98_304     # use_sliding_window is false
+    assert per_token("glm_4_9b_chat_hf") == 40 * (2 * 2 * 128) == 20_480    # 2 KV heads
+    assert per_token("glm4_9b_0414") == 20_480
+    assert per_token("glm4_5_air") == 46 * (2 * 8 * 128) == 94_208          # 8 KV heads, 46 layers
+
+
+def test_deepseek_v2_lite_caches_the_latent():
+    # 27 layers x (kv_lora_rank 512 + qk_rope_head_dim 64) = 27 x 576 = 15,552 per token, no factor 2.
+    assert per_token("deepseek_v2_lite") == 27 * 576 == 15_552
+    # 4,096 tokens at 16 bits: 15,552 x 4,096 x 2 = 127,401,984 bytes.
+    assert kv_bytes(kv_elements(fixture_record("deepseek_v2_lite"), 4_096), 1, 16).value == 127_401_984
+
+
+def test_falcon_kv_heads_follow_multi_query_and_the_new_architecture():
+    # falcon-7b: multi_query -> 1 KV head, head_dim 4,544 / 71 = 64: 32 x (2 x 1 x 64) = 4,096.
+    assert per_token("falcon_7b") == 32 * 128 == 4_096
+    # falcon-40b: new_decoder_architecture with num_kv_heads 8, head_dim 8,192 / 128 = 64:
+    # 60 x (2 x 8 x 64 = 1,024) = 61,440.
+    assert per_token("falcon_40b") == 60 * 1_024 == 61_440
+
+
+def test_smollm3_is_full_attention_when_the_window_is_off():
+    assert per_token("smollm3_3b") == 36 * (2 * 4 * 128) == 36_864
+
+
+def test_lfm3_attention_sliding_and_conv_layers():
+    # LFM3-1.7B: 24 layers = 13 conv (fixed state, not counted), 6 full, 5 sliding over 256 tokens;
+    # each attention layer is 2 x 4 KV heads x 128 = 1,024 per token.
+    model = fixture_record("lfm3_1_7b")
+    result = kv_elements(model, 1_024)
+    # 1,024 tokens: full 6 x 1,024 x 1,024 = 6,291,456; sliding 5 x 1,024 x 256 = 1,310,720.
+    assert result.value == 6_291_456 + 1_310_720 == 7_602_176
+    assert result.exactness == APPROXIMATE and "fixed" in result.warnings[0]

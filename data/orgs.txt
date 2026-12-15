@@ -1,0 +1,20 @@
+# Hugging Face organisations the scraper lists in full (every text-generation and
+# image-text-to-text repo with author = the organisation), whatever its download rank.
+# One organisation id per line, case as on the Hub; blank lines and # comments are ignored.
+nvidia
+LiquidAI
+meta-llama
+Qwen
+google
+microsoft
+mistralai
+deepseek-ai
+openai
+zai-org
+moonshotai
+allenai
+HuggingFaceTB
+tiiuae
+ibm-granite
+CohereLabs
+MiniMaxAI

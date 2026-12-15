@@ -265,7 +265,7 @@ def test_weights_only_model_keeps_its_weights_and_says_why_the_cache_is_missing(
 
 
 @pytest.mark.parametrize("model,expected", [
-    (QWEN, "BF16"), (V32, "FP8"), ("openai-community/gpt2", "FP32"),
+    (QWEN, "BF16"), (V32, "FP8"), ("microsoft/DialoGPT-small", "FP16"),
     ("openai/gpt-oss-20b", "MXFP4"), (BARE, None),
 ])
 def test_native_format(client, model, expected):
