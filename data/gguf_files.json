@@ -9222,58 +9222,6 @@
   ]
  },
  {
-  "repo_id": "nvidia/MiniMax-M3-DSpark",
-  "gguf_repo": "Anbeeld/MiniMax-M3-DSpark-GGUF",
-  "selected_by": "most downloaded",
-  "gguf_parameters": 2065454592,
-  "parameter_ratio": 0.6269,
-  "retrieved": "2026-12-15",
-  "files": [
-   {
-    "quant": "q2_k",
-    "file": "MiniMax-M3-DSpark-Q2_K.gguf",
-    "bytes": 756472896,
-    "shards": 1
-   },
-   {
-    "quant": "q3_k_m",
-    "file": "MiniMax-M3-DSpark-Q3_K_M.gguf",
-    "bytes": 982850112,
-    "shards": 1
-   },
-   {
-    "quant": "q4_k_m",
-    "file": "MiniMax-M3-DSpark-Q4_K_M.gguf",
-    "bytes": 1212526656,
-    "shards": 1
-   },
-   {
-    "quant": "q5_k_m",
-    "file": "MiniMax-M3-DSpark-Q5_K_M.gguf",
-    "bytes": 1450250304,
-    "shards": 1
-   },
-   {
-    "quant": "q6_k",
-    "file": "MiniMax-M3-DSpark-Q6_K.gguf",
-    "bytes": 1702831680,
-    "shards": 1
-   },
-   {
-    "quant": "q8_0",
-    "file": "MiniMax-M3-DSpark-Q8_0.gguf",
-    "bytes": 2203037760,
-    "shards": 1
-   },
-   {
-    "quant": "bf16",
-    "file": "MiniMax-M3-DSpark-bf16.gguf",
-    "bytes": 4139319360,
-    "shards": 1
-   }
-  ]
- },
- {
   "repo_id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Base-BF16",
   "gguf_repo": "mradermacher/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Base-BF16-GGUF",
   "selected_by": "most downloaded",
@@ -11414,106 +11362,6 @@
   ]
  },
  {
-  "repo_id": "LiquidAI/LFM2.5-1.2B-Instruct-DSpark",
-  "gguf_repo": "LiquidAI/LFM2.5-1.2B-Instruct-DSpark-GGUF",
-  "selected_by": "lab",
-  "gguf_parameters": 295725953,
-  "parameter_ratio": 1.0,
-  "retrieved": "2026-12-15",
-  "files": [
-   {
-    "quant": "q4_k_m",
-    "file": "LFM2.5-1.2B-Instruct-DSpark-Q4_K_M.gguf",
-    "bytes": 175848992,
-    "shards": 1
-   },
-   {
-    "quant": "q8_0",
-    "file": "LFM2.5-1.2B-Instruct-DSpark-Q8_0.gguf",
-    "bytes": 316669472,
-    "shards": 1
-   },
-   {
-    "quant": "f16",
-    "file": "LFM2.5-1.2B-Instruct-DSpark-F16.gguf",
-    "bytes": 593886752,
-    "shards": 1
-   }
-  ]
- },
- {
-  "repo_id": "LiquidAI/LFM2.5-8B-A1B-DSpark",
-  "gguf_repo": "LiquidAI/LFM2.5-8B-A1B-DSpark-GGUF",
-  "selected_by": "lab",
-  "gguf_parameters": 327707521,
-  "parameter_ratio": 1.0,
-  "retrieved": "2026-12-15",
-  "files": [
-   {
-    "quant": "q4_k_m",
-    "file": "LFM2.5-8B-A1B-DSpark-Q4_K_M.gguf",
-    "bytes": 199679840,
-    "shards": 1
-   },
-   {
-    "quant": "q8_0",
-    "file": "LFM2.5-8B-A1B-DSpark-Q8_0.gguf",
-    "bytes": 356491104,
-    "shards": 1
-   },
-   {
-    "quant": "f16",
-    "file": "LFM2.5-8B-A1B-DSpark-F16.gguf",
-    "bytes": 663691104,
-    "shards": 1
-   }
-  ]
- },
- {
-  "repo_id": "LiquidAI/LFM2.5-2.6B-DSpark",
-  "gguf_repo": "LiquidAI/LFM2.5-2.6B-DSpark-GGUF",
-  "selected_by": "lab",
-  "gguf_parameters": 327707521,
-  "parameter_ratio": 1.0,
-  "retrieved": "2026-12-15",
-  "files": [
-   {
-    "quant": "q4_k_m",
-    "file": "LFM2.5-2.6B-DSpark-Q4_K_M.gguf",
-    "bytes": 199680512,
-    "shards": 1
-   },
-   {
-    "quant": "q8_0",
-    "file": "LFM2.5-2.6B-DSpark-Q8_0.gguf",
-    "bytes": 356491776,
-    "shards": 1
-   },
-   {
-    "quant": "f16",
-    "file": "LFM2.5-2.6B-DSpark-F16.gguf",
-    "bytes": 663691776,
-    "shards": 1
-   }
-  ]
- },
- {
-  "repo_id": "LiquidAI/LFM2.5-24B-A2B-DSpark",
-  "gguf_repo": "LiquidAI/LFM2.5-24B-A2B-DSpark-GGUF",
-  "selected_by": "lab",
-  "gguf_parameters": 327707521,
-  "parameter_ratio": 1.0,
-  "retrieved": "2026-12-15",
-  "files": [
-   {
-    "quant": "f16",
-    "file": "LFM2.5-24B-A2B-DSpark-F16.gguf",
-    "bytes": 663691296,
-    "shards": 1
-   }
-  ]
- },
- {
   "repo_id": "LiquidAI/d1-2B",
   "gguf_repo": "LiquidAI/d1-2B-GGUF",
   "selected_by": "lab",
@@ -11997,22 +11845,6 @@
     "quant": "f16",
     "file": "LFM2.5-VL-450M-Extract-F16.gguf",
     "bytes": 711486464,
-    "shards": 1
-   }
-  ]
- },
- {
-  "repo_id": "LiquidAI/LFM2.5-VL-3B-DSpark",
-  "gguf_repo": "LiquidAI/LFM2.5-VL-3B-DSpark-GGUF",
-  "selected_by": "lab",
-  "gguf_parameters": 279468801,
-  "parameter_ratio": 1.0,
-  "retrieved": "2026-12-15",
-  "files": [
-   {
-    "quant": "f16",
-    "file": "LFM2.5-VL-3B-DSpark-F16.gguf",
-    "bytes": 567205280,
     "shards": 1
    }
   ]

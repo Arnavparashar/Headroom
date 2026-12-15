@@ -151,6 +151,10 @@ def find_text_config(config: dict) -> tuple[dict, str | None, bool]:
 def normalize(config: dict) -> tuple[dict, list[str]]:
     """Return (normalized fields, warnings). Raises UnsupportedArchitecture."""
     text, model_type, multimodal = find_text_config(config)
+    if any("TwoTower" in str(name) for name in config.get("architectures") or ()):
+        # NemotronHTwoTowerForCausalLM: the checkpoint holds a context tower and a denoiser tower
+        # under one tower's config; neither the cache nor the parameters read per step are modelled.
+        raise UnsupportedArchitecture("two-tower architecture (context and denoiser towers) is not modelled")
     if model_type not in DEFAULTS:
         raise UnsupportedArchitecture(f"model_type {model_type!r} is not supported")
 

@@ -114,21 +114,22 @@ A plain family whose `config.json` sets `sliding_window` or
 transformers would still build a sliding cache from the leftover attribute, so
 the layers are marked unknown and the KV figure is unavailable.
 
-**Coverage of the 2026-12-15 scrape** (it changes whenever the scraper is rerun): 1,047 models
-(Qwen 297, nvidia 176, allenai 112, ibm-granite 97, LiquidAI 67, microsoft 65, deepseek-ai 58,
-zai-org 40, HuggingFaceTB 32, tiiuae 17, meta-llama 13, mistralai 13, google 8, openai 4,
+**Coverage of the 2026-12-15 scrape** (it changes whenever the scraper is rerun): 1,036 models
+(Qwen 297, nvidia 170, allenai 112, ibm-granite 97, microsoft 65, LiquidAI 62, deepseek-ai 58,
+tiiuae 54, zai-org 40, HuggingFaceTB 32, meta-llama 13, mistralai 13, google 8, openai 4,
 moonshotai 3, MiniMaxAI 3, and one to two each from openai-community, 01-ai, upstage and sarvamai
-through `data/include.txt`). 1,354 repositories are dropped: 313 unsupported architecture (92 model
+through `data/include.txt`). 1,365 repositories are dropped: 314 unsupported architecture (93 model
 types, the largest being `qwen` 20, `nemotron_labs_sigma` 14 and `glm4v` 8), 416 gated,
-352 with no usable weights (for example no safetensors metadata, or an unverified quantization),
-188 without a `config.json` and 85 excluded by name.
+344 with no usable weights (for example no safetensors metadata, or an unverified quantization),
+182 without a `config.json` and 109 excluded by name.
 Every dropped repository and its reason is in `data/dropped.json`.
 
 **Excluded by name.** `scraper/exclude.py` drops repositories that are not text
 LLMs to size, before any network call, and `data/dropped.json` lists them with
 status `excluded` and the reason: the Dayhoff protein language models
 (`microsoft/Dayhoff-*`), `microsoft/chatbench-distilgpt2`, and the
-speculative-decoding draft heads (`nvidia/*-Eagle3`, `nvidia/*-Draft`). The
+speculative-decoding draft models (`nvidia/*-Eagle3`, `nvidia/*-Draft`, and any
+organisation's `*-DFlash` and `*-DSpark`). The
 `nvidia/Eagle2-*` vision-language models are kept.
 
 DeepSeek V4 is understood (weights, MoE) but its compressed attention (CSA and
@@ -276,9 +277,9 @@ prediction.
 - Input embedding: a decode step reads one row of it but all of `lm_head`, so with untied
   embeddings the input embedding table is left out of the active parameters (it stays in the
   weight memory). With tied embeddings the one matrix is counted once, as the output layer.
-  `input_embedding_params` is measured from the safetensors headers (0 when tied); the 24
-  repositories where no single input embedding tensor can be identified (draft heads and
-  the two-tower Nemotron) keep it in the count, are marked approximate and say so. For an
+  `input_embedding_params` is measured from the safetensors headers (0 when tied); the 13
+  repositories where no single input embedding tensor can be identified (the
+  DeepSeek ESFT adapters and an MTP-only Nemotron checkpoint) keep it in the count, are marked approximate and say so. For an
   MXFP4 checkpoint it is skipped at its stored precision (BF16), the inactive experts at
   MXFP4. Position embeddings (GPT-2's `wpe`, OPT's) are not separated. 
   `python -m scraper --rebuild all` re-measures every record.
@@ -291,9 +292,8 @@ prediction.
   more than 15%" warning compares with that figure first and with the `A3B` in the name only if
   the card states none. Cards round: Qwen3-Next's "3B activated" against our 3.56B (its lm_head
   alone is 0.31B) and LFM2.5-24B-A2B's "2B" against 2.45B, which is the figure on its MLX
-  conversion's card, still warn and quote the card. The two-tower `Nemotron-Labs-TwoTower`
-  has no active count: its checkpoint holds two towers and the card does not say which runs
-  per step.
+  conversion's card, still warn and quote the card. `Nemotron-Labs-TwoTower` (two towers
+  under one tower's config) is unsupported.
 - Vision-language models: the vision encoder and the projector into the language model stay
   in the weight memory (servers load them) but are left out of the active parameters,
   because they run only while an image is read, not in a decode step. `vision_params` is

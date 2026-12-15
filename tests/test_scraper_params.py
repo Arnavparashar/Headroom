@@ -8,7 +8,7 @@ import pytest
 from huggingface_hub.errors import LocalEntryNotFoundError
 
 from scraper.hub import ATTEMPTS, classify_error, with_retry
-from scraper.normalize import normalize
+from scraper.normalize import UnsupportedArchitecture, normalize
 from scraper.build import _drop_unloaded
 from scraper.params import active_params, name_check, quantization_info, unloaded_tensors
 
@@ -566,7 +566,7 @@ def test_stated_figures_are_in_the_records_and_resolve_the_lfm2_warnings():
     assert not any("differ by more" in w for w in models["LiquidAI/LFM2.5-24B-A2B-MLX-bf16"]["warnings"])
 
 
-def test_two_tower_models_get_no_active_count():
-    from scraper.params import active_params_blocker
-    assert "two-tower" in active_params_blocker("nemotron_h", {}, ["NemotronHTwoTowerForCausalLM"])
-    assert active_params_blocker("nemotron_h", {}, ["NemotronHForCausalLM"]) is None
+def test_two_tower_models_are_unsupported():
+    config = {"model_type": "nemotron_h", "architectures": ["NemotronHTwoTowerForCausalLM"]}
+    with pytest.raises(UnsupportedArchitecture, match="two-tower"):
+        normalize(config)

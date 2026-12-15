@@ -200,7 +200,7 @@ def input_embedding_excluded(
     return count, dtype, None
 
 
-def active_params_blocker(model_type: str | None, text: dict, architectures: tuple | list = ()) -> str | None:
+def active_params_blocker(model_type: str | None, text: dict) -> str | None:
     """Why the active-parameter estimate cannot be made for this config, or None.
 
     Gemma 4 per-layer input embeddings are a lookup table of
@@ -210,10 +210,6 @@ def active_params_blocker(model_type: str | None, text: dict, architectures: tup
     """
     if model_type == "gemma4_text" and (text.get("hidden_size_per_layer_input") or 0) > 0:
         return "per-layer input embeddings are a lookup table that is not read in full; not modelled"
-    if any("TwoTower" in a for a in architectures):
-        # The checkpoint holds two towers (context and denoiser) under one tower's config; the
-        # model card gives "~3B per tower" and does not say which runs per decode step.
-        return "two-tower architecture: which tower runs in a decode step is not modelled"
     return None
 
 

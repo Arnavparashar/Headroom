@@ -21,11 +21,6 @@
    "card": "LiquidAI/LFM2.5-24B-A2B",
    "as_written": "24B (2B active)"
   },
-  "LiquidAI/LFM2.5-24B-A2B-DSpark": {
-   "billions": 0.3277,
-   "card": "LiquidAI/LFM2.5-24B-A2B-DSpark",
-   "as_written": "Draft parameters: 327.7M"
-  },
   "LiquidAI/LFM2.5-8B-A1B": {
    "billions": 1.5,
    "card": "LiquidAI/LFM2.5-8B-A1B",
@@ -40,11 +35,6 @@
    "billions": 1.5,
    "card": "LiquidAI/LFM2.5-8B-A1B",
    "as_written": "Active parameters: 1.5B"
-  },
-  "LiquidAI/LFM2.5-8B-A1B-DSpark": {
-   "billions": 0.3277,
-   "card": "LiquidAI/LFM2.5-8B-A1B-DSpark",
-   "as_written": "Draft parameters: 327.7M"
   },
   "LiquidAI/LFM2-8B-A1B": {
    "billions": 1.5,
@@ -80,11 +70,6 @@
    "billions": 3.0,
    "card": "Qwen/Qwen3-Next-80B-A3B-Thinking-FP8",
    "as_written": "80B in total and 3B activated"
-  },
-  "nvidia/Muse-Spark-Open-816B-A42B-DFlash2": {
-   "billions": 4.38,
-   "card": "nvidia/Muse-Spark-Open-816B-A42B-DFlash2",
-   "as_written": "Active Parameters: 4.38B (dense, no expert routing)"
   }
  }
 }

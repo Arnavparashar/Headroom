@@ -81,8 +81,7 @@ def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, r
         record["input_embedding_params"],
     )
     if active is not None and record["status"] == "ok":
-        blocked = active_params_blocker(
-            record["text_model_type"], find_text_config(config)[0], config.get("architectures") or ())
+        blocked = active_params_blocker(record["text_model_type"], find_text_config(config)[0])
         if blocked:
             active, estimated, reason = None, False, blocked
     record["active_params"] = active

@@ -15,6 +15,8 @@ RULES = (
      "EAGLE-3 speculative-decoding draft head, not a standalone LLM"),
     (re.compile(r"^nvidia/.+-Draft$"),
      "speculative-decoding draft model, not a standalone LLM"),
+    (re.compile(r"^[^/]+/.+-(DFlash\d*|DSpark)(-[\w-]+)?$"),
+     "DFlash/DSpark speculative-decoding draft model, not a standalone LLM"),
 )
 
 

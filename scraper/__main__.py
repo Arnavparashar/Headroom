@@ -167,6 +167,13 @@ def rebuild(hub, selectors: set[str], workers: int, refresh: bool) -> None:
     in place. A rebuilt record that is no longer usable moves to data/dropped.json."""
     kept = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
     dropped = json.loads((DATA_DIR / "dropped.json").read_text(encoding="utf-8"))
+    # Repositories that a name rule now excludes leave both lists for an "excluded" entry.
+    named = {e["repo_id"]: exclusion_reason(e["repo_id"]) for e in [*kept, *dropped]}
+    named = {repo: reason for repo, reason in named.items() if reason}
+    moved = [excluded_record(e["repo_id"], e["downloads"], named[e["repo_id"]])
+             for e in [*kept, *dropped] if e["repo_id"] in named and e.get("status") != "excluded"]
+    dropped = [e for e in dropped if e["repo_id"] not in named or e["status"] == "excluded"] + moved
+    kept = [r for r in kept if r["repo_id"] not in named]
     chosen = {r["repo_id"]: r["downloads"] for r in kept
               if "all" in selectors or r["repo_id"] in selectors or r["model_type"] in selectors
               or r["text_model_type"] in selectors or ("multimodal" in selectors and r["multimodal"])}

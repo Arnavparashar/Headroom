@@ -104,6 +104,11 @@ def test_the_shipped_org_list_starts_with_the_two_requested():
     ("nvidia/Qwen3-235B-A22B-Eagle3", True),
     ("nvidia/gpt-oss-120b-Eagle3-long-context", True),    # suffixed EAGLE-3 variant
     ("nvidia/Llama-3.2-1B-Qwen3.8-27B-Draft", True),
+    ("LiquidAI/LFM2.5-8B-A1B-DSpark", True),             # DFlash/DSpark drafts, any organisation
+    ("nvidia/Muse-Spark-Open-816B-A42B-DFlash2", True),
+    ("deepseek-ai/DeepSeek-V4-Pro-DSpark", True),
+    ("LiquidAI/LFM2.5-24B-A2B-DSpark-GGUF", True),
+    ("nvidia/Kimi-K2.6-DFlash", True),
     ("nvidia/Eagle2-9B", False),                          # a vision-language model, not a draft head
     ("microsoft/phi-2", False),
     ("meta-llama/Llama-3.1-8B-Instruct", False),
