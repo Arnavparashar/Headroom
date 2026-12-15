@@ -119,14 +119,20 @@ class Hub:
             for name, info in file.tensors.items()
         }
 
-    def mtp_params(self, repo_id: str, num_layers: int) -> int | None:
-        """Parameters stored in layers past num_hidden_layers, from safetensors headers.
+    def mtp_params(self, repo_id: str, num_layers: int) -> int:
+        """Parameters stored in layers past num_hidden_layers, or under an `mtp.` prefix.
 
-        Only valid for unpacked checkpoints. Returns None if no such layer is found.
+        From safetensors headers. Only valid for unpacked checkpoints. Returns 0 when the
+        headers were read and hold no such tensor (a config can declare MTP layers whose
+        weights were never uploaded); raises if they cannot be read. The prefix form is how Qwen3.5, Nemotron-H and DeepSeek
+        V4 store their MTP layers; DeepSeek V3, GLM-4.7 and GLM-5 use layer indices.
         """
         layer = re.compile(r"^(?:model\.)?layers\.(\d+)\.")
+        prefixed = re.compile(r"(^|\.)mtp\.")
 
         def is_extra(name: str) -> bool:
+            if prefixed.search(name):
+                return True
             match = layer.match(name)
             return bool(match) and int(match.group(1)) >= num_layers
 
@@ -146,4 +152,4 @@ class Hub:
                 lambda: self.api.parse_safetensors_file_metadata(repo_id, filename)
             )
             total += sum(math.prod(t.shape) for n, t in header.tensors.items() if is_extra(n))
-        return total or None
+        return total

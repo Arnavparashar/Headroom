@@ -106,7 +106,7 @@ def test_deepseek_v3_mla_and_moe():
     check(fields, num_layers=61, num_kv_heads=128, attention_layers=[MLA] * 61,
           num_nextn_predict_layers=1,
           mla={"kv_lora_rank": 512, "qk_rope_head_dim": 64, "index_head_dim": None,
-               "index_topk": None})
+               "index_topk": None, "index_keys": None})
     moe = fields["moe"]
     assert moe["dense_layer_indices"] == [0, 1, 2]
     assert moe["num_moe_layers"] == 58
@@ -117,7 +117,7 @@ def test_deepseek_v32_records_the_indexer_cache():
     fields, _ = normalize(load("deepseek_v3.2"))
     check(fields, attention_layers=[MLA] * 61,
           mla={"kv_lora_rank": 512, "qk_rope_head_dim": 64, "index_head_dim": 128,
-               "index_topk": 2048})
+               "index_topk": 2048, "index_keys": "fp8_scaled"})
 
 
 def test_use_sliding_window_false_means_full_attention():
@@ -198,3 +198,168 @@ def test_synthetic_unknown_layer_type_is_flagged():
 def test_synthetic_unrecognized_configs_fail_loudly(config):
     with pytest.raises(UnsupportedArchitecture):
         normalize(config)
+
+
+# ------------------------------------------------------------------ Phase 7 families
+# Per-layer rules are read from transformers 5.27.1; the comments in scraper/normalize.py
+# cite the files and lines.
+
+NO_CACHE = {"type": "no_cache"}
+
+
+def test_qwen3_5_is_three_linear_layers_then_one_full():
+    fields, warnings = normalize(load("qwen3_5_27b"))
+    check(fields, text_model_type="qwen3_5_text", multimodal=True, num_layers=64,
+          num_attention_heads=24, num_kv_heads=4, head_dim=256, num_nextn_predict_layers=1,
+          moe=None, mla=None)
+    kinds = [layer["type"] for layer in fields["attention_layers"]]
+    assert kinds == (["linear_or_recurrent"] * 3 + ["full"]) * 16
+    assert warnings == []
+
+
+def test_qwen3_5_without_layer_types_derives_them_from_the_interval():
+    config = load("qwen3_5_27b")
+    declared = normalize(config)[0]["attention_layers"]
+    del config["text_config"]["layer_types"]
+    fields, warnings = normalize(config)           # full_attention_interval = 4 is in the config
+    assert fields["attention_layers"] == declared and warnings == []
+    del config["text_config"]["full_attention_interval"]
+    fields, warnings = normalize(config)           # now the transformers default (4) is used, and said
+    assert fields["attention_layers"] == declared
+    assert "full_attention_interval=4" in warnings[0]
+
+
+def test_qwen3_5_moe_has_a_shared_expert_in_every_layer():
+    fields, _ = normalize(load("qwen3_5_35b_a3b"))
+    check(fields, text_model_type="qwen3_5_moe_text", num_layers=40, num_kv_heads=2, head_dim=256)
+    assert [layer["type"] for layer in fields["attention_layers"]].count("full") == 10
+    moe = fields["moe"]
+    assert (moe["num_experts"], moe["experts_per_token"], moe["num_moe_layers"]) == (256, 8, 40)
+    assert (moe["num_shared_experts"], moe["shared_expert_intermediate_size"]) == (1, 512)
+    assert moe["dense_layer_indices"] == []
+
+
+def test_gemma4_26b_a4b_full_layers_have_their_own_head_shape():
+    fields, _ = normalize(load("gemma4_26b_a4b"))
+    check(fields, text_model_type="gemma4_text", num_layers=30, num_attention_heads=16,
+          num_kv_heads=8, head_dim=256)
+    layers = fields["attention_layers"]
+    assert [i for i, layer in enumerate(layers) if layer["type"] == "full"] == [5, 11, 17, 23, 29]
+    assert all(layer == {"type": "sliding", "window_size": 1024} for layer in layers if layer["type"] == "sliding")
+    assert all(layer == {"type": "full", "head_dim": 512, "num_kv_heads": 2}
+               for layer in layers if layer["type"] == "full")
+    moe = fields["moe"]
+    assert (moe["num_experts"], moe["experts_per_token"], moe["expert_intermediate_size"]) == (128, 8, 704)
+    assert (moe["shared_expert_intermediate_size"], moe["num_moe_layers"]) == (2112, 30)
+
+
+def test_gemma4_dense_without_global_kv_override_keeps_the_model_head_count():
+    # attention_k_eq_v is false in E2B, so num_global_key_value_heads is not applied.
+    fields, _ = normalize(load("gemma4_e2b"))
+    fulls = [layer for layer in fields["attention_layers"] if layer["type"] == "full"]
+    assert fulls and all(layer == {"type": "full", "head_dim": 512} for layer in fulls)
+    assert fields["moe"] is None
+
+
+def test_gemma4_layers_that_reuse_kv_hold_none():
+    fields, _ = normalize(load("gemma4_e2b"))
+    layers = fields["attention_layers"]
+    # 35 layers, num_kv_shared_layers = 20: layers 15..34 reuse an earlier layer's cache.
+    assert [layer["type"] for layer in layers[15:]] == ["no_cache"] * 20
+    assert [layer["type"] for layer in layers[:15]].count("sliding") == 12
+    assert [layer["type"] for layer in layers[:15]].count("full") == 3
+
+
+def test_gemma4_refuses_what_it_cannot_read():
+    config = load("gemma4_26b_a4b")
+    config["text_config"]["use_bidirectional_attention"] = "all"
+    with pytest.raises(UnsupportedArchitecture, match="bidirectional"):
+        normalize(config)
+    config = load("gemma4_26b_a4b")
+    config["text_config"]["per_layer_config"] = {"0": {"head_dim": 1}}
+    with pytest.raises(UnsupportedArchitecture, match="per_layer_config"):
+        normalize(config)
+
+
+def test_glm4_moe_lite_is_mla_with_a_dense_first_layer():
+    fields, _ = normalize(load("glm4_7_flash"))
+    check(fields, text_model_type="glm4_moe_lite", num_layers=47, head_dim=64,
+          attention_layers=[MLA] * 47, num_nextn_predict_layers=1,
+          mla={"kv_lora_rank": 512, "qk_rope_head_dim": 64, "index_head_dim": None,
+               "index_topk": None, "index_keys": None})
+    moe = fields["moe"]
+    assert moe["dense_layer_indices"] == [0] and moe["num_moe_layers"] == 46
+    assert (moe["num_experts"], moe["experts_per_token"], moe["shared_expert_intermediate_size"]) == (64, 4, 1536)
+
+
+def test_glm4_moe_lite_refuses_a_dense_prefix_that_transformers_would_ignore():
+    config = load("glm4_7_flash")
+    config["first_k_dense_replace"] = 3
+    with pytest.raises(UnsupportedArchitecture, match="first_k_dense_replace"):
+        normalize(config)
+
+
+def test_glm_moe_dsa_without_indexer_types_runs_the_indexer_in_every_layer():
+    fields, _ = normalize(load("glm5"))
+    check(fields, text_model_type="glm_moe_dsa", num_layers=78,
+          attention_layers=[{"type": "mla", "has_indexer": True}] * 78,
+          mla={"kv_lora_rank": 512, "qk_rope_head_dim": 64, "index_head_dim": 128,
+               "index_topk": 2048, "index_keys": "kv_precision"})
+    assert fields["moe"]["dense_layer_indices"] == [0, 1, 2]
+
+
+def test_glm_moe_dsa_shared_layers_have_no_indexer():
+    fields, _ = normalize(load("glm5_2"))
+    flags = [layer["has_indexer"] for layer in fields["attention_layers"]]
+    assert sum(flags) == 21 and len(flags) == 78
+    assert [i for i, flag in enumerate(flags) if flag][:5] == [0, 1, 2, 6, 10]
+    assert all(layer["type"] == "mla" for layer in fields["attention_layers"])
+
+
+def test_glm_moe_dsa_derives_indexer_types_from_frequency_and_offset():
+    config = load("glm5_2")
+    explicit = config.pop("indexer_types")
+    fields, _ = normalize(config)   # index_topk_freq 4 and index_skip_topk_offset 3 in the config
+    assert [layer["has_indexer"] for layer in fields["attention_layers"]] == [m == "full" for m in explicit]
+
+
+def test_nemotron_h_only_attention_layers_cache_and_mamba_keeps_a_state():
+    fields, _ = normalize(load("nemotron3_super_120b"))
+    check(fields, text_model_type="nemotron_h", num_layers=88, num_kv_heads=2, head_dim=128,
+          num_nextn_predict_layers=1)
+    kinds = [layer["type"] for layer in fields["attention_layers"]]
+    assert (kinds.count("full"), kinds.count("linear_or_recurrent"), kinds.count("no_cache")) == (8, 40, 40)
+    pattern = load("nemotron3_super_120b")["hybrid_override_pattern"]
+    assert kinds == [{"*": "full", "M": "linear_or_recurrent", "E": "no_cache"}[c] for c in pattern]
+
+
+def test_nemotron_h_experts_have_two_matrices_and_a_latent_input():
+    moe = normalize(load("nemotron3_super_120b"))[0]["moe"]
+    assert (moe["num_experts"], moe["experts_per_token"], moe["expert_intermediate_size"]) == (512, 22, 2688)
+    assert (moe["matrices_per_expert"], moe["expert_input_size"]) == (2, 1024)   # moe_latent_size
+    assert moe["num_moe_layers"] == 40 and moe["shared_expert_intermediate_size"] == 5376
+    nano = normalize(load("nemotron3_nano_30b"))[0]["moe"]
+    assert (nano["matrices_per_expert"], nano["expert_input_size"]) == (2, 2688)   # hidden_size
+
+
+def test_nemotron_h_without_a_layer_list_is_refused_not_defaulted():
+    config = load("nemotron3_nano_30b")
+    del config["hybrid_override_pattern"]
+    with pytest.raises(UnsupportedArchitecture, match="hybrid_override_pattern"):
+        normalize(config)
+
+
+def test_deepseek_v4_is_understood_but_its_cache_is_not_modelled():
+    fields, warnings = normalize(load("deepseek_v4_flash"))
+    check(fields, text_model_type="deepseek_v4", num_layers=43, num_kv_heads=1, head_dim=512,
+          num_nextn_predict_layers=1, mla=None)
+    assert {layer["type"] for layer in fields["attention_layers"]} == {"unknown"}
+    assert "not modelled" in fields["attention_layers"][0]["reason"]
+    assert fields["moe"]["num_moe_layers"] == 43 and fields["moe"]["num_shared_experts"] == 1
+    assert any("not modelled" in w for w in warnings)
+
+
+def test_gemma2_and_bloom_stay_unsupported():
+    for name in ("gemma2", "bloom"):
+        with pytest.raises(UnsupportedArchitecture, match="not supported"):
+            normalize({"model_type": name})

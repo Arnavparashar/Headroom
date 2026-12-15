@@ -28,8 +28,14 @@ Refresh the model data (the app reads it at startup, so restart it afterwards):
 .\.venv\Scripts\python.exe -m scraper --top-n 100 --include deepseek-ai/DeepSeek-V3
 ```
 
-`--top-n` (required) takes the most-downloaded text-generation models.
-`--include` adds repositories; quote a list, because PowerShell splits on
+`--top-n` (required) looks at the N most-downloaded text-generation models, then
+filters them: only models the calculator can use are kept in `data/models.json`
+(status `ok` with a reliable parameter count), so **fewer than N end up in the
+list**. Every other repository is written to `data/dropped.json` with its status
+and the reason: no `config.json` (GGUF-only repositories), an unsupported
+architecture, a gated repository, no safetensors metadata, or a parameter count
+that cannot be trusted (NVFP4, MLX and packed FP4 checkpoints). The run summary
+prints the counts. `--include` adds repositories; quote a list, because PowerShell splits on
 commas: `--include "org/a,org/b"`. `--refresh` re-downloads configs that are
 already cached in `data/raw/`.
 
@@ -56,7 +62,7 @@ A `HF_TOKEN` environment variable, if set, takes precedence over the file.
 
 | Data | Source | File |
 |---|---|---|
-| Model list, parameter counts, dtypes, tensor names | Hugging Face Hub API and safetensors headers | `data/models.json` |
+| Model list, parameter counts, dtypes, tensor names | Hugging Face Hub API and safetensors headers | `data/models.json` (usable models), `data/dropped.json` (the rest, with reasons) |
 | Architecture | each repository's `config.json`; missing fields come from transformers 5.27.1 defaults, with a warning and URL | `data/models.json` |
 | GPU memory and bandwidth | vendor spec pages and datasheets, one `source_url` per entry | `data/gpus.json` |
 | Native and extended context where the config is silent | model cards at pinned revisions | `data/context_limits.json` |
@@ -66,10 +72,24 @@ maintained by hand**: each entry needs a `source_url` that states the figure,
 and `tests/test_gpus_schema.py` checks the GPU table's shape.
 
 Model types with layer rules: `llama`, `mistral`, `mixtral`, `qwen2`, `qwen3`,
-`qwen3_moe`, `qwen3_next`, `gemma3_text`, `llama4_text`, `gpt_oss`,
-`deepseek_v3`, `deepseek_v32`, `jamba`, `opt`, `gpt2`. Anything else is listed
-as unsupported. GGUF-only repositories have no `config.json` and are listed as
-such.
+`qwen3_moe`, `qwen3_next`, `qwen3_5_text`, `qwen3_5_moe_text`, `gemma3_text`,
+`gemma4_text`, `llama4_text`, `gpt_oss`, `deepseek_v3`, `deepseek_v32`,
+`deepseek_v4`, `glm4_moe_lite`, `glm_moe_dsa`, `nemotron_h`, `jamba`, `opt`,
+`gpt2`. Each rule is read from the transformers 5.27.1 modeling code, and the
+comments in `scraper/normalize.py` cite the file and lines. Anything else
+(`gemma2` and `bloom` among them) is not supported and goes to
+`data/dropped.json`.
+
+DeepSeek V4 is understood (weights, MoE) but its compressed attention (CSA and
+HCA) is not modelled, so its KV cache is reported unavailable instead of
+approximated. In practice the one V4 checkpoint scraped stores its experts as
+packed FP4, which makes its parameter count unreliable, so it is dropped
+altogether.
+
+The Hub's `safetensors.total` is not trusted when it disagrees with the Hub's
+own per-dtype counts (seen on `ornith-ai/Ornith-1.0-9B`, and on a Nemotron
+checkpoint that leaves out its F32 tensors). The tensor headers decide, and the
+record says so in a warning.
 
 ## Web page and API
 
@@ -82,7 +102,7 @@ Hugging Face while serving.
 
 | Endpoint | Returns |
 |---|---|
-| `GET /api/models?q=&include_unsupported=false` | models, most downloaded first |
+| `GET /api/models?q=` | models, most downloaded first |
 | `GET /api/models/{repo_id}` | the full record, context limits with their sources, native format |
 | `GET /api/gpus` | the GPU table |
 | `GET /api/formats` | weight formats and KV precisions |
@@ -92,8 +112,8 @@ Hugging Face while serving.
 `batch`, `kv_bits`, `overhead_gib_per_gpu`, `include_mtp` and `gpu_id` are
 optional. `gpu_count` and `usable_fraction` are accepted only with a `gpu_id`.
 Unknown fields are rejected. GPU memory fields end in `_gib`; model sizes are in
-bytes. An unsupported or gated model returns 200 with null figures and reasons;
-an unknown model or GPU returns 404.
+bytes. A model whose KV cache cannot be computed returns 200 with null KV
+figures and a reason; an unknown model or GPU returns 404.
 
 ## Formulas
 
@@ -103,10 +123,15 @@ an unknown model or GPU returns 404.
 
     weight bytes = parameters x bpw / 8
 
-`parameters` is the Hub's safetensors total, minus tensors that are never
+`parameters` is the Hub's safetensors total (recounted from the tensor headers
+when it disagrees with the Hub's per-dtype counts), minus tensors that are never
 loaded: a stored `lm_head.weight` when the config ties it to the input
-embedding, and GPT-2's causal-mask buffers. With `include_mtp` off, the MTP
-weights are subtracted too.
+embedding, GPT-2's causal-mask buffers, and the k/v projections of Gemma 4
+layers that reuse another layer's KV. With `include_mtp` off, the MTP weights
+are subtracted too. They are measured from the headers as tensors in layers
+past `num_hidden_layers` (DeepSeek V3, GLM-4.7, GLM-5) or under an `mtp.`
+prefix (Qwen3.5, Nemotron-H, DeepSeek V4). If a config declares MTP layers and
+the checkpoint stores none, the count is 0 and there is nothing to toggle.
 
 MXFP4 checkpoints (gpt-oss) are only partly quantized, so they are sized from
 their own per-dtype counts:
@@ -123,8 +148,23 @@ Elements per layer for one sequence, summed over all layers:
 | sliding window | `2 x num_kv_heads x head_dim x min(T, window)` | |
 | chunked | `2 x num_kv_heads x head_dim x min(T, chunk)` | approximate |
 | MLA | `(kv_lora_rank + qk_rope_head_dim) x T` | |
-| MLA + indexer (DeepSeek Sparse Attention) | the MLA figure, plus `index_head_dim x T` keys and `index_head_dim / 128 x T` scales | keys are FP8 and scales FP32, whatever the KV precision |
+| MLA + indexer, DeepSeek V3.2 | the MLA figure, plus `index_head_dim x T` keys and `index_head_dim / 128 x T` scales | keys are FP8 and scales FP32, whatever the KV precision |
+| MLA + indexer, GLM-5 | the MLA figure, plus `index_head_dim x T` keys **only in layers that run an indexer** | keys at the chosen KV precision, as the transformers cache stores them; **upper bound**, because a serving engine may store them as FP8 |
 | linear attention / recurrent | 0 | approximate: the fixed state is not counted |
+| no cache | 0 | exact: a layer with no attention state (Nemotron-H MoE and MLP layers; Gemma 4 layers that reuse another layer's KV) |
+| unknown | the whole KV figure is unavailable | DeepSeek V4's compressed attention is marked this way |
+
+Full and sliding layers may carry their own `num_kv_heads` and `head_dim`, which
+replace the model's. Only Gemma 4 sets them: its full layers use
+`global_head_dim` (512) and, when `attention_k_eq_v` is true,
+`num_global_key_value_heads`. Elements are summed per KV-head count, and each
+group is split across GPUs by its own head count. In GLM-5 `indexer_types`
+says which layers hold indexer keys (21 of 78 in GLM-5.2; every layer in
+GLM-5, whose config has no `indexer_types`).
+
+Hybrid models count only layers with a growing cache: Qwen3.5 and Qwen3-Next
+(3 Gated DeltaNet layers, then 1 full), Nemotron-H (Mamba layers keep a fixed
+state; attention layers cache K and V). The fixed-state warning stays.
 
     KV bytes = elements x B x bits / 8
 
@@ -137,6 +177,7 @@ key layout follows
 
     per-GPU weights  = weight bytes / t
     per-GPU KV       = per-head KV x max(1, num_kv_heads / t) / num_kv_heads
+                       (each head-count group by its own num_kv_heads)
                        + the whole MLA cache and indexer keys (not split)
     per-GPU overhead = overhead_gib_per_gpu x 2^30
 
@@ -163,8 +204,11 @@ prediction.
 
 - Bandwidth is `memory_bandwidth_gbps x 1e9`.
 - Active parameters, for MoE:
-  `(total - MTP) - (experts - experts_per_token) x 3 x hidden_size x expert_intermediate_size x moe_layers`.
-  This is an estimate.
+  `(total - MTP) - (experts - experts_per_token) x matrices x expert_input_size x expert_intermediate_size x moe_layers`.
+  `matrices` is 3 (gate, up, down), or 2 for Nemotron-H whose experts have no
+  gate; `expert_input_size` is `hidden_size`, or `moe_latent_size` for
+  Nemotron-H's latent MoE. This is an estimate. Gemma 4 models with per-layer
+  input embeddings get no estimate (their lookup table is not read in full).
 - The KV read is the GPU's KV heads for normal attention, and the whole cache
   for MLA.
 - With DeepSeek Sparse Attention one step reads the latent cache for
@@ -259,5 +303,13 @@ the cards say static YaRN may hurt quality on shorter texts.
   allocates the full context uses more.
 - Under tensor parallelism, weights are split evenly; replicated embeddings and
   norms are ignored.
-- Gated models need `HF_TOKEN` and accepted licences.
+- Gated models need `HF_TOKEN` and accepted licences. A gated repository the
+  token cannot open is dropped and listed in `data/dropped.json`.
+- Models dropped for unusable weights (NVFP4, MLX, packed FP4, no safetensors)
+  are not offered at all; they are listed in `data/dropped.json`.
+- DeepSeek V4's compressed-attention cache and the Gemma 4 per-layer-embedding
+  lookup tables are not modelled.
+- Nemotron-H's Mamba state and the Gated DeltaNet state of Qwen3.5 are fixed
+  size and excluded; Gemma 4's sliding layers, like all others, count the
+  window rather than window minus one token.
 - Cost is not included.

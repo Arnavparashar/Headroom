@@ -61,9 +61,6 @@ def estimate(model: dict, gpus: list[dict], request: EstimateRequest) -> Estimat
     parts = elements.parts if kv.available else ()
     return EstimateResponse(
         model_id=model["repo_id"],
-        supported=model["status"] == "ok",
-        status=model["status"],
-        status_reason=model["status_reason"],
         settings=request,
         context=RequestContext(
             requested=settings.context_tokens, warning=over, **dict(limits_for(model))

@@ -93,6 +93,63 @@ DEFAULTS: dict[str, dict] = {
         "num_experts": 16, "expert_layer_period": 2, "expert_layer_offset": 1,
         "attn_layer_period": 8, "attn_layer_offset": 4,
     },
+    # configuration_qwen3_5.py, Qwen3_5TextConfig. full_attention_interval is read in
+    # __post_init__ (kwargs.pop("full_attention_interval", 4)), not a class field.
+    "qwen3_5_text": {
+        "hidden_size": 4096, "intermediate_size": 12288, "num_hidden_layers": 32,
+        "num_attention_heads": 16, "num_key_value_heads": 4, "head_dim": 256,
+        "max_position_embeddings": 32768, "full_attention_interval": 4,
+    },
+    # configuration_qwen3_5_moe.py, Qwen3_5MoeTextConfig.
+    "qwen3_5_moe_text": {
+        "hidden_size": 2048, "num_hidden_layers": 40, "num_attention_heads": 16,
+        "num_key_value_heads": 2, "head_dim": 256, "max_position_embeddings": 32768,
+        "moe_intermediate_size": 512, "shared_expert_intermediate_size": 512,
+        "num_experts_per_tok": 8, "num_experts": 256, "full_attention_interval": 4,
+    },
+    # configuration_gemma4.py, Gemma4TextConfig. global_head_dim (512) is read from
+    # kwargs in __post_init__; the 5:1 sliding pattern is hard-coded there.
+    "gemma4_text": {
+        "hidden_size": 2304, "intermediate_size": 9216, "num_hidden_layers": 30,
+        "num_attention_heads": 8, "num_key_value_heads": 4, "head_dim": 256,
+        "max_position_embeddings": 131072, "sliding_window": 512,
+        "sliding_window_pattern": 6, "global_head_dim": 512, "attention_k_eq_v": False,
+        "num_kv_shared_layers": 0, "enable_moe_block": False,
+    },
+    # configuration_glm4_moe_lite.py, Glm4MoeLiteConfig.
+    "glm4_moe_lite": {
+        "hidden_size": 2048, "intermediate_size": 10240, "moe_intermediate_size": 1536,
+        "num_hidden_layers": 47, "num_attention_heads": 20, "num_key_value_heads": 20,
+        "n_shared_experts": 1, "n_routed_experts": 64, "kv_lora_rank": 512,
+        "qk_rope_head_dim": 64, "num_experts_per_tok": 4,
+        "max_position_embeddings": 202752,
+    },
+    # configuration_glm_moe_dsa.py, GlmMoeDsaConfig. index_topk_freq and
+    # index_skip_topk_offset are read from kwargs in __post_init__.
+    "glm_moe_dsa": {
+        "hidden_size": 6144, "intermediate_size": 12288, "moe_intermediate_size": 2048,
+        "num_hidden_layers": 78, "num_attention_heads": 64, "num_key_value_heads": 64,
+        "n_shared_experts": 1, "n_routed_experts": 256, "kv_lora_rank": 512,
+        "qk_rope_head_dim": 64, "num_experts_per_tok": 8,
+        "max_position_embeddings": 202752, "index_head_dim": 128, "index_topk": 2048,
+        "first_k_dense_replace": 3, "index_topk_freq": 1, "index_skip_topk_offset": 2,
+    },
+    # configuration_nemotron_h.py, NemotronHConfig. The layer list has no usable default.
+    "nemotron_h": {
+        "hidden_size": 4096, "num_attention_heads": 32, "num_key_value_heads": 8,
+        "head_dim": 128, "max_position_embeddings": 4096, "intermediate_size": 21504,
+        "n_routed_experts": 8, "moe_intermediate_size": 7688,
+        "moe_shared_expert_intermediate_size": 7688, "num_experts_per_tok": 2,
+        "num_nextn_predict_layers": 0,
+    },
+    # configuration_deepseek_v4.py, DeepseekV4Config.
+    "deepseek_v4": {
+        "hidden_size": 4096, "moe_intermediate_size": 2048, "num_hidden_layers": 43,
+        "num_attention_heads": 64, "num_key_value_heads": 1, "head_dim": 512,
+        "num_experts_per_tok": 6, "n_routed_experts": 256, "n_shared_experts": 1,
+        "max_position_embeddings": 1048576, "sliding_window": 128, "index_head_dim": 128,
+        "index_topk": 512, "num_nextn_predict_layers": 1,
+    },
     "opt": {
         "hidden_size": 768, "num_hidden_layers": 12, "num_attention_heads": 12,
         "max_position_embeddings": 2048,
@@ -103,7 +160,10 @@ DEFAULTS: dict[str, dict] = {
 
 def source_url(model_type: str) -> str:
     """URL of the transformers configuration file for `model_type`."""
-    folder = {"gemma3_text": "gemma3", "llama4_text": "llama4"}.get(model_type, model_type)
+    folder = {
+        "gemma3_text": "gemma3", "llama4_text": "llama4", "gemma4_text": "gemma4",
+        "qwen3_5_text": "qwen3_5", "qwen3_5_moe_text": "qwen3_5_moe",
+    }.get(model_type, model_type)
     return (
         f"https://github.com/huggingface/transformers/blob/v{TRANSFORMERS_VERSION}"
         f"/src/transformers/models/{folder}/configuration_{folder}.py"

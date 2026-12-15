@@ -86,7 +86,7 @@ function showNotice(id, text) {
 async function start() {
   try {
     const [models, gpus, formats] = await Promise.all([
-      request("/api/models?include_unsupported=true"),
+      request("/api/models"),
       request("/api/gpus"),
       request("/api/formats"),
     ]);
@@ -141,12 +141,10 @@ function fillModels(query, selected) {
     m.repo_id === selected ||
     m.repo_id.toLowerCase().includes(needle) ||
     (m.model_type || "").toLowerCase().includes(needle));
-  const option = (m) => el("option", { value: m.repo_id },
-    m.supported ? m.repo_id : `${m.repo_id} (unsupported: ${m.status})`);
+  const option = (m) => el("option", { value: m.repo_id }, m.repo_id);
   $("model").replaceChildren(
     el("option", { value: "" }, matches.length ? "Choose a model…" : "No model matches"),
-    ...matches.filter((m) => m.supported).map(option),
-    ...matches.filter((m) => !m.supported).map(option));
+    ...matches.map(option));
   $("model").value = selected || "";
 }
 
@@ -261,7 +259,7 @@ async function loadModel() {
   }
   if (app.detail && !app.formatChosen) $("fmt").value = app.detail.native_format || "";
   const model = app.detail;
-  $("mtp-field").hidden = !(model && model.num_nextn_predict_layers > 0);
+  $("mtp-field").hidden = !(model && model.num_nextn_predict_layers > 0 && model.mtp_params !== 0);
   renderModel();
   renderPresets();
   describeFormat();
@@ -270,15 +268,19 @@ async function loadModel() {
 }
 
 function attentionSummary(model) {
-  if (!model.attention_layers) return `unavailable: ${model.status_reason || "not in the record"}`;
+  if (!model.attention_layers) return "unavailable: not in the record";
   const groups = new Map();
   for (const layer of model.attention_layers) {
     let name = {
       full: "full", sliding: "sliding window", chunked: "chunked", mla: "MLA",
-      linear_or_recurrent: "linear or recurrent",
+      linear_or_recurrent: "linear or recurrent", no_cache: "no cache",
     }[layer.type] || "unknown";
     if (layer.window_size) name += ` (${whole(layer.window_size)})`;
     if (layer.chunk_size) name += ` (${whole(layer.chunk_size)})`;
+    if (layer.num_kv_heads || layer.head_dim) {
+      name += ` (${layer.num_kv_heads || model.num_kv_heads} KV heads × ${layer.head_dim || model.head_dim})`;
+    }
+    if (layer.has_indexer === false) name += " (no indexer)";
     if (layer.reason) name += ` (${layer.reason})`;
     groups.set(name, (groups.get(name) || 0) + 1);
   }
@@ -299,17 +301,14 @@ function renderModel() {
   const missing = (reason) => el("span", { class: "reason" }, `unavailable: ${reason || "not stated"}`);
   const params = (n) => `${whole(n)} (${decimal(n / 1e9)}B)`;
 
-  row("Status", model.status === "ok" ? "supported"
-    : el("span", { class: "reason" }, `unsupported (${model.status}): ${model.status_reason}`));
-  row("Total parameters", model.param_count && model.param_count_reliable !== false
-    && (model.param_count_reliable || model.status !== "ok")
+  row("Total parameters", model.param_count && model.param_count_reliable
     ? params(model.param_count) : missing(model.param_count_reason));
   row("Active parameters", model.active_params
     ? el("span", null, params(model.active_params), " ",
       model.active_params_estimated ? badge("approximate") : null)
     : missing(model.active_params_reason));
   row("Context window", model.max_position_embeddings
-    ? `${whole(model.max_position_embeddings)} tokens` : missing(model.status_reason));
+    ? `${whole(model.max_position_embeddings)} tokens` : missing("not in the record"));
   row("Attention", attentionSummary(model));
   row("Published format", model.native_format || missing("not determined from the record"));
 
@@ -440,10 +439,6 @@ function readInputs() {
 
   if ($("fmt").value) body.weight_format = $("fmt").value;
   else {
-    const model = app.detail;
-    if (model && model.status !== "ok") {
-      problems.push(`This model is unsupported (${model.status}): ${model.status_reason}.`);
-    }
     problems.push("Choose a weight format.");
   }
   if ($("kv").value) body.kv_bits = Number($("kv").value);

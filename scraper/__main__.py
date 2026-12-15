@@ -1,4 +1,10 @@
-"""python -m scraper --top-n <N> [--include repo1,repo2] [--refresh]"""
+"""python -m scraper --top-n <N> [--include repo1,repo2] [--refresh]
+
+Takes the N most-downloaded text-generation models plus any --include repos, builds a
+record for each, and keeps only the usable ones in data/models.json: status "ok" with a
+reliable parameter count. Every other repository is listed with its reason in
+data/dropped.json, so fewer than N models end up in the list.
+"""
 
 import argparse
 import json
@@ -21,6 +27,23 @@ from .hub import Hub  # noqa: E402
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
+def drop_reason(record: dict) -> str | None:
+    """Why a record is not usable in the calculator, or None if it is."""
+    if record["status"] != "ok":
+        return f"{record['status']}: {record['status_reason']}"
+    if record["param_count"] is None:
+        return f"weights unavailable: {record['param_count_reason']}"
+    if record["param_count_reliable"] is not True:
+        return f"weights unavailable: parameter count not reliable: {record['param_count_reason']}"
+    return None
+
+
+def write_json(target: Path, data) -> None:
+    partial = target.with_name(target.name + ".tmp")
+    partial.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    partial.replace(target)
+
+
 def positive_int(text: str) -> int:
     value = int(text)
     if value < 1:
@@ -31,7 +54,8 @@ def positive_int(text: str) -> int:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m scraper")
     parser.add_argument("--top-n", type=positive_int, required=True,
-                        help="number of most-downloaded text-generation models")
+                        help="number of most-downloaded text-generation models to look at; "
+                             "the unusable ones are dropped, so fewer end up in the list")
     parser.add_argument("--include", default="", help="extra repo ids, comma separated")
     parser.add_argument("--refresh", action="store_true", help="re-download cached configs")
     args = parser.parse_args(argv)
@@ -47,15 +71,27 @@ def main(argv: list[str] | None = None) -> None:
         records.append(record)
         print(f"[{number}/{len(wanted)}] {record['status']:<24} {repo_id}", flush=True)
 
-    target = DATA_DIR / "models.json"
-    partial = target.with_name(target.name + ".tmp")
-    partial.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
-    partial.replace(target)
+    kept, dropped = [], []
+    for record in records:
+        reason = drop_reason(record)
+        if reason is None:
+            kept.append(record)
+        else:
+            dropped.append({
+                "repo_id": record["repo_id"],
+                "downloads": record["downloads"],
+                "model_type": record["model_type"],
+                "status": record["status"],
+                "reason": reason,
+            })
 
-    counts = Counter(r["status"] for r in records)
-    print(f"\nWrote {len(records)} records to {target}")
-    for status, count in counts.most_common():
-        print(f"  {status}: {count}")
+    write_json(DATA_DIR / "models.json", kept)
+    write_json(DATA_DIR / "dropped.json", dropped)
+
+    print(f"\nLooked at {len(records)} repositories; kept {len(kept)} in {DATA_DIR / 'models.json'}")
+    print(f"Dropped {len(dropped)}, listed with reasons in {DATA_DIR / 'dropped.json'}:")
+    for status, count in Counter(d["status"] for d in dropped).most_common():
+        print(f"  {'ok but weights unavailable' if status == 'ok' else status}: {count}")
 
 
 if __name__ == "__main__":

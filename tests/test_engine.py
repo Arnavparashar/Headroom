@@ -484,3 +484,127 @@ def test_engine_has_no_web_imports():
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 names = [a.name for a in node.names] + [getattr(node, "module", None) or ""]
                 assert not any(n.split(".")[0] in ("fastapi", "starlette", "api") for n in names), path
+
+
+# ---------------------------------------------------------------- Phase 7 families
+# Per-token cached elements, worked out by hand from each fixture's config.json.
+
+def test_qwen3_5_counts_only_its_full_attention_layers():
+    model = fixture_record("qwen3_5_27b")
+    # 64 layers, every 4th full = 16. Each: 2 (K and V) x 4 KV heads x 256 = 2,048.
+    assert kv_elements(model, 1).value == 16 * 2_048 == 32_768
+    # 32K tokens: 32,768 x 32,768 = 1,073,741,824 elements = 2 GiB at 16 bits.
+    result = kv_elements(model, 32_768)
+    assert result.value == 1_073_741_824
+    assert kv_bytes(result, 1, 16).value == 2 * GIB
+    # The 48 Gated DeltaNet layers keep a fixed state that is not counted.
+    assert result.exactness == APPROXIMATE and "not included" in result.warnings[0]
+
+
+def test_qwen3_5_moe_golden():
+    # 40 layers, every 4th full = 10. Each: 2 x 2 KV heads x 256 = 1,024.
+    assert kv_elements(fixture_record("qwen3_5_35b_a3b"), 1).value == 10 * 1_024 == 10_240
+
+
+def test_gemma4_26b_a4b_sliding_and_full_layers_differ_in_head_shape():
+    model = fixture_record("gemma4_26b_a4b")
+    # 25 sliding layers (window 1,024): 2 x 8 KV heads x 256 = 4,096 per token each.
+    # 5 full layers (head_dim 512, 2 KV heads as attention_k_eq_v is true): 2 x 2 x 512 = 2,048.
+    assert kv_elements(model, 1).value == 25 * 4_096 + 5 * 2_048 == 112_640
+    # 32K tokens: sliding layers stop at 1,024 tokens, full layers keep growing.
+    result = kv_elements(model, 32_768)
+    assert result.value == 25 * 4_096 * 1_024 + 5 * 2_048 * 32_768 == 440_401_920
+    assert result.exactness == EXACT and not result.warnings
+    assert sorted((p.kv_heads, p.elements) for p in result.parts) == [
+        (2, 5 * 2_048 * 32_768), (8, 25 * 4_096 * 1_024),
+    ]
+
+
+def test_gemma4_tensor_parallel_splits_each_layer_group_by_its_own_heads():
+    model = fixture_record("gemma4_26b_a4b", num_attention_heads=16)
+    assert tensor_parallel_problem(model, 4) is None       # 8 KV heads split, 2 replicated
+    assert "3" in tensor_parallel_problem(model, 3)        # 16 heads cannot be split over 3
+    config = gpu(counts=(1, 4))
+    settings = Settings(format_id="BF16", context_tokens=32_768)
+    four = fit(model | {"param_count": 4_000_000}, settings, config).per_count[1]
+    # Four GPUs: the 8-head layers keep 8/4 = 2 heads = 1/4 of their cache; the 2-head layers
+    # keep one head each (replicated) = 1/2 of theirs. Bytes at 16 bits:
+    sliding = 25 * 4_096 * 1_024 * 2 / 4          # 52,428,800
+    full = 5 * 2_048 * 32_768 * 2 / 2             # 335,544,320
+    assert four.kv == sliding + full == 387_973_120
+
+
+def test_gemma4_e2b_layers_that_reuse_kv_cache_nothing():
+    model = fixture_record("gemma4_e2b")
+    # Layers 0-14 store a cache: 12 sliding (window 512, 2 x 1 KV head x 256 = 512) and
+    # 3 full (head_dim 512, 1 KV head: 2 x 1 x 512 = 1,024). Layers 15-34 reuse them: nothing.
+    assert kv_elements(model, 1).value == 12 * 512 + 3 * 1_024 == 9_216
+    result = kv_elements(model, 32_768)
+    assert result.value == 12 * 512 * 512 + 3 * 1_024 * 32_768 == 103_809_024
+    assert result.exactness == EXACT and not result.warnings   # no_cache is not a fixed state
+
+
+def test_glm4_moe_lite_caches_one_latent_per_layer():
+    # 47 layers x (kv_lora_rank 512 + qk_rope_head_dim 64) = 47 x 576
+    assert kv_elements(fixture_record("glm4_7_flash"), 1).value == 27_072
+
+
+def test_glm5_indexer_keys_follow_the_kv_precision_and_make_it_an_upper_bound():
+    model = fixture_record("glm5")
+    elements = kv_elements(model, 1)
+    parts = {p.name: p for p in elements.parts}
+    assert parts["mla_latent"].elements == 78 * 576 == 44_928
+    assert parts["indexer_keys"].elements == 78 * 128 == 9_984
+    assert parts["indexer_keys"].bits is None and "indexer_scales" not in parts
+    assert elements.exactness == UPPER_BOUND and "FP8" in elements.warnings[0]
+    # Both parts follow kv_bits: (44,928 + 9,984) x 2 bytes at 16 bits, x 1 byte at 8.
+    assert kv_bytes(elements, 1, 16).value == 109_824
+    assert kv_bytes(elements, 1, 8).value == 54_912
+
+
+def test_glm5_shared_indexer_layers_hold_no_indexer_keys():
+    elements = kv_elements(fixture_record("glm5_2"), 1)
+    parts = {p.name: p.elements for p in elements.parts}
+    # The latent is in all 78 layers; the indexer only in the 21 "full" ones: 21 x 128.
+    assert parts == {"mla_latent": 44_928, "indexer_keys": 2_688}
+
+
+def test_glm5_speed_reads_index_keys_only_where_they_are_held():
+    model = fixture_record("glm5_2")
+    settings = Settings(format_id="BF16", context_tokens=4_096)
+    # Latent: 44,928 x 4,096 = 184,025,088 elements, 2 bytes, only top_k 2,048 of 4,096 tokens read.
+    latent = 184_025_088 * 2 * 2_048 / 4_096
+    # Indexer keys: 2,688 x 4,096 = 11,010,048 elements x 2 bytes, all tokens scanned.
+    keys = 11_010_048 * 2
+    assert kv_bytes_read(model, settings).value == latent + keys == 206_045_184
+
+
+def test_nemotron_h_counts_attention_layers_only():
+    # Super: 8 attention layers x (2 x 2 KV heads x 128 = 512) = 4,096. Nano: 6 x 512 = 3,072.
+    sup = kv_elements(fixture_record("nemotron3_super_120b"), 1)
+    assert sup.value == 8 * 512 == 4_096
+    assert kv_elements(fixture_record("nemotron3_nano_30b"), 1).value == 6 * 512 == 3_072
+    # 40 Mamba layers keep a fixed state (warning); the 40 MoE layers cache nothing (no warning).
+    assert sup.exactness == APPROXIMATE and len(sup.warnings) == 1
+
+
+def test_deepseek_v4_weights_only_kv_is_unavailable_with_a_reason():
+    model = fixture_record("deepseek_v4_flash")
+    elements = kv_elements(model, 1_000)
+    assert elements.value is None and "not modelled" in elements.reason
+    assert kv_bytes(elements).value is None
+    assert fit(model, Settings(), gpu()).status == UNAVAILABLE
+    assert max_context(model, Settings(), gpu(), 1).value is None
+
+
+def test_indexer_keys_with_no_stated_format_are_refused():
+    model = fixture_record("glm5")
+    model["mla"] = {**model["mla"], "index_keys": None}
+    assert "does not say how" in kv_elements(model, 1).reason
+
+
+def test_mtp_declared_but_not_stored_changes_nothing():
+    model = record(num_nextn_predict_layers=1, mtp_params=0)
+    kept = model_weight_bytes(model, FORMATS["BF16"], include_mtp=True)
+    dropped = model_weight_bytes(model, FORMATS["BF16"], include_mtp=False)
+    assert kept.value == dropped.value == 2_000_000 and kept.warnings == dropped.warnings == ()

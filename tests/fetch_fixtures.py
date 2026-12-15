@@ -31,6 +31,17 @@ REPOS = {
     "jamba": "ai21labs/AI21-Jamba-Mini-1.5",
     "gpt2": "openai-community/gpt2",
     "opt_125m": "facebook/opt-125m",
+    # Phase 7 families
+    "qwen3_5_27b": "Qwen/Qwen3.5-27B",
+    "qwen3_5_35b_a3b": "Qwen/Qwen3.5-35B-A3B",
+    "gemma4_26b_a4b": "google/gemma-4-26B-A4B-it",
+    "gemma4_e2b": "google/gemma-4-e2b-it",
+    "glm4_7_flash": "zai-org/GLM-4.7-Flash",
+    "glm5": "zai-org/GLM-5",
+    "glm5_2": "zai-org/GLM-5.2",
+    "nemotron3_nano_30b": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+    "nemotron3_super_120b": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+    "deepseek_v4_flash": "deepseek-ai/DeepSeek-V4-Flash",
 }
 
 

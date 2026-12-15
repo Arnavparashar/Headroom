@@ -171,3 +171,144 @@ def test_unreadable_headers_make_the_count_unreliable():
     _drop_unloaded(HeaderHub(ValueError("boom")), record, {"tie_word_embeddings": True}, {})
     assert record["param_count_reliable"] is False
     assert "tensor headers" in record["param_count_reason"]
+
+
+# ------------------------------------------------------------------ Phase 7
+
+def fixture_fields(name):
+    config = json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
+    return normalize(config)[0]
+
+
+def test_nemotron_h_experts_have_two_matrices_of_the_latent_width():
+    fields = fixture_fields("nemotron3_super_120b")
+    total = 123_611_033_088   # sum of the per-dtype counts in the safetensors headers, 2026-12-15
+    # 512 experts, 22 active: 490 inactive x 2 matrices x 1,024 (moe_latent_size) x 2,688 x 40 layers
+    inactive = 490 * 2 * 1_024 * 2_688 * 40
+    assert inactive == 107_898_470_400
+    fields = {**fields, "num_nextn_predict_layers": 0}
+    assert active_params(total, True, fields, None) == (total - inactive, True, None) == (15_712_562_688, True, None)
+
+
+def test_gemma4_with_per_layer_input_embeddings_gets_no_active_estimate():
+    from scraper.params import active_params_blocker
+    text = json.loads((FIXTURES / "gemma4_e2b.json").read_text(encoding="utf-8"))["text_config"]
+    assert "lookup table" in active_params_blocker("gemma4_text", text)
+    assert active_params_blocker("gemma4_text", {"hidden_size_per_layer_input": 0}) is None
+    assert active_params_blocker("qwen3", text) is None
+
+
+def test_deepseek_v4_packed_fp4_experts_make_the_count_unreliable():
+    config = json.loads((FIXTURES / "deepseek_v4_flash.json").read_text(encoding="utf-8"))
+    method, reliable, warning = quantization_info(config)
+    assert (method, reliable) == ("fp8", False) and "packed" in warning
+    config["expert_dtype"] = "fp8"      # the Base checkpoint keeps its experts in FP8
+    assert quantization_info(config)[:2] == ("fp8", True)
+
+
+def test_gemma4_kv_sharing_layers_k_v_projections_are_not_loaded():
+    text = {"num_hidden_layers": 4, "num_kv_shared_layers": 2}
+    tensors = {}
+    for layer in range(4):
+        for part in ("k_proj", "v_proj", "q_proj", "o_proj"):
+            tensors[f"model.language_model.layers.{layer}.self_attn.{part}.weight"] = ("BF16", [8, 4])
+        tensors[f"model.language_model.layers.{layer}.self_attn.k_norm.weight"] = ("BF16", [4])
+    excluded, warnings = unloaded_tensors("gemma4_text", True, tensors, text)
+    # layers 2 and 3: k_proj and v_proj (8 x 4 each) and k_norm (4)
+    assert excluded == {"BF16": 2 * (2 * 32 + 4)} and "KV-sharing" in warnings[0]
+    assert unloaded_tensors("gemma4_text", True, tensors, {"num_hidden_layers": 4})[0] == {}
+
+
+class CountHub:
+    """Stands in for scraper.hub.Hub for the parameter count only."""
+
+    def __init__(self, total, parameters, tensors=None):
+        from types import SimpleNamespace
+        self.info = SimpleNamespace(
+            downloads=1, safetensors=SimpleNamespace(total=total, parameters=parameters))
+        self.result = tensors
+
+    def model_info(self, repo_id):
+        return self.info
+
+    def tensors(self, repo_id):
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+def count_record():
+    return {"repo_id": "a/b", "downloads": None, "param_count": None,
+            "param_count_reason": None, "safetensors_dtypes": None, "warnings": []}
+
+
+def test_a_hub_total_that_disagrees_with_its_dtype_counts_is_recounted_from_the_headers():
+    from scraper.build import _add_param_count
+    # ornith-ai/Ornith-1.0-9B, 2026-12-15: total 1,469,680 against 9,409,813,744 BF16 values.
+    tensors = {"a": ("BF16", [9_409_813_744 // 4, 2]), "b": ("BF16", [9_409_813_744 // 4, 2])}
+    record = count_record()
+    _add_param_count(CountHub(1_469_680, {"BF16": 9_409_813_744}, tensors), record)
+    assert record["param_count"] == 9_409_813_744
+    assert record["safetensors_dtypes"] == {"BF16": 9_409_813_744}
+    assert "disagrees" in record["warnings"][0]
+
+
+def test_a_total_that_leaves_out_f32_tensors_is_recounted_too():
+    from scraper.build import _add_param_count
+    # Nemotron-3-Super: total 123,611,012,096 omits the 20,992 F32 values.
+    tensors = {"w": ("BF16", [123_611_012_096]), "s": ("F32", [20_992])}
+    record = count_record()
+    _add_param_count(CountHub(123_611_012_096, {"BF16": 123_611_012_096, "F32": 20_992}, tensors), record)
+    assert record["param_count"] == 123_611_033_088
+    assert record["safetensors_dtypes"] == {"BF16": 123_611_012_096, "F32": 20_992}
+
+
+def test_a_disagreeing_total_with_unreadable_headers_gives_no_count():
+    from scraper.build import _add_param_count
+    record = count_record()
+    _add_param_count(CountHub(5, {"BF16": 10}, ValueError("boom")), record)
+    assert record["param_count"] is None and "disagrees" in record["param_count_reason"]
+
+
+def test_an_agreeing_total_needs_no_header_read():
+    from scraper.build import _add_param_count
+    record = count_record()
+    _add_param_count(CountHub(10, {"BF16": 6, "F32": 4}, ValueError("never read")), record)
+    assert record["param_count"] == 10 and record["warnings"] == []
+
+
+def test_mtp_tensors_under_an_mtp_prefix_are_found(monkeypatch, tmp_path):
+    import scraper.hub as hub_module
+    from types import SimpleNamespace
+
+    names = {
+        "model.layers.0.mlp.w": [4], "mtp.layers.0.mlp.w": [6], "model.layers.2.mlp.w": [8],
+        "model.language_model.mtp.fc.weight": [3],
+    }
+    header = SimpleNamespace(tensors={n: SimpleNamespace(shape=s) for n, s in names.items()})
+    api = SimpleNamespace(parse_safetensors_file_metadata=lambda repo, filename: header)
+    hub = hub_module.Hub.__new__(hub_module.Hub)
+    hub.token, hub.api = False, api
+    index = tmp_path / "model.safetensors.index.json"
+    index.write_text(json.dumps({"weight_map": {n: "f.safetensors" for n in names}}), encoding="utf-8")
+    monkeypatch.setattr(hub_module, "hf_hub_download", lambda *a, **k: str(index))
+    # num_hidden_layers = 2: layer 2 is past the end (8), plus both mtp tensors (6 + 3).
+    assert hub.mtp_params("a/b", 2) == 8 + 6 + 3
+
+
+def test_a_declared_mtp_layer_with_no_stored_tensors_means_nothing_to_include():
+    from scraper.build import _add_mtp
+
+    class Hub:
+        def mtp_params(self, repo_id, num_layers):
+            assert num_layers == 32
+            return 0
+
+    record = {"repo_id": "a/b", "quant_method": None, "num_layers": 32, "mtp_params": None, "warnings": []}
+    _add_mtp(Hub(), record, {})
+    assert record["mtp_params"] == 0
+    assert "stores no MTP tensors" in record["warnings"][0]
+    # And the active-parameter formula takes it as measured: nothing to subtract.
+    fields = {**fixture_fields("qwen3_5_35b_a3b")}
+    active, _, reason = active_params(35_107_181_936, True, fields, 0)
+    assert reason is None and active is not None

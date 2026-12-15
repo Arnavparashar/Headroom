@@ -15,6 +15,10 @@ INDEX_KEY_BITS = 8
 INDEX_SCALE_BITS = 32
 INDEX_SCALE_BLOCK = 128
 
+# How a record's indexer keys are stored (mla["index_keys"]).
+INDEX_KEYS_FP8 = "fp8_scaled"       # DeepSeek V3.2, as above
+INDEX_KEYS_AT_KV = "kv_precision"   # GLM-5: the transformers cache stores the model dtype
+
 # Parts of a KV cache.
 ATTENTION = "attention"            # per KV head: splits under tensor parallelism
 MLA_LATENT = "mla_latent"          # shared by all heads: every GPU holds it all
@@ -28,6 +32,7 @@ class Part:
     name: str
     elements: int
     bits: int | None = None  # None: stored at the chosen KV precision
+    kv_heads: int | None = None  # ATTENTION parts: the KV head count of these layers
 
 
 @dataclass(frozen=True)
@@ -103,7 +108,7 @@ def model_weight_bytes(model: dict, fmt: WeightFormat, include_mtp: bool = True)
             "It is unknown whether this architecture has MTP weights; "
             "include_mtp=false was not applied."
         )
-    if (model.get("num_nextn_predict_layers") or 0) > 0:
+    if (model.get("num_nextn_predict_layers") or 0) > 0 and mtp != 0:  # 0: none are stored
         if include_mtp:
             size = f"{mtp:,} " if mtp else ""
             warnings.append(f"Weight memory includes {size}MTP weights.")
@@ -141,18 +146,19 @@ def kv_elements(model: dict, context_tokens: int) -> KVElements:
         raise ValueError("context_tokens must not be negative")
     layers = model.get("attention_layers")
     if layers is None:
-        return _no_kv(f"attention layout unavailable (status {model.get('status')!r}: "
-                      f"{model.get('status_reason')})")
+        return _no_kv("attention layout unavailable: the record has none")
 
-    heads_dim = None
-    attention = latent = index_keys = index_scales = 0
+    attention: dict[int, int] = {}  # KV head count -> cached elements
+    latent = index_keys = index_scales = 0
+    index_bits = None  # None: the indexer keys follow the KV precision
     exactness, warnings = EXACT, []
 
     for number, layer in enumerate(layers):
         kind = layer["type"]
         if kind in ("full", "sliding", "chunked"):
-            if heads_dim is None:
-                heads_dim = model["num_kv_heads"] * model["head_dim"]
+            # Layers may override the model's head count and size (Gemma 4 full layers).
+            heads = layer.get("num_kv_heads", model["num_kv_heads"])
+            heads_dim = heads * layer.get("head_dim", model["head_dim"])
             tokens = context_tokens
             if kind == "sliding":
                 tokens = min(tokens, layer["window_size"])
@@ -160,15 +166,25 @@ def kv_elements(model: dict, context_tokens: int) -> KVElements:
                 tokens = min(tokens, layer["chunk_size"])
                 exactness = APPROXIMATE
                 warnings.append("Chunked-attention layers are approximated as capped at the chunk size.")
-            attention += 2 * heads_dim * tokens  # keys and values
+            attention[heads] = attention.get(heads, 0) + 2 * heads_dim * tokens  # keys and values
         elif kind == "mla":
             mla = model.get("mla")
             if not mla:
                 return _no_kv(f"layer {number} is MLA but the record has no MLA sizes")
             latent += (mla["kv_lora_rank"] + mla["qk_rope_head_dim"]) * context_tokens
-            if mla.get("index_head_dim"):
+            if mla.get("index_head_dim") and layer.get("has_indexer", True):
+                style = mla.get("index_keys")
+                if style not in (INDEX_KEYS_FP8, INDEX_KEYS_AT_KV):
+                    return _no_kv(f"layer {number} has indexer keys but the record does not say how they are stored")
                 index_keys += mla["index_head_dim"] * context_tokens
-                index_scales += (mla["index_head_dim"] // INDEX_SCALE_BLOCK) * context_tokens
+                if style == INDEX_KEYS_FP8:
+                    index_bits = INDEX_KEY_BITS
+                    index_scales += (mla["index_head_dim"] // INDEX_SCALE_BLOCK) * context_tokens
+                else:
+                    exactness = combine(exactness, UPPER_BOUND)
+                    warnings.append(INDEX_AT_KV_NOTE)
+        elif kind == "no_cache":
+            continue  # a layer with no attention state (Nemotron-H MoE/MLP, Gemma 4 KV reuse)
         elif kind == "linear_or_recurrent":
             exactness = APPROXIMATE
             warnings.append(
@@ -183,9 +199,9 @@ def kv_elements(model: dict, context_tokens: int) -> KVElements:
 
     parts = tuple(
         part for part in (
-            Part(ATTENTION, attention),
+            *(Part(ATTENTION, elements, kv_heads=heads) for heads, elements in sorted(attention.items())),
             Part(MLA_LATENT, latent),
-            Part(INDEX_KEYS, index_keys, INDEX_KEY_BITS),
+            Part(INDEX_KEYS, index_keys, index_bits),
             Part(INDEX_SCALES, index_scales, INDEX_SCALE_BITS),
         ) if part.elements
     )
@@ -194,17 +210,41 @@ def kv_elements(model: dict, context_tokens: int) -> KVElements:
     )
 
 
+INDEX_AT_KV_NOTE = (
+    "Indexer keys are sized at the KV precision, as the transformers cache stores them; "
+    "a serving engine may store them in FP8, so this is an upper bound."
+)
+
+
 def _no_kv(reason: str) -> KVElements:
     return KVElements(None, None, (), reason)
 
 
-def head_share(model: dict, count: int) -> float:
-    """Fraction of the per-head KV cache one of `count` GPUs holds.
+def head_share(model: dict, count: int, kv_heads: int | None = None) -> float:
+    """Fraction of a per-head KV cache one of `count` GPUs holds.
 
-    num_kv_heads / count heads each, and at least one when heads are replicated.
+    kv_heads / count heads each, and at least one when heads are replicated.
+    kv_heads is the part's own head count; the model's if not given.
     """
-    kv_heads = model["num_kv_heads"]
+    kv_heads = kv_heads or model["num_kv_heads"]
     return max(1, kv_heads / count) / kv_heads
+
+
+def kv_head_counts(model: dict) -> set[int]:
+    """Every KV head count the model's attention layers use."""
+    counts = {model["num_kv_heads"]}
+    counts.update(
+        layer["num_kv_heads"] for layer in model.get("attention_layers") or []
+        if layer.get("num_kv_heads")
+    )
+    return counts
+
+
+def part_share(model: dict, part: Part, count: int) -> float:
+    """Fraction of `part` one of `count` GPUs holds: heads split, shared parts whole."""
+    if part.name in SHARED_PARTS:
+        return 1.0
+    return head_share(model, count, part.kv_heads)
 
 
 def part_bytes(part: Part, batch: int, kv_bits: int) -> float:

@@ -5,10 +5,11 @@ Under tensor parallelism over `count` GPUs, each GPU reads:
     step time     = per-GPU bytes / per-GPU bandwidth
     tokens/s      = B / step time          (all B sequences together)
 
-The KV share is the GPU's KV heads for normal attention, and the whole cache for
-MLA, which is not split. With DeepSeek Sparse Attention one step reads:
-    latent cache  min(context, index_topk) tokens
-    indexer keys  all context tokens
+The KV share is the GPU's KV heads for normal attention (each layer group at its own
+head count), and the whole cache for MLA, which is not split. With DeepSeek Sparse
+Attention one step reads:
+    latent cache  min(context, index_topk) tokens, in every layer
+    indexer keys  all context tokens, in the layers that hold them
 Memory still stores all context tokens for both.
 
 Bandwidth is decimal (GB/s x 1e9). Perfect bandwidth use and free
@@ -17,7 +18,7 @@ communication are assumed. There is no prefill estimate.
 
 from .gpu_fit import tensor_parallel_problem
 from .memory import (
-    MLA_LATENT, SHARED_PARTS, active_weight_bytes, head_share, kv_elements, part_bytes,
+    MLA_LATENT, active_weight_bytes, kv_elements, part_bytes, part_share,
 )
 from .results import UPPER_BOUND, Result, merge, unavailable
 from .settings import Settings
@@ -48,10 +49,8 @@ def kv_bytes_read(model: dict, settings: Settings, count: int = 1) -> Result:
     warnings = list(elements.warnings)
     total = 0.0
     for part in elements.parts:
-        size = part_bytes(part, settings.batch, settings.kv_bits)
-        if part.name not in SHARED_PARTS:
-            size *= head_share(model, count)
-        elif part.name == MLA_LATENT and model["mla"].get("index_head_dim"):
+        size = part_bytes(part, settings.batch, settings.kv_bits) * part_share(model, part, count)
+        if part.name == MLA_LATENT and model["mla"].get("index_head_dim"):
             top_k = model["mla"].get("index_topk")
             if not top_k:
                 return unavailable("record has no index_topk, so the bytes read are unknown")

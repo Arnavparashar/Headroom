@@ -125,13 +125,16 @@
         <tr><td>Sliding window</td><td>2 × KV heads × head dim × min(T, window)</td></tr>
         <tr><td>Chunked (approximate)</td><td>2 × KV heads × head dim × min(T, chunk size)</td></tr>
         <tr><td>MLA</td><td>(kv_lora_rank + qk_rope_head_dim) × T, no factor of 2</td></tr>
-        <tr><td>DeepSeek sparse-attention indexer</td><td>index_head_dim × T, plus one scale per 128 values</td></tr>
+        <tr><td>Sparse-attention indexer (only in layers that hold one)</td><td>index_head_dim × T; DeepSeek V3.2 adds one scale per 128 values</td></tr>
         <tr><td>Linear or recurrent</td><td>no growing cache; fixed state is not counted</td></tr>
+        <tr><td>No cache</td><td>nothing: a layer with no attention state (Nemotron-H MoE and MLP layers, Gemma 4 layers that reuse another layer's KV)</td></tr>
         <tr><td>Unknown</td><td>the whole KV figure is unavailable</td></tr>
       </tbody>
     </table>
     <ul>
-      <li>Indexer keys are always FP8 with a float32 scale, whatever KV bits you choose, as in <a href="https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/inference/model.py" target="_blank" rel="noopener noreferrer">DeepSeek's inference code</a>.</li>
+      <li>DeepSeek V3.2 indexer keys are always FP8 with a float32 scale, whatever KV bits you choose, as in <a href="https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/inference/model.py" target="_blank" rel="noopener noreferrer">DeepSeek's inference code</a>.</li>
+      <li>GLM-5 indexer keys follow your KV bits, as the transformers cache stores them, and the figure is an upper bound: a serving engine may store them as FP8.</li>
+      <li>Some layers have their own KV head count and head size (Gemma 4 full layers). Each group is split across GPUs by its own head count.</li>
       <li>8-bit and 4-bit KV are approximate: their scale and zero-point overhead is not modelled.</li>
       <li>Total = weights + KV cache. Per-GPU overhead is not part of it.</li>
     </ul>
@@ -165,7 +168,7 @@
     <ul>
       <li>This is a <b>ceiling, not a prediction</b>. Real throughput is lower, often much lower. Bandwidth is decimal (GB/s × 10⁹).</li>
       <li>It assumes perfect bandwidth use and no communication cost between GPUs.</li>
-      <li>Sparse attention (DeepSeek V3.2): each step reads the latent cache for min(T, index_topk) tokens and the indexer keys for all T. Memory still stores all T for both.</li>
+      <li>Sparse attention (DeepSeek V3.2, GLM-5): each step reads the latent cache for min(T, index_topk) tokens in every layer and the indexer keys for all T in the layers that hold them. Memory still stores all T for both.</li>
       <li>Mixture-of-experts: active parameters are estimated as total − (experts − experts per token) × 3 × hidden size × expert size × MoE layers. MTP weights are taken off first. With batch above 1, more experts are read, so this is a lower bound on the weights read.</li>
     </ul>
 

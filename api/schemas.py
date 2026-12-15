@@ -28,6 +28,9 @@ class AttentionLayer(Record):
     window_size: int | None = None
     chunk_size: int | None = None
     reason: str | None = None
+    num_kv_heads: int | None = None     # full/sliding layers whose head count differs from the model's
+    head_dim: int | None = None         # likewise for the head size
+    has_indexer: bool | None = None     # mla layers: whether the layer holds indexer keys
 
 
 class Mla(Record):
@@ -35,6 +38,7 @@ class Mla(Record):
     qk_rope_head_dim: int
     index_head_dim: int | None = None
     index_topk: int | None = None
+    index_keys: str | None = None       # "fp8_scaled" or "kv_precision"
 
 
 class Moe(Record):
@@ -43,6 +47,8 @@ class Moe(Record):
     num_shared_experts: int
     shared_expert_intermediate_size: int | None
     expert_intermediate_size: int
+    matrices_per_expert: int = 3        # gate, up, down; 2 where there is no gate
+    expert_input_size: int | None = None  # width the experts read; hidden_size if null
     num_moe_layers: int
     moe_layer_indices: list[int]
     dense_layer_indices: list[int]
@@ -67,7 +73,7 @@ class CardContext(Record):
 class ModelRecord(Record):
     repo_id: str
     model_type: str | None
-    status: str
+    status: Literal["ok"]               # the scraper writes only usable models
     status_reason: str | None
     downloads: int | None
     param_count: int | None
@@ -143,9 +149,6 @@ class GpuRecord(Record):
 class ModelSummary(BaseModel):
     repo_id: str
     model_type: str | None
-    status: str
-    status_reason: str | None
-    supported: bool
     downloads: int | None
     param_count: int | None
     param_count_reliable: bool | None
@@ -298,9 +301,6 @@ class EstimateResponse(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 
     model_id: str
-    supported: bool
-    status: str
-    status_reason: str | None
     settings: EstimateRequest
     context: RequestContext
     warnings: list[str]

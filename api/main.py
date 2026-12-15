@@ -52,16 +52,12 @@ def create_app(data_dir: Path = DATA_DIR, web_dir: Path = WEB_DIR) -> FastAPI:
         return models[repo_id]
 
     @app.get("/api/models", response_model=ModelList, responses=INVALID)
-    def list_models(q: str = Query("", max_length=200), include_unsupported: bool = False):
+    def list_models(q: str = Query("", max_length=200)):
         needle = q.strip().lower()
         found = [
-            ModelSummary(
-                supported=m["status"] == "ok",
-                **{k: m[k] for k in ModelSummary.model_fields if k != "supported"},
-            )
+            ModelSummary(**{k: m[k] for k in ModelSummary.model_fields})
             for m in models.values()
-            if (include_unsupported or m["status"] == "ok")
-            and (needle in m["repo_id"].lower() or needle in (m["model_type"] or "").lower())
+            if needle in m["repo_id"].lower() or needle in (m["model_type"] or "").lower()
         ]
         found.sort(key=lambda s: (-(s.downloads or 0), s.repo_id))
         return ModelList(count=len(found), models=found)

@@ -1,5 +1,7 @@
 """Assemble one data/models.json record per repository."""
 
+import math
+from collections import Counter
 from pathlib import Path
 
 from .defaults import source_url
@@ -7,6 +9,7 @@ from .hub import Hub, classify_error
 from .normalize import UnsupportedArchitecture, find_text_config, normalize
 from .params import (
     active_params,
+    active_params_blocker,
     name_check,
     needs_tensor_headers,
     quantization_info,
@@ -50,6 +53,7 @@ def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, r
 
     _add_param_count(hub, record)
 
+    config = {}
     try:
         config = hub.config(repo_id, raw_dir, refresh)
     except Exception as error:
@@ -65,6 +69,10 @@ def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, r
         record if record["status"] == "ok" else None,
         record["mtp_params"],
     )
+    if active is not None and record["status"] == "ok":
+        blocked = active_params_blocker(record["text_model_type"], find_text_config(config)[0])
+        if blocked:
+            active, estimated, reason = None, False, blocked
     record["active_params"] = active
     record["active_params_estimated"] = estimated
     record["active_params_reason"] = reason
@@ -86,8 +94,29 @@ def _add_param_count(hub: Hub, record: dict) -> None:
     if info.safetensors is None:
         record["param_count_reason"] = "repository has no safetensors metadata"
         return
-    record["param_count"] = info.safetensors.total
-    record["safetensors_dtypes"] = dict(info.safetensors.parameters)
+    total, per_dtype = info.safetensors.total, dict(info.safetensors.parameters)
+    if sum(per_dtype.values()) != total:
+        # Seen on ornith-ai/Ornith-1.0-9B (total 1,469,680 against 9,409,813,744 in its one
+        # dtype) and Nemotron-3-Super (total leaves out its F32 tensors). The headers decide.
+        try:
+            counted: Counter = Counter()
+            for dtype, shape in hub.tensors(record["repo_id"]).values():
+                counted[dtype] += math.prod(shape)
+        except Exception as error:
+            record["param_count_reason"] = (
+                f"the Hub's safetensors total ({total:,}) disagrees with its per-dtype counts "
+                f"and the tensor headers could not be read: {classify_error(error)[1]}"
+            )
+            record["warnings"].append(f"Parameter count unknown: {record['param_count_reason']}")
+            return
+        per_dtype = dict(counted)
+        record["warnings"].append(
+            f"The Hub's safetensors total ({total:,}) disagrees with its per-dtype counts; "
+            f"{sum(per_dtype.values()):,} was counted from the tensor headers."
+        )
+        total = sum(per_dtype.values())
+    record["param_count"] = total
+    record["safetensors_dtypes"] = per_dtype
 
 
 def _add_config(hub: Hub, record: dict, config: dict) -> None:
@@ -128,9 +157,9 @@ def _add_config(hub: Hub, record: dict, config: dict) -> None:
 
 def _drop_unloaded(hub: Hub, record: dict, config: dict, text: dict) -> None:
     """Take tensors that are never loaded out of the parameter and dtype counts."""
-    model_type = record["model_type"]
+    model_type = text.get("model_type") or record["model_type"]
     tie = text.get("tie_word_embeddings", config.get("tie_word_embeddings"))
-    if not needs_tensor_headers(model_type, tie):
+    if not needs_tensor_headers(model_type, tie, text):
         return
     try:
         tensors = hub.tensors(record["repo_id"])
@@ -142,7 +171,7 @@ def _drop_unloaded(hub: Hub, record: dict, config: dict, text: dict) -> None:
         record["param_count_reliable"], record["param_count_reason"] = False, reason
         record["warnings"].append(f"Parameter count not verified: {reason}")
         return
-    excluded, warnings = unloaded_tensors(model_type, tie, tensors)
+    excluded, warnings = unloaded_tensors(model_type, tie, tensors, text)
     record["warnings"].extend(warnings)
     total = sum(excluded.values())
     if not total:
@@ -157,10 +186,16 @@ def _add_mtp(hub: Hub, record: dict, text: dict) -> None:
     measured = None
     if record["quant_method"] in (None, "fp8"):
         try:
-            measured = hub.mtp_params(record["repo_id"], text["num_hidden_layers"])
+            measured = hub.mtp_params(record["repo_id"], record["num_layers"])
         except Exception as error:
             record["warnings"].append(f"Could not read MTP tensor headers: {classify_error(error)[1]}")
     record["mtp_params"] = measured
+    if measured == 0:
+        record["warnings"].append(
+            "The config declares multi-token-prediction (MTP) layers but the checkpoint "
+            "stores no MTP tensors, so there is nothing to include or exclude."
+        )
+        return
     size = f"{measured:,} " if measured else "an unmeasured number of "
     record["warnings"].append(
         f"Parameter count includes {size}multi-token-prediction (MTP) weights."

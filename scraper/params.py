@@ -23,6 +23,15 @@ def quantization_info(config: dict) -> tuple[str | None, bool, str | None]:
 
     method = str(quant.get("quant_method") or "unspecified").lower()
     if method == "fp8":
+        # DeepSeek V4 keeps its experts in a packed 4-bit dtype inside int8 tensors
+        # (config.json "expert_dtype": "fp4"), so the Hub's element count is not a
+        # parameter count. transformers moves the key into quantization_config.
+        experts = str(config.get("expert_dtype") or quant.get("expert_dtype") or "fp8").lower()
+        if experts != "fp8":
+            return method, False, (
+                f"fp8 checkpoint with expert_dtype {experts!r}: experts are stored packed, "
+                "so the Hub's tensor element count is not a parameter count."
+            )
         return method, True, None
     if method == "compressed-tensors":
         fmt = str(quant.get("format") or "unspecified").lower()
@@ -49,12 +58,23 @@ _INPUT_EMBEDDING = re.compile(r"(^|\.)(embed_tokens|wte|word_embeddings)\.weight
 _GPT2_MASK = re.compile(r"\.(attn|crossattention)\.(bias|masked_bias)$")
 
 
-def needs_tensor_headers(model_type: str | None, tie: bool | None) -> bool:
+def _gemma4_shared_layers(text: dict) -> range:
+    """Layers whose k/v projections transformers drops on load (modeling_gemma4.py, Gemma4TextModel)."""
+    layers = text.get("num_hidden_layers") or 0
+    shared = text.get("num_kv_shared_layers") or 0
+    return range(layers - shared, layers) if isinstance(shared, int) and shared > 0 else range(0)
+
+
+def needs_tensor_headers(model_type: str | None, tie: bool | None, text: dict | None = None) -> bool:
     """Whether the Hub's parameter total could include tensors that are never loaded."""
+    if model_type == "gemma4_text" and text and len(_gemma4_shared_layers(text)):
+        return True
     return model_type == "gpt2" or tie is not False
 
 
-def unloaded_tensors(model_type: str | None, tie: bool | None, tensors: dict) -> tuple[dict, list[str]]:
+def unloaded_tensors(
+    model_type: str | None, tie: bool | None, tensors: dict, text: dict | None = None
+) -> tuple[dict, list[str]]:
     """Tensors counted in the safetensors total that are not loaded as weights.
 
     tensors maps name -> (dtype, shape). tie is config.json's tie_word_embeddings,
@@ -76,6 +96,23 @@ def unloaded_tensors(model_type: str | None, tie: bool | None, tensors: dict) ->
                 "not loaded; they are not counted."
             )
 
+    if model_type == "gemma4_text" and text:
+        # "layers.{i}.self_attn.{k_proj,v_proj,k_norm,v_norm}" of KV-reusing layers are in
+        # _keys_to_ignore_on_load_unexpected (modeling_gemma4.py, Gemma4TextModel.__init__).
+        names = {
+            f"layers.{i}.self_attn.{part}" for i in _gemma4_shared_layers(text)
+            for part in ("k_proj", "v_proj", "k_norm", "v_norm")
+        }
+        dropped = sum(
+            drop(name) for name in tensors
+            if any(name.split(".weight")[0].endswith(stem) for stem in names)
+        )
+        if dropped:
+            warnings.append(
+                f"{dropped:,} values belong to k/v projections of KV-sharing layers that "
+                "transformers does not load; they are not counted."
+            )
+
     head = next((n for n in tensors if _LM_HEAD.search(n)), None)
     embedding = next((n for n in tensors if _INPUT_EMBEDDING.search(n)), None)
     if head and embedding and list(tensors[head][1]) == list(tensors[embedding][1]):
@@ -92,6 +129,19 @@ def unloaded_tensors(model_type: str | None, tie: bool | None, tensors: dict) ->
     return excluded, warnings
 
 
+def active_params_blocker(model_type: str | None, text: dict) -> str | None:
+    """Why the active-parameter estimate cannot be made for this config, or None.
+
+    Gemma 4 per-layer input embeddings are a lookup table of
+    vocab_size_per_layer_input x (layers x hidden_size_per_layer_input) values of which
+    one row is read per token; counting the table as read would understate the speed
+    ceiling, so no estimate is made.
+    """
+    if model_type == "gemma4_text" and (text.get("hidden_size_per_layer_input") or 0) > 0:
+        return "per-layer input embeddings are a lookup table that is not read in full; not modelled"
+    return None
+
+
 def active_params(
     total: int | None,
     reliable: bool | None,
@@ -102,8 +152,9 @@ def active_params(
 
     active = (total - MTP params)
              - (experts - experts_per_token)
-               * 3 * hidden_size * expert_intermediate_size * moe_layers
-    The 3 is the gate, up and down projections.
+               * matrices * expert_input_size * expert_intermediate_size * moe_layers
+    matrices is 3 (gate, up, down) for gated experts and 2 for Nemotron-H, whose
+    experts have no gate; expert_input_size is hidden_size unless a latent width is used.
     """
     if total is None:
         return None, False, "parameter count unknown"
@@ -124,8 +175,8 @@ def active_params(
 
     inactive = (
         (moe["num_experts"] - moe["experts_per_token"])
-        * 3
-        * fields["hidden_size"]
+        * moe.get("matrices_per_expert", 3)
+        * (moe.get("expert_input_size") or fields["hidden_size"])
         * moe["expert_intermediate_size"]
         * moe["num_moe_layers"]
     )

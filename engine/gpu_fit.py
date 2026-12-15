@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 
 from .context import context_limits
 from .memory import (
-    SHARED_PARTS, head_share, kv_bytes, kv_elements, model_weight_bytes, part_bytes,
+    SHARED_PARTS, kv_bytes, kv_elements, kv_head_counts, model_weight_bytes, part_bytes, part_share,
 )
 from .results import APPROXIMATE, Result, merge, unavailable
 from .settings import GIB, Settings
@@ -68,9 +68,10 @@ def tensor_parallel_problem(model: dict, count: int) -> str | None:
         return "head counts unknown"
     if heads % count:
         return f"{heads} attention heads are not divisible by {count}"
-    if kv_heads % count and count % kv_heads:
-        return (f"{kv_heads} KV heads can be neither split across nor "
-                f"replicated over {count} GPUs")
+    for kv_heads in sorted(kv_head_counts(model)):
+        if kv_heads % count and count % kv_heads:
+            return (f"{kv_heads} KV heads can be neither split across nor "
+                    f"replicated over {count} GPUs")
     return None
 
 
@@ -91,10 +92,7 @@ def _inputs(model: dict, settings: Settings, gpu: dict):
 def _kv_per_gpu(model: dict, settings: Settings, elements, count: int) -> float:
     total = 0.0
     for part in elements.parts:
-        size = part_bytes(part, settings.batch, settings.kv_bits)
-        if part.name not in SHARED_PARTS:
-            size *= head_share(model, count)
-        total += size
+        total += part_bytes(part, settings.batch, settings.kv_bits) * part_share(model, part, count)
     return total
 
 

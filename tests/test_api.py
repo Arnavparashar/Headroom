@@ -10,29 +10,39 @@ from fastapi.testclient import TestClient
 
 from api.main import app, create_app
 from engine.data import DATA_DIR
+from scraper.normalize import normalize
 
 ROOT = Path(__file__).parent.parent
 QWEN = "Qwen/Qwen3-8B"
 V32 = "deepseek-ai/DeepSeek-V3.2"
 H100 = "h100-80gb-sxm"
-UNSUPPORTED = "test/unsupported-arch"
-GATED = "test/gated-model"
+BARE = "test/bare-record"                 # status ok, but nothing else is known
+WEIGHTS_ONLY = "test/deepseek-v4-weights-only"   # reliable weights, KV not modelled
 NULL_GPU = "test-null-fraction"
 
 REAL_MODELS = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
-NO_CONFIG = next(m["repo_id"] for m in REAL_MODELS if m["status"] == "no_config")
 
 
-def blank(repo_id, status, reason, **known):
-    """A record shaped as the scraper writes one for a model it cannot read."""
+def blank(repo_id, **known):
+    """A record with the scraper's keys and nothing known."""
     record = {key: None for key in REAL_MODELS[0]}
     record.update(
-        repo_id=repo_id, status=status, status_reason=reason, warnings=[],
-        active_params_estimated=False,
+        repo_id=repo_id, status="ok", warnings=[], active_params_estimated=False,
         sources={"config": f"https://huggingface.co/{repo_id}/resolve/main/config.json"},
     )
     record.update(known)
     return record
+
+
+def weights_only_record():
+    """DeepSeek V4's real config with a made-up reliable weight count (this is a test record)."""
+    config = json.loads((ROOT / "tests" / "fixtures" / "deepseek_v4_flash.json").read_text(encoding="utf-8"))
+    fields, warnings = normalize(config)
+    return blank(
+        WEIGHTS_ONLY, model_type="deepseek_v4", param_count=2_000_000_000, param_count_reliable=True,
+        safetensors_dtypes={"BF16": 2_000_000_000}, active_params=1_000_000_000,
+        active_params_estimated=True, warnings=warnings, **fields,
+    )
 
 
 @pytest.fixture(scope="module")
@@ -40,11 +50,7 @@ def client(tmp_path_factory):
     data = tmp_path_factory.mktemp("data")
     web = tmp_path_factory.mktemp("web")
     (web / "index.html").write_text("<h1>placeholder</h1>", encoding="utf-8")
-    synthetic = [
-        blank(UNSUPPORTED, "unsupported_architecture", "model_type 'banana' is not supported",
-              model_type="banana", param_count=1_000_000_000, param_count_reliable=True),
-        blank(GATED, "gated", "gated repository: accept the licence and set HF_TOKEN"),
-    ]
+    synthetic = [blank(BARE), weights_only_record()]
     (data / "models.json").write_text(json.dumps(REAL_MODELS + synthetic), encoding="utf-8")
     gpus = json.loads((DATA_DIR / "gpus.json").read_text(encoding="utf-8"))
     gpus.append({**gpus[0], "id": NULL_GPU, "usable_fraction": None})
@@ -62,17 +68,20 @@ def estimate(client, expect=200, **body):
 
 # ---------------------------------------------------------------- lists
 
-def test_model_list_hides_unsupported_by_default(client):
+def test_model_list(client):
     body = client.get("/api/models").json()
     assert body["count"] == len(body["models"]) > 0
-    assert all(m["supported"] for m in body["models"])
-    downloads = [m["downloads"] for m in body["models"]]
+    assert set(body["models"][0]) == {
+        "repo_id", "model_type", "downloads", "param_count", "param_count_reliable",
+        "max_position_embeddings",
+    }
+    downloads = [m["downloads"] or 0 for m in body["models"]]   # unknown counts sort last
     assert downloads == sorted(downloads, reverse=True)
 
 
-def test_model_list_can_include_unsupported_and_search(client):
-    ids = {m["repo_id"] for m in client.get("/api/models?include_unsupported=true").json()["models"]}
-    assert {UNSUPPORTED, GATED, NO_CONFIG, QWEN} <= ids
+def test_model_list_search(client):
+    ids = {m["repo_id"] for m in client.get("/api/models").json()["models"]}
+    assert {BARE, WEIGHTS_ONLY, QWEN} <= ids
     found = client.get("/api/models?q=qwen3-8b").json()["models"]
     ids = [m["repo_id"] for m in found]
     assert QWEN in ids and all("qwen3-8b" in repo_id.lower() for repo_id in ids)
@@ -105,7 +114,7 @@ def test_config_rope_scaling_limits_cite_the_config(client):
 
 
 def test_unknown_limits_are_null(client):
-    limits = client.get(f"/api/models/{GATED}").json()["context_limits"]
+    limits = client.get(f"/api/models/{BARE}").json()["context_limits"]
     assert limits == {"native": None, "default": None, "extended": None}
 
 
@@ -127,7 +136,7 @@ def test_gpus_and_formats(client):
 
 def test_estimate_totals(client):
     body = estimate(client)
-    assert body["supported"] is True
+    assert {"supported", "status", "status_reason"}.isdisjoint(body)
     assert body["weights"] == {
         "bytes": 16_381_470_720, "exactness": "exact", "warnings": [], "reason": None}
     assert body["kv"]["bytes"] == 4_831_838_208
@@ -236,29 +245,28 @@ def test_sparse_attention_note_is_present_even_when_nothing_fits(client):
     assert not any("Sparse" in w for w in estimate(client)["warnings"])
 
 
-@pytest.mark.parametrize("model", [GATED, NO_CONFIG])
-def test_unreadable_model_gives_no_numbers(client, model):
-    body = estimate(client, model_id=model)
-    assert body["supported"] is False and body["status_reason"]
+def test_a_record_with_nothing_known_gives_no_numbers(client):
+    body = estimate(client, model_id=BARE)
     for key in ("weights", "kv", "total"):
         assert body[key]["bytes"] is None and body[key]["reason"]
     assert {r["status"] for r in body["fit"]} == {"unavailable"}
     assert all(r["decode_ceiling"]["tokens_per_second"] is None for r in body["fit"])
 
 
-def test_unsupported_architecture_keeps_only_what_is_known(client):
-    body = estimate(client, model_id=UNSUPPORTED)
-    assert body["status"] == "unsupported_architecture"
-    assert body["weights"]["bytes"] == 2_000_000_000  # from safetensors metadata
+def test_weights_only_model_keeps_its_weights_and_says_why_the_cache_is_missing(client):
+    body = estimate(client, model_id=WEIGHTS_ONLY)
+    assert body["weights"]["bytes"] == 4_000_000_000     # 2 billion BF16 values, from the test record
+    assert "not modelled" in body["kv"]["reason"]
     assert body["kv"]["bytes"] is None and body["total"]["bytes"] is None
     assert {r["status"] for r in body["fit"]} == {"unavailable"}
-    without = estimate(client, model_id=UNSUPPORTED, include_mtp=False)["weights"]
-    assert without["exactness"] == "upper_bound" and "was not applied" in without["warnings"][0]
+    # DeepSeek V4 declares MTP layers, so excluding them cannot be done without a measured size.
+    without = estimate(client, model_id=WEIGHTS_ONLY, include_mtp=False)["weights"]
+    assert without["bytes"] is None and "MTP" in without["reason"]
 
 
 @pytest.mark.parametrize("model,expected", [
     (QWEN, "BF16"), (V32, "FP8"), ("openai-community/gpt2", "FP32"),
-    ("openai/gpt-oss-20b", "MXFP4"), (GATED, None),
+    ("openai/gpt-oss-20b", "MXFP4"), (BARE, None),
 ])
 def test_native_format(client, model, expected):
     assert client.get(f"/api/models/{model}").json()["native_format"] == expected
