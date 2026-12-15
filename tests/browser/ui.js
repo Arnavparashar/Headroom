@@ -9,12 +9,14 @@ const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if
 
 (async () => {
   const browser = await chromium.launch({ executablePath: exe });
-  const problems = [], outside = [];
+  const problems = [], outside = [], apiCalls = [], failedFiles = [];
   async function open(query = "", viewport = { width: 1200, height: 900 }, extra = {}, path = "/calculator/") {
     const page = await browser.newPage({ viewport, ...extra });
     page.on("console", (m) => { if (["error", "warning"].includes(m.type())) problems.push(m.text()); });
     page.on("pageerror", (e) => problems.push(String(e)));
     page.on("request", (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith("data:")) outside.push(r.url()); });
+    page.on("request", (r) => { if (new URL(r.url()).pathname.startsWith("/api/")) apiCalls.push(r.url()); });
+    page.on("response", (r) => { if (r.status() >= 400 && new URL(r.url()).pathname !== "/favicon.ico") failedFiles.push(`${r.status()} ${r.url()}`); });
     await page.goto(BASE + path + query);
     await settle(page);
     return page;
@@ -55,10 +57,10 @@ const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if
   for (let i = 0; i < 20; i++) { hudStates.add(await text(land, "#hud-state")); await land.waitForTimeout(450); }
   check(hudStates.size >= 3, `the scene moves through states (${[...hudStates].join(" / ")})`);
   const stats = await land.evaluate(async () => {
-    const m = (await (await fetch("/api/models")).json()).models, g = (await (await fetch("/api/gpus")).json()).gpus;
+    const m = (await (await fetch("/data/index.json")).json()).models, g = (await (await fetch("/data/gpus.json")).json()).gpus;
     return { models: m.length, orgs: new Set(m.map((x) => x.repo_id.split("/")[0])).size, gpus: g.length };
   });
-  check((await text(land, "#stat-models")).replace(/,/g, "") === String(stats.models), `models count is read from the API (${stats.models})`);
+  check((await text(land, "#stat-models")).replace(/,/g, "") === String(stats.models), `models count is read from the data files (${stats.models})`);
   check((await text(land, "#stat-orgs")).replace(/,/g, "") === String(stats.orgs), `organisations count is read from the data (${stats.orgs})`);
   check((await text(land, "#stat-gpus")) === String(stats.gpus), `GPU count is read from the data (${stats.gpus})`);
   check((await text(land, "#how")).includes("Pick a model") && (await text(land, "#how")).includes("See what fits"), "how it works has the three steps");
@@ -170,7 +172,7 @@ const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if
   check(big > 0 && big < all, `size filter narrows (${big})`);
   const sizes = await page.evaluate(async () => {
     const rows = [...document.querySelectorAll("#results .row")].map((r) => r.dataset.repo);
-    const m = (await (await fetch("/api/models")).json()).models;
+    const m = (await (await fetch("/data/index.json")).json()).models;
     return rows.every((r) => m.find((x) => x.repo_id === r).param_count >= 70e9);
   });
   check(sizes, "every listed model is 70B or more");
@@ -374,10 +376,12 @@ const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if
   check(warning.includes("YaRN must be enabled") && warning.includes("factor 4.0"), "YaRN warning inline");
   check((await text(page, "#warnings")).includes(warning), "same warning listed verbatim in results");
   check(await page.evaluate(async () => {
-    const r = await (await fetch("/api/estimate", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model_id: "Qwen/Qwen3-8B", context_tokens: 4096, weight_format: "BF16", gpu_id: "h100-80gb-sxm" }) })).json();
+    const E = await import("/engine/index.js");
+    const record = await (await fetch("/data/models/Qwen/Qwen3-8B.json")).json();
+    const gpus = (await (await fetch("/data/gpus.json")).json()).gpus;
+    const r = E.estimateRequest(record, gpus, { model_id: "Qwen/Qwen3-8B", context_tokens: 4096, weight_format: "BF16", gpu_id: "h100-80gb-sxm" });
     return r.fit[0].warnings.some((w) => w.kind === "assumption" && w.text.startsWith("Runtime overhead"));
-  }), "the API tags the overhead note as an assumption");
+  }), "the engine tags the overhead note as an assumption");
 
   console.log("--- GPU table: My GPU, filters, URL round trip");
   await page.click('#presets button:has-text("32K")');
@@ -588,6 +592,8 @@ const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if
   console.log("---");
   check(problems.length === 0, `no console errors ${problems.slice(0, 5).join(" / ")}`);
   check(outside.length === 0, `no requests to other hosts ${outside.slice(0, 3).join(" ")}`);
+  check(apiCalls.length === 0, `no page calls /api: the site needs no server ${apiCalls.slice(0, 3).join(" ")}`);
+  check(failedFiles.length === 0, `every file the pages ask for is found ${failedFiles.slice(0, 3).join(" ")}`);
   console.log(`${failures} failure(s)`);
   await browser.close();
   process.exit(failures ? 1 : 0);

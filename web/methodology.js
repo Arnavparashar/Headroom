@@ -1,9 +1,9 @@
-"use strict";
+// The format table and the embedding note come from the engine the calculator uses.
+import { formatsInfo } from "/engine/index.js";
 
-// The format table and the embedding note come from the same API the calculator uses.
 (async () => {
   try {
-    const formats = await fetch("/api/formats").then((r) => r.json());
+    const formats = formatsInfo();
     const label = { exact: "exact", approximate: "approximate", upper_bound: "upper bound", lower_estimate: "lower estimate" };
     const rows = formats.formats.map((f) => {
       const tr = document.createElement("tr");

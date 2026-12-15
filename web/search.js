@@ -72,7 +72,7 @@
     });
   }
 
-  // `details` maps repo id -> the full record (from /api/models/<id>) once it has been loaded.
+  // `details` maps repo id -> the full record (a model record from web/data/models) once it has been loaded.
   function architecture(entry, details) {
     const d = details && details[entry.repo];
     const m = entry.model;
@@ -85,7 +85,8 @@
 
   function hasGguf(entry, details) {
     const d = details && details[entry.repo];
-    return d ? Object.keys(d.gguf_files || {}).length > 0 : null;
+    if (d) return Object.keys(d.gguf_files || {}).length > 0;
+    return entry.model.has_gguf === undefined ? null : Boolean(entry.model.has_gguf);
   }
 
   // filters: {orgs:Set, sizes:Set, archs:Set, formats:Set}; groups combine with AND, values within one with OR.

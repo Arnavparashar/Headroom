@@ -2,7 +2,8 @@
 
 How much memory an LLM needs for inference, which GPUs it fits on, and the
 fastest it could decode there. A scraper, a hand-kept GPU table, a calculation
-engine, an API and a web page.
+engine (Python, and a JavaScript port that runs in the browser) and a web page
+that needs no server. A FastAPI app is kept for local development.
 
 Every figure is labelled **exact**, **approximate**, an **upper bound** or a
 **lower estimate**, or is reported as unavailable with a reason.
@@ -16,16 +17,20 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Run the web app, then open http://127.0.0.1:8000:
+Run the site, then open http://127.0.0.1:8000. Either of these works; the site is
+only files (the pages call the JavaScript engine and read `web/data`, never `/api`):
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn api.main:app
+.\.venv\Scripts\python.exe -m uvicorn api.main:app       # local development: files plus the API
+.\.venv\Scripts\python.exe -m http.server 8000 -d web    # files only, as a static host serves them
 ```
 
-Refresh the model data (the app reads it at startup, so restart it afterwards):
+Refresh the model data, then regenerate what the page reads (a FastAPI app reads the data at
+startup, so restart it afterwards):
 
 ```powershell
 .\.venv\Scripts\python.exe -m scraper
+.\.venv\Scripts\python.exe -m scripts.export_web
 ```
 
 The list is built from **organisations, not download rank**. `data/orgs.txt` has
@@ -56,6 +61,7 @@ Tests, and a printed breakdown for one model:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
+node --test tests/js/engine.test.mjs
 .\.venv\Scripts\python.exe -m engine.report Qwen/Qwen3-8B --gpu h100-80gb-sxm
 ```
 
@@ -167,19 +173,50 @@ Step 1 is a fuzzy search (`search.js`, a pure module tested with Node). Every wo
 must match the repository id, or the model type, format or architecture; letters
 may be missing or swapped within a short span. Filters (organisation, size,
 architecture, format) combine with AND between groups and OR inside one. Size
-uses the parameter count of the model list. Architecture and GGUF need each
-model's record, which `/api/models` does not carry, so the page reads the records
-(about 3 MB in all) in the background the first time such a filter is used, and
-shows how far it has got. Variants of one model sit under one row. The three
+uses the parameter count of the model list. Architecture (MoE, vision, hybrid) and
+GGUF come from the model index, `web/data/index.json`, so every filter works at
+once. Variants of one model sit under one row. The three
 precision buttons pick a format by its bits per weight: Full is the model's own
 16-bit or 32-bit format (BF16 if it has none), 8-bit is FP8, 4-bit is Q4_K_M; the
 exact format stays under Advanced.
 
-Browser checks live in `tests/browser/` (`python tests/browser/run.py`). They need
+### The browser engine and the data files
+
+The page calculates in the browser. `web/engine/` is a port of `engine/` and of the
+estimate code in `api/estimate.py`, with the same formulas, messages and labels
+(plain ES modules; no build step, no dependencies). Result objects keep the Python
+field names (`per_count`, `lower_value`, ...) so the two can be compared field by field.
+Python integers have no size limit and JavaScript numbers are exact only to 2^53; the
+one place that matters (a GGUF file size times the active parameters, about 1e23) is done
+in BigInt with Python's correctly rounded division (`web/engine/pyfmt.js`).
+
+`python -m scripts.export_web` writes the data the page reads from `data/`:
+
+| File | Holds |
+|---|---|
+| `web/data/index.json` | one compact entry per model: size, context, format, active parameters, MoE / vision / hybrid flags, whether a GGUF file exists (about 30 KB gzipped) |
+| `web/data/models/<repo id>.json` | the model's full record, read when it is selected |
+| `web/data/gpus.json` | the GPU table |
+
+`python -m scripts.make_vectors` writes `tests/vectors.json`: the Python engine's answer for every
+engine call the golden tests make (recorded while they run, so their hand-checked values are in
+it) and for a seeded sample over all models, formats, contexts, batch sizes, KV precisions and
+GPUs, plus the API's own answers to estimate requests. `node --test tests/js/engine.test.mjs`
+runs each case through the JavaScript engine and requires an identical result. The vectors carry
+the records they use, so a data refresh does not change them; a Python test fails when
+`engine/` or `api/estimate.py` changes after they were written, and another when `web/data` is
+out of date. After changing the Python engine, run `make_vectors`, then fix the port until the
+Node test passes.
+
+Browser checks live in `tests/browser/` (`python tests/browser/run.py`). They serve `web/` with
+Python's plain static file server (no API) and fail if a page calls `/api` or asks for a file that
+is missing; `--api` runs the same checks against the FastAPI app. They need
 Node, the `playwright-core` package (on `NODE_PATH`) and a Chromium build (set
 `CHROMIUM` to its executable).
 
-Interactive API docs are at http://127.0.0.1:8000/docs. Nothing contacts
+### The API (local development)
+
+The pages do not use it. Interactive API docs are at http://127.0.0.1:8000/docs. Nothing contacts
 Hugging Face while serving.
 
 | Endpoint | Returns |

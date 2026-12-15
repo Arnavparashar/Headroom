@@ -70,6 +70,10 @@
 .more { display: block; width: calc(100% - 28px); margin: 10px 14px; }
 
 .selected { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-block); background: var(--card-raised); border-left: 3px solid var(--accent); }
+/* early.js: the first paint already has the selected-model card, at about its final height. */
+.has-model #search-panel { display: none; }
+.has-model #selected { display: flex; min-height: 4.6rem; }
+@media (max-width: 520px) { .has-model #selected { min-height: 10.8rem; } }
 .selected .nm { font: 700 1.15rem var(--font-head); letter-spacing: -0.01em; flex: 1 1 14rem; min-width: 0; }
 .selected .nm small { display: block; font: 400 0.82rem var(--font-body); color: var(--muted); letter-spacing: 0; }
 .selected .facts { color: var(--muted); font-size: 0.88rem; display: flex; flex-wrap: wrap; gap: 4px 14px; }

@@ -1,7 +1,9 @@
-"use strict";
+// All calculation happens in the engine (/engine, a port of the Python engine/ that tests/vectors.json
+// checks exactly). This file only collects inputs, calls it, and renders what comes back.
+// Data is inserted as text nodes only. It runs with no server: the data are static files.
 
-// All calculation happens in the API. This file only collects inputs, calls
-// it, and renders what comes back. Data is inserted as text nodes only.
+import { RequestError, estimateRequest, formatsInfo, modelDetail } from "/engine/index.js";
+import { loadGpus, loadIndex, loadRecord } from "/store.js";
 
 const GIB = 2 ** 30;
 const GB = 1e9;
@@ -37,7 +39,6 @@ const app = {
   // search
   query: "", filters: { orgs: new Set(), sizes: new Set(), archs: new Set(), formats: new Set() },
   browse: false, engaged: true, shown: PAGE, expanded: new Set(), groups: [], rows: [], active: -1, moreOrgs: false,
-  details: {}, indexed: false, indexing: 0, renderTimer: null,
 };
 
 // ------------------------------------------------------------ small helpers
@@ -86,22 +87,6 @@ function link(url, label) {
   return el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, label);
 }
 
-async function request(path, options) {
-  let response;
-  try {
-    response = await fetch(path, options);
-  } catch (error) {
-    throw new Error(`Could not reach the server (${error.message}). Is it still running?`);
-  }
-  const body = await response.json().catch(() => null);
-  if (response.ok && body) return body;
-  const detail = body && body.detail;
-  if (Array.isArray(detail)) {
-    throw new Error(detail.map((d) => `${d.loc.filter((p) => p !== "body").join(".")}: ${d.msg}`).join("; "));
-  }
-  throw new Error(detail || `The server answered ${response.status}.`);
-}
-
 // A small message in the corner that goes away by itself. An error is orange.
 function showToast(text, kind) {
   const toast = $("toast");
@@ -141,24 +126,19 @@ function paramLabel(count, reliable) {
   return reliable === false ? `~${text}` : text;
 }
 
-const encodeRepo = (repo) => repo.split("/").map(encodeURIComponent).join("/");
-
 // ------------------------------------------------------------ setting up
 
 async function start() {
   const wanted = new URLSearchParams(location.search).get("model");
+  document.documentElement.classList.remove("has-model");   // early.js set it for the first paint
   if (wanted) showSelectedStub(wanted);   // no layout shift: the selection card is there from the start
   try {
-    const [models, gpus, formats] = await Promise.all([
-      request("/api/models"),
-      request("/api/gpus"),
-      request("/api/formats"),
-    ]);
-    app.models = models.models;
-    app.gpus = gpus.gpus;
-    app.formats = formats;
+    const [index, gpus] = await Promise.all([loadIndex(), loadGpus()]);
+    app.models = index.models;
+    app.gpus = gpus;
+    app.formats = formatsInfo();
   } catch (error) {
-    showNotice("fatal", error.message);
+    showNotice("fatal", `Could not read the model data (${error.message}). Reload the page to try again.`);
     $("results-status").textContent = "";
     return;
   }
@@ -597,41 +577,6 @@ function renderSelected() {
   $("search-panel").hidden = true;
 }
 
-// Details of a model (active parameters, architecture) are read from its record, one request each.
-function fetchDetail(repo) {
-  if (app.details[repo] || app.pending && app.pending.has(repo)) return;
-  app.pending = app.pending || new Set();
-  app.pending.add(repo);
-  request(`/api/models/${encodeRepo(repo)}`).then((d) => { app.details[repo] = d; }, () => { app.details[repo] = { failed: true }; })
-    .finally(() => { app.pending.delete(repo); scheduleRender(); });
-}
-
-function scheduleRender() {
-  if (app.renderTimer) return;
-  app.renderTimer = setTimeout(() => { app.renderTimer = null; renderSearch(); }, 120);
-}
-
-// Filtering by architecture needs every model's record, so they are read once, six at a time.
-async function ensureIndex() {
-  if (app.indexed || app.indexing) return;
-  const todo = app.entries.map((e) => e.repo).filter((r) => !app.details[r]);
-  app.indexing = todo.length;
-  let next = 0, done = 0;
-  const worker = async () => {
-    while (next < todo.length) {
-      const repo = todo[next++];
-      try { app.details[repo] = await request(`/api/models/${encodeRepo(repo)}`); } catch (e) { app.details[repo] = { failed: true }; }
-      done++;
-      app.indexing = todo.length - done;
-      if (done % 80 === 0) scheduleRender();
-    }
-  };
-  await Promise.all(Array.from({ length: 6 }, worker));
-  app.indexed = true;
-  app.indexing = 0;
-  renderSearch();
-}
-
 function chipButton(label, pressed, onclick, count, extra) {
   const b = el("button", { type: "button", class: "chip", "aria-pressed": String(pressed), ...extra },
     label, count === undefined ? null : el("span", { class: "count" }, String(count)));
@@ -645,22 +590,19 @@ function toggleFilter(group, id) {
   app.dismissed = false;
   app.shown = PAGE;
   app.active = -1;
-  if (group === "archs" && set.size) ensureIndex();
-  if (group === "formats" && id === "gguf" && set.size) ensureIndex();
   renderSearch();
 }
 
 function renderFilters() {
   const f = app.filters;
   const entries = app.entries;
-  const details = app.details;
-  const orgCounts = Search.facetCounts(entries, "orgs", f, details, (e) => [e.org]);
+  const orgCounts = Search.facetCounts(entries, "orgs", f, null, (e) => [e.org]);
   const orgs = [...orgCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const top = orgs.slice(0, 8).map(([o]) => o);
   for (const o of f.orgs) if (!top.includes(o)) top.push(o);
   const shownOrgs = app.moreOrgs ? orgs.map(([o]) => o) : top;
-  const sizeCounts = Search.facetCounts(entries, "sizes", f, details, (e) => Search.SIZES.filter((s) => e.model.param_count && s[2](e.model.param_count)).map((s) => s[0]));
-  const fmtCounts = Search.facetCounts(entries, "formats", f, details, (e) => [e.format]);
+  const sizeCounts = Search.facetCounts(entries, "sizes", f, null, (e) => Search.SIZES.filter((s) => e.model.param_count && s[2](e.model.param_count)).map((s) => s[0]));
+  const fmtCounts = Search.facetCounts(entries, "formats", f, null, (e) => (e.model.has_gguf ? [e.format, "gguf"] : [e.format]));
   const group = (name, key, chips) => el("div", { class: "filter-group", role: "group", "aria-label": name },
     el("span", { class: "flabel" }, name), ...chips);
   const orgChips = shownOrgs.map((o) => chipButton(o, f.orgs.has(o), () => toggleFilter("orgs", o), orgCounts.get(o) || 0));
@@ -669,15 +611,15 @@ function renderFilters() {
     more.addEventListener("click", () => { app.moreOrgs = !app.moreOrgs; renderFilters(); });
     orgChips.push(more);
   }
-  const archCounts = app.indexed ? Search.facetCounts(entries, "archs", f, details, (e) => {
-    const a = Search.architecture(e, details);
+  const archCounts = Search.facetCounts(entries, "archs", f, null, (e) => {
+    const a = Search.architecture(e, null);
     return a ? Search.ARCHS.map((x) => x[0]).filter((id) => a[id]) : [];
-  }) : null;
+  });
   $("filters").replaceChildren(
     group("Organisation", "orgs", orgChips),
     group("Size", "sizes", Search.SIZES.map(([id, label]) => chipButton(label, f.sizes.has(id), () => toggleFilter("sizes", id), sizeCounts.get(id) || 0))),
-    group("Architecture", "archs", Search.ARCHS.map(([id, label]) => chipButton(label, f.archs.has(id), () => toggleFilter("archs", id), archCounts ? archCounts.get(id) || 0 : undefined))),
-    group("Format", "formats", Search.FORMATS.map(([id, label]) => chipButton(label, f.formats.has(id), () => toggleFilter("formats", id), id === "gguf" ? undefined : fmtCounts.get(id) || 0))));
+    group("Architecture", "archs", Search.ARCHS.map(([id, label]) => chipButton(label, f.archs.has(id), () => toggleFilter("archs", id), archCounts.get(id) || 0))),
+    group("Format", "formats", Search.FORMATS.map(([id, label]) => chipButton(label, f.formats.has(id), () => toggleFilter("formats", id), fmtCounts.get(id) || 0))));
   const orgGroup = $("filters").firstChild;
   orgGroup.classList.toggle("tall", app.moreOrgs);
 }
@@ -689,9 +631,8 @@ function nameNodes(repo, ranges, nameStart) {
 
 function resultRow(item, index, extra) {
   const entry = item.entry, m = entry.model;
-  const d = app.details[entry.repo];
-  const arch = d && !d.failed ? Search.architecture(entry, app.details) : null;
-  const active = d && !d.failed && d.active_params ? paramLabel(d.active_params, true) : null;
+  const arch = Search.architecture(entry, null);
+  const active = m.active_params ? paramLabel(m.active_params, true) : null;
   const row = el("div", {
     class: "row", id: `opt-${index}`, role: "option", "data-index": index, "data-repo": entry.repo,
     "aria-selected": String(entry.repo === $("model").value), ...extra,
@@ -701,7 +642,7 @@ function resultRow(item, index, extra) {
         arch && arch.vision ? el("span", { class: "tag" }, "Vision") : null,
         arch && arch.hybrid ? el("span", { class: "tag" }, "Hybrid") : null)),
     el("div", { class: "col paramc" }, el("small", null, "Params"), el("b", null, paramLabel(m.param_count, m.param_count_reliable)),
-      active && d.active_params !== m.param_count ? ` · ${active} active` : (d ? "" : " ")),
+      active && m.active_params !== m.param_count ? ` · ${active} active` : ""),
     el("div", { class: "col ctxc" }, el("small", null, "Context"), el("b", null, m.max_position_embeddings ? tokensShort(m.max_position_embeddings) : "–")),
     el("div", { class: "col fmtc" }, el("small", null, "Format"), el("b", null, Grouping.formatLabel(m))));
   return row;
@@ -733,15 +674,13 @@ function renderSearch() {
     $("results-status").textContent = `${app.models.length.toLocaleString("en-US")} models. Type to search, or pick one below.`;
     return;
   }
-  const matches = Search.query(app.entries, app.query, f, app.details);
+  const matches = Search.query(app.entries, app.query, f, null);
   const groups = Search.group(matches, Grouping.describe);
   app.groups = groups;
-  const pending = app.indexing > 0 && (f.archs.size || f.formats.has("gguf"));
-  const progress = pending ? ` Reading architectures… ${app.entries.length - app.indexing} of ${app.entries.length}` : "";
-  $("results-status").textContent = `${matches.length.toLocaleString("en-US")} model${matches.length === 1 ? "" : "s"}${matches.length ? ` in ${groups.length.toLocaleString("en-US")} ${groups.length === 1 ? "family" : "families"}` : ""}.${progress}`;
+  $("results-status").textContent = `${matches.length.toLocaleString("en-US")} model${matches.length === 1 ? "" : "s"}${matches.length ? ` in ${groups.length.toLocaleString("en-US")} ${groups.length === 1 ? "family" : "families"}` : ""}.`;
   if (!groups.length) {
     $("empty").hidden = false;
-    $("empty").firstElementChild.textContent = pending ? "Reading architectures…" : "No models match.";
+    $("empty").firstElementChild.textContent = "No models match.";
     return;
   }
   $("results").hidden = false;
@@ -768,8 +707,6 @@ function renderSearch() {
     items.push(el("li", { role: "presentation" }, el("button", { type: "button", class: "btn more" }, `Show ${Math.min(PAGE, groups.length - visible.length)} more of ${groups.length - visible.length} families`)));
   }
   $("results").replaceChildren(...items);
-  // detail records of the rows on screen: active parameters, architecture tags
-  for (const g of visible) { fetchDetail(g.primary.entry.repo); }
   if (app.active >= 0) setActive(Math.min(app.active, index - 1), false);
 }
 
@@ -782,13 +719,12 @@ async function loadModel() {
   if (repo) {
     renderSelected();
     try {
-      const detail = await request(`/api/models/${encodeRepo(repo)}`);
+      const record = await loadRecord(repo);
       if (ticket !== app.modelRequest) return;
-      app.detail = detail;
-      app.details[repo] = detail;
+      app.detail = modelDetail(record);
     } catch (error) {
       if (ticket !== app.modelRequest) return;
-      showNotice("fatal", error.message);
+      showNotice("fatal", `Could not read the data of ${repo} (${error.message}). Reload the page to try again.`);
     }
   } else {
     renderSelected();
@@ -1016,15 +952,15 @@ async function estimate() {
   let error = $("model").value ? problems.join(" ") : "";
   let result = null, mine = null;
   if ($("model").value && !error) {
-    const post = (payload) => request("/api/estimate", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload),
-    });
-    // The table lists every GPU; with "My GPU" picked the API answers only for that GPU,
-    // so it takes a second request (which also carries the usable-fraction override).
+    // The table lists every GPU; with "My GPU" picked the engine answers only for that GPU, so it
+    // is a second call (which also carries the usable-fraction override).
     const { gpu_id: gpuId, usable_fraction: fraction, ...everyGpu } = body;
     try {
-      [result, mine] = await Promise.all([post(everyGpu), gpuId ? post(body) : null]);
+      if (!app.detail) throw new RequestError(["the model's data is not loaded"]);
+      result = estimateRequest(app.detail, app.gpus, everyGpu);
+      mine = gpuId ? estimateRequest(app.detail, app.gpus, body) : null;
     } catch (failure) {
+      if (!(failure instanceof RequestError)) throw failure;
       error = failure.message;
       result = mine = null;
     }

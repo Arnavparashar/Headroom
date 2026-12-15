@@ -57,3 +57,12 @@ def test_the_javascript_engine_matches_the_python_engine_exactly():
         [NODE, "--test", "tests/js/engine.test.mjs"], cwd=ROOT, capture_output=True, text=True, timeout=600,
     )
     assert done.returncode == 0, done.stdout[-4000:] + done.stderr[-2000:]
+
+
+def test_the_pages_never_call_the_api():
+    """The site is static files: nothing a page loads may need the FastAPI server."""
+    web = ROOT / "web"
+    pages = [p for p in web.rglob("*") if p.suffix in (".js", ".html", ".css") and "data" not in p.relative_to(web).parts]
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        assert "/api/" not in text, f"{page.relative_to(ROOT)} refers to /api/"
