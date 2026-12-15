@@ -23,7 +23,11 @@ const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if
   }
   async function settle(page) { await page.waitForLoadState("networkidle"); await page.waitForTimeout(450); }
   const text = (page, sel) => page.locator(sel).evaluate((n) => (n.innerText || n.textContent || "").trim() || n.textContent.trim());
-  const totals = async (page) => (await page.locator("#totals .total").allInnerTexts()).map((t) => t.replace(/\n+/g, " | "));
+  // Every caller expects results, so wait for the three cards: over a real network a model's file can arrive after the page looks idle.
+  const totals = async (page) => {
+    await page.locator("#totals .total").nth(2).waitFor({ timeout: 15000 }).catch(() => {});
+    return (await page.locator("#totals .total").allInnerTexts()).map((t) => t.replace(/\n+/g, " | "));
+  };
   const row = (page, name) => page.locator("#fit > tbody > tr").filter({ has: page.locator(`b:text-is("${name}")`) });
   const H100 = "NVIDIA H100 80GB SXM";
   const adv = async (page) => { if (!(await page.locator("#advanced").evaluate((d) => d.open))) await page.click("#advanced > summary"); };
@@ -247,6 +251,7 @@ const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if
   const pop = await open();
   await pop.click("#popular .chip >> nth=0");
   await settle(pop);
+  await pop.locator("#totals .total").nth(2).waitFor({ timeout: 15000 }).catch(() => {});
   check(await pop.inputValue("#model") !== "" && await pop.locator("#totals .total").count() === 3, "a Popular chip selects a model and shows results");
   await pop.close();
   page = await open();
