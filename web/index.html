@@ -18,13 +18,17 @@
 <div id="link-problems" class="notice error" role="alert" hidden></div>
 
 <form id="inputs" class="card" autocomplete="off">
-  <h2>Inputs</h2>
+  <div class="card-head wide">
+    <h2>Inputs</h2>
+    <button type="button" id="copy-link" title="Copy the address of this page; it holds every input below">Copy link</button>
+  </div>
 
   <div class="field wide">
     <label for="model-search">Search models</label>
-    <input id="model-search" type="search" placeholder="name or model type">
-    <label for="model">Model</label>
-    <select id="model"></select>
+    <input id="model-search" type="search" placeholder="name, organisation, model type or format (fp8, awq…)">
+    <input id="model" type="hidden">
+    <p id="model-count" class="hint" aria-live="polite"></p>
+    <div id="model-list" class="model-list"></div>
   </div>
 
   <div id="model-panel" class="panel wide" aria-live="polite"></div>
@@ -103,7 +107,7 @@
     <summary><h2>How this is calculated</h2></summary>
 
     <h3>Weights</h3>
-    <p class="formula">weight bytes = parameters × bits per weight ÷ 8</p>
+    <p class="formula" data-name="weights">weight bytes = parameters × bits per weight ÷ 8</p>
     <ul>
       <li>The parameter count comes from the repository's safetensors metadata. If it cannot be trusted (for example bitsandbytes checkpoints), weights are unavailable.</li>
       <li>Multimodal counts include the vision and audio encoders.</li>
@@ -116,7 +120,7 @@
     <p>GGUF block sizes are from <a href="https://github.com/ggml-org/llama.cpp/blob/v1.1.1/ggml/src/ggml-common.h" target="_blank" rel="noopener noreferrer">llama.cpp v1.1.1</a>. Q4_K_M and Q5_K_M are <a href="https://github.com/ggml-org/llama.cpp/blob/v1.1.1/tools/quantize/README.md" target="_blank" rel="noopener noreferrer">measurements on Llama-3.1-8B</a> and vary by model. AWQ and GPTQ are 4 + 16/128 (scale) + 4/128 (zero point).</p>
 
     <h3>KV cache</h3>
-    <p class="formula">KV bytes = elements per sequence × batch × KV bits ÷ 8</p>
+    <p class="formula" data-name="kv cache">KV bytes = elements per sequence × batch × KV bits ÷ 8</p>
     <p>Elements are summed layer by layer at context T:</p>
     <table class="plain">
       <thead><tr><th>Layer</th><th>Elements</th></tr></thead>
@@ -140,7 +144,7 @@
     </ul>
 
     <h3>GPU fit</h3>
-    <p class="formula">per-GPU weights + per-GPU KV + overhead ≤ memory (GiB × 2³⁰) × usable fraction</p>
+    <p class="formula" data-name="gpu fit">per-GPU weights + per-GPU KV + overhead ≤ memory (GiB × 2³⁰) × usable fraction</p>
     <ul>
       <li><b>Usable fraction:</b> NVIDIA and AMD default to 0.92, the <a href="https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py" target="_blank" rel="noopener noreferrer">vLLM default through v0.33</a>. Apple defaults to 0.75, or 0.67 for 36 GB and below; these are community-reported and not documented by Apple. On a Mac the real limit is recommendedMaxWorkingSetSize, which <code>sudo sysctl iogpu.wired_limit_mb=N</code> can raise. A GPU with no confirmed value is unavailable until you set one. An override applies only to a GPU you have picked.</li>
       <li>Memory the driver reserves is expected to fit inside the unusable share.</li>
@@ -163,13 +167,13 @@
     </ul>
 
     <h3>Decode speed ceiling</h3>
-    <p class="formula">tokens/s = batch × bandwidth of one GPU ÷ bytes one GPU reads per step</p>
-    <p class="formula">bytes per step = active parameters × bits per weight ÷ 8 ÷ t + that GPU's KV read</p>
+    <p class="formula" data-name="decode ceiling">tokens/s = batch × bandwidth of one GPU ÷ bytes one GPU reads per step</p>
+    <p class="formula" data-name="decode ceiling">bytes per step = active parameters × bits per weight ÷ 8 ÷ t + that GPU's KV read</p>
     <ul>
       <li>This is a <b>ceiling, not a prediction</b>. Real throughput is lower, often much lower. Bandwidth is decimal (GB/s × 10⁹).</li>
       <li>It assumes perfect bandwidth use and no communication cost between GPUs.</li>
       <li>Sparse attention (DeepSeek V3.2, GLM-5): each step reads the latent cache for min(T, index_topk) tokens in every layer and the indexer keys for all T in the layers that hold them. Memory still stores all T for both.</li>
-      <li>Mixture-of-experts: active parameters are estimated as total − (experts − experts per token) × 3 × hidden size × expert size × MoE layers. MTP weights are taken off first. With batch above 1, more experts are read, so this is a lower bound on the weights read.</li>
+      <li>Mixture-of-experts: active parameters are estimated as total − (experts − experts per token) × matrices per expert (3; 2 for Nemotron-H) × expert input size × expert size × MoE layers. MTP weights are taken off first. With batch above 1, more experts are read, so this is a lower bound on the weights read.</li>
     </ul>
 
     <h3>What is not included</h3>
@@ -185,6 +189,9 @@
 </section>
 </main>
 
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="grouping.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

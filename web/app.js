@@ -21,7 +21,7 @@ const app = {
   unit: "gib",
   sort: "", ascending: true,
   formatChosen: false, // false: follow each model's published format
-  modelRequest: 0, estimateRequest: 0, timer: null,
+  modelRequest: 0, estimateRequest: 0, timer: null, toastTimer: null,
 };
 
 // ------------------------------------------------------------ small helpers
@@ -50,6 +50,16 @@ const fromBytes = (bytes) => bytes / (app.unit === "gb" ? GB : GIB);
 const fromGib = (gib) => (app.unit === "gb" ? (gib * GIB) / GB : gib);
 const size = (gib) => decimal(fromGib(gib));
 
+const STATUS = {
+  fits: ["fits", "Fits"], does_not_fit: ["nofit", "Doesn't fit"],
+  invalid_count: ["na", "Invalid count"], unavailable: ["na", "Unavailable"],
+};
+
+function statusPill(status) {
+  const [kind, text] = STATUS[status] || ["na", "Unavailable"];
+  return el("span", { class: `pill ${kind}` }, text);
+}
+
 function badge(exactness) {
   const kind = BADGES[exactness] ? exactness : "unavailable";
   return el("span", { class: `badge ${kind}` }, BADGES[kind] || "unavailable");
@@ -76,6 +86,26 @@ async function request(path, options) {
   throw new Error(detail || `The server answered ${response.status}.`);
 }
 
+// A small message in the corner that goes away by itself. An error is orange.
+function showToast(text, kind) {
+  const toast = $("toast");
+  toast.textContent = text;
+  toast.className = kind === "error" ? "toast error" : "toast";
+  toast.hidden = false;
+  clearTimeout(app.toastTimer);
+  app.toastTimer = setTimeout(() => { toast.hidden = true; }, 3500);
+}
+
+async function copyLink() {
+  // writeUrl keeps the address bar equal to the current inputs, so the address is the link.
+  try {
+    await navigator.clipboard.writeText(location.href);
+    showToast("Link copied");
+  } catch (error) {
+    showToast("Could not copy the link. Copy it from the address bar.", "error");
+  }
+}
+
 function showNotice(id, text) {
   $(id).textContent = text || "";
   $(id).hidden = !text;
@@ -100,12 +130,13 @@ async function start() {
   fillControls();
   const problems = applyUrl();
   showNotice("link-problems", problems.join(" "));
+  fillModels();
   listen();
   await loadModel();
 }
 
 function fillControls() {
-  fillModels("", null);
+  fillModels();
 
   $("fmt").append(el("option", { value: "" }, "Choose a format…"));
   for (const f of app.formats.formats) {
@@ -135,17 +166,50 @@ function fillControls() {
   }
 }
 
-function fillModels(query, selected) {
-  const needle = query.trim().toLowerCase();
-  const matches = app.models.filter((m) =>
-    m.repo_id === selected ||
-    m.repo_id.toLowerCase().includes(needle) ||
-    (m.model_type || "").toLowerCase().includes(needle));
-  const option = (m) => el("option", { value: m.repo_id }, m.repo_id);
-  $("model").replaceChildren(
-    el("option", { value: "" }, matches.length ? "Choose a model…" : "No model matches"),
-    ...matches.map(option));
-  $("model").value = selected || "";
+// Parameters as "7.62B" or "494M"; the count is exact where the Hub reports one.
+function paramLabel(count, reliable) {
+  if (!count) return "size unknown";
+  const text = count >= 1e9 ? `${(count / 1e9).toFixed(2)}B` : `${Math.round(count / 1e6)}M`;
+  return reliable === false ? `~${text}` : text;
+}
+
+// The visible list of every model that matches the search, by organisation, with the
+// variants of one model (base, instruct, quantized) together under its name.
+function fillModels() {
+  const query = $("model-search").value.trim();
+  const selected = $("model").value;
+  const found = app.models.filter((m) => Grouping.matches(m, query));
+  const orgs = Grouping.group(found);
+  const open = query !== "";   // with no search the organisations start closed
+  const row = ({ model, label }, alone) => {
+    const chosen = model.repo_id === selected;
+    return el("li", null, el("button", {
+      type: "button", class: "model-row", "data-repo": model.repo_id, "aria-pressed": String(chosen),
+    },
+      el("span", { class: "repo" }, model.repo_id),
+      alone ? null : el("span", { class: "variant" }, label),
+      el("span", { class: "meta" }, paramLabel(model.param_count, model.param_count_reliable)),
+      el("span", { class: "meta" }, Grouping.formatLabel(model))));
+  };
+  const family = (f) => f.variants.length === 1
+    ? row(f.variants[0], true)
+    : el("li", { class: "family" },
+        el("div", { class: "family-name" }, f.family, el("span", { class: "meta" }, paramLabel(f.params, true))),
+        el("ul", null, ...f.variants.map((v) => row(v, false))));
+  const sections = orgs.map((o) => el("details",
+    { class: "org", open: open || o.families.some((f) => f.variants.some((v) => v.model.repo_id === selected)) },
+    el("summary", null, o.org || "(no organisation)", el("span", { class: "meta" }, `${o.count} model${o.count === 1 ? "" : "s"}`)),
+    el("ul", null, ...o.families.map(family))));
+  $("model-count").textContent = found.length
+    ? `${found.length} of ${app.models.length} models in ${orgs.length} organisation${orgs.length === 1 ? "" : "s"}`
+    : "No model matches";
+  $("model-list").replaceChildren(...sections);
+}
+
+function chooseModel(repo) {
+  $("model").value = repo;
+  fillModels();
+  loadModel();
 }
 
 // Read the query string into the controls. Returns what could not be applied;
@@ -153,6 +217,11 @@ function fillModels(query, selected) {
 function applyUrl() {
   const params = new URLSearchParams(location.search);
   const problems = [];
+  if (params.has("model")) {
+    const repo = params.get("model");
+    if (app.models.some((m) => m.repo_id === repo)) $("model").value = repo;
+    else problems.push(`The link asked for model "${repo}", which is not available.`);
+  }
   const choose = (id, value, what) => {
     $(id).value = value;
     if ($(id).value !== value) {
@@ -164,8 +233,6 @@ function applyUrl() {
   };
 
   // A first visit selects no model.
-  if (params.has("model")) choose("model", params.get("model"), "model");
-
   $("ctx").value = params.has("ctx") ? params.get("ctx") : "4096";
   $("batch").value = params.get("batch") || "";
   $("overhead").value = params.get("overhead") || "";
@@ -211,8 +278,12 @@ function writeUrl() {
 
 function listen() {
   $("inputs").addEventListener("submit", (event) => event.preventDefault());
-  $("model-search").addEventListener("input", (event) => fillModels(event.target.value, $("model").value));
-  $("model").addEventListener("change", loadModel);
+  $("copy-link").addEventListener("click", copyLink);
+  $("model-search").addEventListener("input", fillModels);
+  $("model-list").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-repo]");
+    if (button) chooseModel(button.dataset.repo);
+  });
   for (const id of ["ctx", "batch", "overhead", "uf"]) {
     $(id).addEventListener("input", () => changed(300));
   }
@@ -480,12 +551,13 @@ function render() {
 
 function renderTotals() {
   const result = app.result;
-  const box = (title, figure, extra) => el("div", { class: "total" },
+  const box = (title, figure, extra, hero) => el("div", { class: hero ? "total hero" : "total" },
     el("h3", null, title),
     figure.bytes === null
       ? el("p", { class: "reason" }, `Unavailable: ${figure.reason}`)
       : el("p", { class: "number" },
-        figure.bytes === 0 ? "none counted (see warnings)" : `${decimal(fromBytes(figure.bytes))} ${unitName()}`),
+        ...(figure.bytes === 0 ? ["none counted (see warnings)"]
+          : [decimal(fromBytes(figure.bytes)), " ", el("span", { class: "unit" }, unitName())])),
     badge(figure.exactness),
     extra);
 
@@ -505,9 +577,9 @@ function renderTotals() {
       .map((p) => `${names[p.name] || p.name} ${decimal(fromBytes(p.bytes))} ${unitName()}`).join(", "))
     : null;
   $("totals").replaceChildren(
+    box("Total (without overhead)", result.total, null, true),
     box("Weights", result.weights),
-    box("KV cache", result.kv, parts),
-    box("Total (without overhead)", result.total));
+    box("KV cache", result.kv, parts));
 
   const warnings = new Set([...result.warnings, ...result.weights.warnings, ...result.kv.warnings]);
   for (const row of result.fit) {
@@ -571,13 +643,30 @@ function renderHead() {
   $("sort-dir").textContent = app.ascending ? "▲" : "▼";
 }
 
+// The track is one card's memory. The white fill is the memory used, up to the usable
+// limit (the tick); what lies beyond the tick is orange. A figure above the card's memory
+// stretches the scale so it still fits the track.
 function usageBar(row, entry) {
   const share = entry.used_gib / entry.budget_gib;
-  const fill = el("span", { class: entry.fits ? "fill" : "fill over" });
-  fill.style.width = `${Math.min(100, share * 100)}%`;
+  const scale = Math.max(row.memory_gib, entry.used_gib);
+  const at = (gib) => `${(gib / scale) * 100}%`;
+  const over = entry.used_gib > entry.budget_gib;
+  const fill = el("span", { class: over ? "fill" : "fill whole" });
+  fill.style.width = at(Math.min(entry.used_gib, entry.budget_gib));
+  const parts = [fill];
+  if (over) {
+    const overflow = el("span", { class: "overflow" });
+    overflow.style.left = at(entry.budget_gib);
+    overflow.style.width = at(entry.used_gib - entry.budget_gib);
+    parts.push(overflow);
+  }
+  const tick = el("span", { class: "tick", title: "usable limit" });
+  tick.style.left = at(entry.budget_gib);
+  parts.push(tick);
   const where = row.status === "fits" ? "" : ` on ${entry.count}`;
   return el("div", null,
-    el("div", { class: "bar", role: "img", "aria-label": `${Math.round(share * 100)}% of usable memory` }, fill),
+    el("div", { class: "bar", role: "img",
+      "aria-label": `${Math.round(share * 100)}% of usable memory; the tick marks the usable limit` }, ...parts),
     el("div", null, `${size(entry.used_gib)} of ${size(entry.budget_gib)} ${unitName()}${where} (${Math.round(share * 100)}%)`),
     badge(row.exactness));
 }
@@ -631,7 +720,9 @@ function speedCell(row) {
 function tableRow(row, open) {
   const cell = (label, content, attributes) => el("td", { "data-label": label, ...attributes }, content);
   const cells = [
-    cell("GPU", el("div", null, el("b", null, row.name), details(row, open))),
+    cell("GPU", el("div", null,
+      el("div", { class: "gpu-name" }, el("b", null, row.name), statusPill(row.status)),
+      details(row, open))),
     cell("Memory", `${size(row.memory_gib)} ${unitName()}`),
   ];
   if (row.status === "fits") {

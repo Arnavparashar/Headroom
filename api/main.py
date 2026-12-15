@@ -53,11 +53,15 @@ def create_app(data_dir: Path = DATA_DIR, web_dir: Path = WEB_DIR) -> FastAPI:
 
     @app.get("/api/models", response_model=ModelList, responses=INVALID)
     def list_models(q: str = Query("", max_length=200)):
-        needle = q.strip().lower()
+        # Every word must appear in the repo id or the model type.
+        words = q.lower().split()
         found = [
-            ModelSummary(**{k: m[k] for k in ModelSummary.model_fields})
+            ModelSummary(
+                **{k: m[k] for k in ModelSummary.model_fields if k != "native_format"},
+                native_format=native_format(m),
+            )
             for m in models.values()
-            if needle in m["repo_id"].lower() or needle in (m["model_type"] or "").lower()
+            if all(w in m["repo_id"].lower() or w in (m["model_type"] or "").lower() for w in words)
         ]
         found.sort(key=lambda s: (-(s.downloads or 0), s.repo_id))
         return ModelList(count=len(found), models=found)

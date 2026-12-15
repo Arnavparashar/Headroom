@@ -73,7 +73,7 @@ def test_model_list(client):
     assert body["count"] == len(body["models"]) > 0
     assert set(body["models"][0]) == {
         "repo_id", "model_type", "downloads", "param_count", "param_count_reliable",
-        "max_position_embeddings",
+        "max_position_embeddings", "native_format", "quant_method",
     }
     downloads = [m["downloads"] or 0 for m in body["models"]]   # unknown counts sort last
     assert downloads == sorted(downloads, reverse=True)
@@ -265,7 +265,7 @@ def test_weights_only_model_keeps_its_weights_and_says_why_the_cache_is_missing(
 
 
 @pytest.mark.parametrize("model,expected", [
-    (QWEN, "BF16"), (V32, "FP8"), ("openai-community/gpt2", "FP32"),
+    (QWEN, "BF16"), (V32, "FP8"), ("microsoft/DialoGPT-small", "FP16"),
     ("openai/gpt-oss-20b", "MXFP4"), (BARE, None),
 ])
 def test_native_format(client, model, expected):

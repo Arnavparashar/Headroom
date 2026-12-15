@@ -153,6 +153,8 @@ class ModelSummary(BaseModel):
     param_count: int | None
     param_count_reliable: bool | None
     max_position_embeddings: int | None
+    native_format: str | None   # as in ModelDetail; None for AWQ, GPTQ and other quantizations
+    quant_method: str | None
 
 
 class ModelList(BaseModel):
