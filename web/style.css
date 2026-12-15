@@ -56,9 +56,9 @@ body {
 header, main { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-pad); }
 header { padding-top: 24px; }
 h1, h2, h3, .number { font-family: var(--font-head); }
-h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 4px; }
-h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
-h3 { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; margin: 16px 0 6px; }
+h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.015em; margin: 0 0 4px; }
+h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.005em; margin: 0; }
+h3 { font-size: 1rem; font-weight: 700; letter-spacing: 0; margin: 16px 0 6px; }
 header p, .hint { color: var(--muted); font-size: 0.85rem; margin: 4px 0; }
 a { color: var(--text); text-decoration-color: var(--muted); text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--text); }
@@ -104,14 +104,27 @@ dd { margin: 0; min-width: 0; }
   padding: var(--pad-block) 20px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
 }
 .total h3 { margin: 0; font-family: var(--font-body); font-size: 0.8rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
-.total .number { font-size: var(--stat-size); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; margin: 0; }
-.total .number .unit { font-size: 0.45em; font-weight: 600; letter-spacing: -0.01em; color: var(--muted); margin-left: 0.25em; }
+.total .number { font-size: var(--stat-size); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin: 0; }
+.total .number .unit { font-size: 0.45em; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-left: 0.25em; }
 .total.hero { padding: 20px 24px; }
 .total.hero .number { font-size: var(--hero-size); }
 .number { font-variant-numeric: tabular-nums; }
 .reason { color: var(--muted); font-size: 0.85rem; }
 .warnings { margin: 0; padding-left: 20px; font-size: 0.88rem; color: var(--muted); }
 .warnings li { margin-bottom: 6px; }
+.settings-summary { margin: 0 0 14px; color: var(--muted); font-size: 0.88rem; overflow-wrap: anywhere; }
+.assumptions { margin-top: 14px; }
+.assumptions > summary { color: var(--muted); font-size: 0.9rem; }
+.assumptions ul { margin-top: 8px; }
+.label-text { margin-top: 4px; }
+.info {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 6px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--muted);
+  font: italic 700 0.7rem/1 var(--font-head); cursor: pointer; vertical-align: 1px;
+}
+.info:hover, .info[aria-expanded="true"] { color: var(--text); border-color: var(--muted); }
+.help { color: var(--muted); font-size: 0.85rem; border-left: 2px solid var(--line); padding: 2px 0 2px 10px; }
+.help > div:empty { display: none; }
 .warnings li::marker { color: var(--accent); }
 #warnings-title { color: var(--accent-text); }
 
@@ -140,9 +153,9 @@ table.plain caption { text-align: left; color: var(--muted); font-size: 0.8rem; 
 #fit > tbody > tr > td:first-child { width: 26%; }
 #fit th:nth-child(2), #fit td[data-label="Memory"] { white-space: nowrap; overflow-wrap: normal; }
 #fit details[open] { font-size: 0.82rem; }
-#fit .number { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
+#fit .number { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
 .gpu-name { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.gpu-name b { font-family: var(--font-head); font-size: 1rem; letter-spacing: -0.01em; }
+.gpu-name b { font-family: var(--font-head); font-size: 1rem; letter-spacing: 0; }
 
 /* Usage bar: the whole track is the card's memory; the white fill is memory used up to the
    usable limit (the tick); anything past the tick is orange. */

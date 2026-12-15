@@ -46,10 +46,14 @@
     <input id="batch" type="text" inputmode="numeric" placeholder="default 1">
   </div>
   <div class="field">
-    <label for="fmt">Weight format</label>
+    <label for="fmt">Weight format
+      <button type="button" id="fmt-info" class="info" aria-expanded="false" aria-controls="fmt-help"
+        aria-label="About this weight format" title="About this weight format">i</button></label>
     <select id="fmt"></select>
-    <div id="fmt-note" class="hint"></div>
-    <div id="fmt-embed" class="hint"></div>
+    <div id="fmt-help" class="help" hidden>
+      <div id="fmt-note"></div>
+      <div id="fmt-embed"></div>
+    </div>
   </div>
   <div class="field">
     <label for="kv">KV-cache bits</label>
@@ -82,9 +86,14 @@
     </div>
   </div>
   <div id="results-error" class="notice error" hidden></div>
+  <p id="settings-summary" class="settings-summary" hidden></p>
   <div id="totals" class="totals"></div>
   <h3 id="warnings-title" hidden>Warnings</h3>
   <ul id="warnings" class="warnings"></ul>
+  <details id="assumptions-box" class="assumptions" hidden>
+    <summary id="assumptions-title">Assumptions</summary>
+    <ul id="assumptions" class="warnings"></ul>
+  </details>
 </section>
 
 <section class="card">

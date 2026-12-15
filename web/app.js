@@ -281,6 +281,7 @@ function writeUrl() {
 function listen() {
   $("inputs").addEventListener("submit", (event) => event.preventDefault());
   $("copy-link").addEventListener("click", copyLink);
+  $("fmt-info").addEventListener("click", () => toggleFormatHelp());
   $("model-search").addEventListener("input", fillModels);
   $("model-list").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-repo]");
@@ -447,6 +448,12 @@ function markPresets() {
   }
 }
 
+function toggleFormatHelp(show) {
+  const open = show === undefined ? $("fmt-help").hidden : show;
+  $("fmt-help").hidden = !open;
+  $("fmt-info").setAttribute("aria-expanded", String(open));
+}
+
 function describeFormat() {
   const model = app.detail;
   // A native-only format is offered only for checkpoints published in it.
@@ -472,6 +479,7 @@ function describeFormat() {
       : "The checkpoint's format is not determined from the record.";
   }
   $("fmt-note").textContent = note;
+  $("fmt-info").classList.toggle("has-note", Boolean(note));
 }
 
 function describeFraction() {
@@ -565,6 +573,40 @@ function weightsSource(source) {
     ` (${decimal(fromBytes(source.bytes))} ${unitName()}) in ${source.repo}, chosen as ${why}.`);
 }
 
+// A note says how a figure was worked out; a warning says it may be off or needs action.
+// Both come from the API as plain text, so the notes are recognised by their opening words.
+const ASSUMPTION = [
+  /^Weight memory (includes|excludes) .* MTP weights\./,
+  /^Real size of /,
+  /^Active share of the size of /,
+  /^MXFP4 native:/,
+  /^Per-GPU weights are total \/ count/,
+  /^Runtime overhead of /,
+  /^Ceiling only:/,
+  /^Chunked-attention layers are approximated/,
+  /^MLA latent cache \(and any indexer keys\) is not split/,
+  /^Indexer keys are sized at the KV precision/,
+  /^Sparse attention, per step:/,
+  /^Capped at the model's limit/,
+];
+const isAssumption = (text) => ASSUMPTION.some((pattern) => pattern.test(text));
+
+function settingsSummary(result) {
+  const s = result.settings;
+  const format = app.formats.formats.find((f) => f.id === s.weight_format);
+  const gpu = s.gpu_id ? app.gpus.find((g) => g.id === s.gpu_id) : null;
+  const parts = [
+    result.model_id,
+    `${whole(s.context_tokens)} tokens`,
+    `batch ${whole(s.batch)}`,
+    format ? format.label : s.weight_format,
+    `${s.kv_bits}-bit KV cache`,
+    `${s.overhead_gib_per_gpu} GiB overhead per GPU`,
+  ];
+  if (gpu) parts.push(s.gpu_count ? `${s.gpu_count} × ${gpu.name}` : gpu.name);
+  return parts.join(" · ");
+}
+
 function renderTotals() {
   const result = app.result;
   const box = (title, figure, extra, hero) => el("div", { class: hero ? "total hero" : "total" },
@@ -582,8 +624,13 @@ function renderTotals() {
       : [el("p", { class: "hint" }, "Choose a model to see results.")]));
     $("warnings").replaceChildren();
     $("warnings-title").hidden = true;
+    $("assumptions").replaceChildren();
+    $("assumptions-box").hidden = true;
+    $("settings-summary").hidden = true;
     return;
   }
+  $("settings-summary").textContent = settingsSummary(result);
+  $("settings-summary").hidden = false;
   const names = {
     attention: "attention", mla_latent: "latent cache",
     indexer_keys: "indexer keys", indexer_scales: "indexer scales",
@@ -601,8 +648,13 @@ function renderTotals() {
   for (const row of result.fit) {
     for (const text of [...row.warnings, ...row.decode_ceiling.warnings]) warnings.add(text);
   }
-  $("warnings").replaceChildren(...[...warnings].map((text) => el("li", null, text)));
-  $("warnings-title").hidden = warnings.size === 0;
+  const notes = [...warnings].filter(isAssumption);
+  const real = [...warnings].filter((text) => !isAssumption(text));
+  $("warnings").replaceChildren(...real.map((text) => el("li", null, text)));
+  $("warnings-title").hidden = real.length === 0;
+  $("assumptions").replaceChildren(...notes.map((text) => el("li", null, text)));
+  $("assumptions-title").textContent = `Assumptions (${notes.length})`;
+  $("assumptions-box").hidden = notes.length === 0;
 }
 
 // ------------------------------------------------------------ the GPU table
@@ -687,6 +739,11 @@ function usageBar(row, entry) {
     badge(row.exactness));
 }
 
+// A figure's label as plain text. The row's one pill sits in its usage cell.
+function labelText(exactness) {
+  return el("div", { class: "hint label-text" }, BADGES[exactness] || "unavailable");
+}
+
 function countTable(row) {
   const head = ["GPUs", "Weights", "KV", "Overhead", "Used", "Usable", "Free"];
   const body = row.counts.map((c) => {
@@ -715,22 +772,31 @@ function details(row, open) {
   return node;
 }
 
+// The headline is the context you can use as the model is published: what fits, up to the
+// model's stated (not extended) limit. When memory allows more, that comes below it.
 function contextCell(row) {
   const context = row.max_context;
   if (context.tokens === null) return el("span", { class: "reason" }, `Unavailable: ${context.reason}`);
-  const lowerName = context.lower_kind === "default" ? "default limit" : context.lower_kind;
-  const lower = context.lower_limit === null ? null : el("div", { class: "hint" },
-    `within the ${lowerName} of ${whole(context.lower_limit)}: ${whole(context.lower_tokens)}`);
-  return el("div", null,
-    el("div", { class: "number" }, whole(context.tokens), context.tokens === context.limit ? " (model limit)" : ""),
-    lower, badge(context.exactness));
+  const bounded = context.lower_limit !== null;
+  const usable = bounded ? context.lower_tokens : context.tokens;
+  const name = context.lower_kind === "default" ? "default limit" : context.lower_kind;
+  let below = null;
+  if (bounded && context.tokens > usable) {
+    below = el("div", { class: "hint" },
+      `memory allows ${whole(context.tokens)}${context.tokens === context.limit ? " (the model's highest limit)" : ""}, beyond the ${name} of ${whole(context.lower_limit)}`);
+  } else if (bounded && usable === context.lower_limit) {
+    below = el("div", { class: "hint" }, `the ${name}, and all of it fits`);
+  } else if (!bounded && context.tokens === context.limit) {
+    below = el("div", { class: "hint" }, "the model's limit, and all of it fits");
+  }
+  return el("div", null, el("div", { class: "number" }, whole(usable)), below, labelText(context.exactness));
 }
 
 function speedCell(row) {
   const speed = row.decode_ceiling;
   if (speed.tokens_per_second === null) return el("span", { class: "reason" }, `Unavailable: ${speed.reason}`);
   return el("div", null,
-    el("div", { class: "number" }, `≤ ${decimal(speed.tokens_per_second)}`), badge(speed.exactness));
+    el("div", { class: "number" }, `≤ ${decimal(speed.tokens_per_second)}`), labelText(speed.exactness));
 }
 
 function tableRow(row, open) {
@@ -743,7 +809,7 @@ function tableRow(row, open) {
   ];
   if (row.status === "fits") {
     cells.push(
-      cell("GPUs needed", el("div", null, el("div", { class: "number" }, String(row.count)), badge(row.exactness))),
+      cell("GPUs needed", el("div", { class: "number" }, String(row.count))),
       cell("Per-GPU usage", usageBar(row, row.usage)),
       cell("Max context", contextCell(row)),
       cell("Decode ceiling", speedCell(row)));
@@ -755,7 +821,7 @@ function tableRow(row, open) {
     const entry = shownUsage(row);
     const tokens = whole(app.result.settings.context_tokens);
     cells.push(
-      cell("GPUs needed", el("div", null, el("div", { class: "reason" }, row.message), badge(row.exactness))),
+      cell("GPUs needed", el("div", { class: "reason" }, row.message)),
       cell("Per-GPU usage", entry ? usageBar(row, entry)
         : el("span", { class: "reason" }, "Unavailable: no valid GPU count")),
       cell("Max context and speed",
