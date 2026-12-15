@@ -1,0 +1,53 @@
+"""Launch preparation: the config the pages are written from, the security headers, the workflow."""
+
+import re
+from pathlib import Path
+
+from scripts import apply_site
+
+ROOT = Path(__file__).parent.parent
+GITHUB = "https://github.com/Arnavparashar/Headroom"
+
+
+def test_the_pages_match_site_config_json():
+    assert apply_site.main(["--check"]) == 0, "run python -m scripts.apply_site"
+
+
+def test_every_github_link_uses_the_project_address():
+    pages = [*(ROOT / "web").glob("*.html"), *(ROOT / "web").glob("*/index.html")]
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        for href in re.findall(r'<a [^>]*href="(https://github\.com/[^"]*)"[^>]*>(?:GitHub|Report)', text):
+            assert href.startswith(GITHUB), (page.name, href)
+        assert 'class="report-link"' in text and "Report a wrong number" in text, page
+
+
+def test_launch_placeholders_are_all_in_site_config():
+    config = apply_site.load()
+    assert config["github_url"] == GITHUB
+    # The two undecided values are marked TODO there and nowhere else.
+    assert apply_site.is_todo(config["preview_image_url"]) and apply_site.is_todo(config["licence"])
+    for page in (ROOT / "web").rglob("*.html"):
+        assert "TODO" not in page.read_text(encoding="utf-8"), page
+
+
+def test_the_content_security_policy_is_strict():
+    text = (ROOT / "web" / "_headers").read_text(encoding="utf-8")
+    policy = re.search(r"^\s+Content-Security-Policy: (.+)", text, re.M).group(1)
+    directives = dict(d.strip().split(" ", 1) for d in policy.split(";") if d.strip() and " " in d.strip())
+    assert directives["default-src"] == "'none'"
+    assert directives["script-src"] == "'self' https://static.cloudflareinsights.com"
+    assert "'unsafe-inline'" not in policy and "'unsafe-eval'" not in policy
+    assert directives["style-src"] == "'self'" and directives["frame-ancestors"] == "'none'"
+    # No page carries an inline script or style, which the policy would block.
+    for page in (ROOT / "web").rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html), page
+        assert "<style" not in html and ' style="' not in html, page
+
+
+def test_the_weekly_workflow_is_not_enabled_and_uses_the_secret():
+    text = (ROOT / ".github" / "workflows" / "weekly-scrape.yml").read_text(encoding="utf-8")
+    assert not re.search(r"^\s*schedule:", text, re.M), "the schedule must stay commented out until launch"
+    assert "secrets.HF_TOKEN" in text
+    assert "git diff --cached --quiet" in text      # commits only if the data changed
