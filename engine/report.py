@@ -36,7 +36,7 @@ def describe(model: dict, gpu: dict) -> None:
     limits = context_limits(model)
     text = f"  context limits: max_position_embeddings {limits.declared:,}"
     if limits.native:
-        text += f", native {limits.native:,}"
+        text += f", {limits.native_label} {limits.native:,}"
         if limits.extended:
             text += f", extended {limits.extended:,} ({limits.method})"
         text += f"\n    source: {limits.source}"

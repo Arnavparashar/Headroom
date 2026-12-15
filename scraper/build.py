@@ -5,7 +5,13 @@ from pathlib import Path
 from .defaults import source_url
 from .hub import Hub, classify_error
 from .normalize import UnsupportedArchitecture, find_text_config, normalize
-from .params import active_params, name_check, quantization_info
+from .params import (
+    active_params,
+    name_check,
+    needs_tensor_headers,
+    quantization_info,
+    unloaded_tensors,
+)
 
 NORMALIZED_KEYS = (
     "text_model_type", "num_layers", "num_attention_heads", "num_kv_heads",
@@ -29,6 +35,7 @@ def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, r
         "safetensors_dtypes": None,
         "quant_method": None,
         "mtp_params": None,
+        "unloaded_params": None,
         "active_params": None,
         "active_params_estimated": False,
         "active_params_reason": None,
@@ -95,6 +102,8 @@ def _add_config(hub: Hub, record: dict, config: dict) -> None:
                 record["warnings"].append(quant_warning)
             if not reliable:
                 record["param_count_reason"] = quant_warning
+            else:
+                _drop_unloaded(hub, record, config, text)
 
         fields, warnings = normalize(config)
     except UnsupportedArchitecture as error:
@@ -115,6 +124,33 @@ def _add_config(hub: Hub, record: dict, config: dict) -> None:
         )
     if fields["num_nextn_predict_layers"] > 0 and record["param_count"] is not None:
         _add_mtp(hub, record, text)
+
+
+def _drop_unloaded(hub: Hub, record: dict, config: dict, text: dict) -> None:
+    """Take tensors that are never loaded out of the parameter and dtype counts."""
+    model_type = record["model_type"]
+    tie = text.get("tie_word_embeddings", config.get("tie_word_embeddings"))
+    if not needs_tensor_headers(model_type, tie):
+        return
+    try:
+        tensors = hub.tensors(record["repo_id"])
+    except Exception as error:
+        reason = (
+            "could not read tensor headers to rule out a tied copy or mask buffers: "
+            f"{classify_error(error)[1]}"
+        )
+        record["param_count_reliable"], record["param_count_reason"] = False, reason
+        record["warnings"].append(f"Parameter count not verified: {reason}")
+        return
+    excluded, warnings = unloaded_tensors(model_type, tie, tensors)
+    record["warnings"].extend(warnings)
+    total = sum(excluded.values())
+    if not total:
+        return
+    record["unloaded_params"] = total
+    record["param_count"] -= total
+    for dtype, count in excluded.items():
+        record["safetensors_dtypes"][dtype] -= count
 
 
 def _add_mtp(hub: Hub, record: dict, text: dict) -> None:

@@ -17,6 +17,9 @@ from dataclasses import dataclass
 class ContextLimits:
     declared: int | None           # max_position_embeddings
     native: int | None = None
+    # "native limit" when a model card states it; "pre-YaRN length" or
+    # "pre-scaling length" when it is the original length in config rope_scaling.
+    native_label: str | None = None
     extended: int | None = None
     method: str | None = None      # how `extended` is reached
     source: str | None = None      # where native and extended come from
@@ -55,7 +58,7 @@ def context_limits(model: dict) -> ContextLimits:
                 f"original_max_position_embeddings {card['native_context']}"
             )
         return ContextLimits(
-            declared, card["native_context"], extended, method,
+            declared, card["native_context"], "native limit", extended, method,
             f"model card, {card['source_url']}", card["source_url"], declared_url,
             setup, card.get("extension_caveat"),
         )
@@ -67,6 +70,7 @@ def context_limits(model: dict) -> ContextLimits:
         return ContextLimits(declared, declared_url=declared_url)
 
     factor = rope.get("factor")
+    label = "pre-scaling length" if kind == "llama3" else "pre-YaRN length"
     if kind == "llama3":
         method = "llama3 rope scaling"
     elif factor and original * factor == declared:
@@ -75,7 +79,7 @@ def context_limits(model: dict) -> ContextLimits:
         method = "YaRN"
     config_url = (model.get("sources") or {}).get("config")
     return ContextLimits(
-        declared, original, declared, method, "config rope_scaling", config_url, declared_url,
+        declared, original, label, declared, method, "config rope_scaling", config_url, declared_url,
     )
 
 
@@ -103,7 +107,7 @@ def context_warning(model: dict, context_tokens: int) -> str | None:
     text = f"Context {context_tokens:,} exceeds max_position_embeddings {limits.declared:,}."
     if not limits.native:
         return text
-    text += f" Native limit {limits.native:,}"
+    text += f" {limits.native_label[0].upper()}{limits.native_label[1:]} {limits.native:,}"
     if limits.extended:
         text += f"; extended limit {limits.extended:,} with {limits.method}"
         if limits.extended > limits.declared:

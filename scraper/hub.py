@@ -110,6 +110,15 @@ class Hub:
             raise ValueError("config.json is not a JSON object")
         return config
 
+    def tensors(self, repo_id: str) -> dict:
+        """{tensor name: (dtype, shape)} for every safetensors file, from the headers only."""
+        metadata = with_retry(lambda: self.api.get_safetensors_metadata(repo_id))
+        return {
+            name: (info.dtype, info.shape)
+            for file in metadata.files_metadata.values()
+            for name, info in file.tensors.items()
+        }
+
     def mtp_params(self, repo_id: str, num_layers: int) -> int | None:
         """Parameters stored in layers past num_hidden_layers, from safetensors headers.
 

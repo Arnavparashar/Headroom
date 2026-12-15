@@ -41,6 +41,49 @@ def weight_bytes(param_count: int, fmt: WeightFormat) -> float:
     return param_count * fmt.bpw / 8
 
 
+# Bits for the tensors an MXFP4 checkpoint leaves unquantized.
+_UNPACKED_BITS = {"BF16": 16, "F16": 16, "F32": 32}
+MXFP4_VALUES = "U8"
+
+
+def _mxfp4_checkpoint_bytes(model: dict, fmt: WeightFormat) -> Result:
+    """Whole-checkpoint bytes: the packed values at 4.25 bits, the rest as stored."""
+    dtypes = model.get("safetensors_dtypes") or {}
+    if model.get("quant_method") != "mxfp4" or MXFP4_VALUES not in dtypes:
+        return unavailable(f"{fmt.label} applies only to checkpoints published in MXFP4")
+    rest = {name: n for name, n in dtypes.items() if name != MXFP4_VALUES}
+    unknown = sorted(set(rest) - set(_UNPACKED_BITS))
+    if unknown:
+        return unavailable(f"the checkpoint also holds dtypes with no known size here: {', '.join(unknown)}")
+    packed = dtypes[MXFP4_VALUES]
+    total = weight_bytes(packed, fmt) + sum(n * _UNPACKED_BITS[name] / 8 for name, n in rest.items())
+    note = (
+        f"MXFP4 native: {packed:,} parameters at {fmt.bpw:g} bits and "
+        f"{sum(rest.values()):,} at their stored precision."
+    )
+    return Result(total, fmt.exactness, (note,))
+
+
+def active_weight_bytes(model: dict, fmt: WeightFormat) -> Result:
+    """Weight bytes read per decode step."""
+    active = model.get("active_params")
+    if active is None:
+        return unavailable(f"active parameters unknown: {model.get('active_params_reason')}")
+    if not fmt.native_only:
+        return Result(weight_bytes(active, fmt), fmt.exactness)
+
+    whole = _mxfp4_checkpoint_bytes(model, fmt)
+    if not whole.available:
+        return whole
+    if (model.get("num_nextn_predict_layers") or 0) > 0:
+        return unavailable("MTP weights cannot be separated by dtype in an MXFP4 checkpoint")
+    # The skipped weights are those of inactive experts, which are all MXFP4.
+    inactive = model["param_count"] - active
+    if not 0 <= inactive <= model["safetensors_dtypes"][MXFP4_VALUES]:
+        return unavailable("inactive weights do not fit inside the MXFP4 part")
+    return Result(whole.value - weight_bytes(inactive, fmt), fmt.exactness, whole.warnings)
+
+
 def model_weight_bytes(model: dict, fmt: WeightFormat, include_mtp: bool = True) -> Result:
     """Weight memory for a model record, or why it cannot be computed."""
     total = model.get("param_count")
@@ -80,6 +123,14 @@ def model_weight_bytes(model: dict, fmt: WeightFormat, include_mtp: bool = True)
                 f"The checkpoint stores {higher:,} parameters above 8 bits; "
                 "a uniform 8 bits is assumed here."
             )
+
+    if fmt.native_only:
+        if total != model["param_count"]:
+            return unavailable("MTP weights cannot be separated by dtype in an MXFP4 checkpoint")
+        mixed = _mxfp4_checkpoint_bytes(model, fmt)
+        if not mixed.available:
+            return mixed
+        return Result(mixed.value, combine(exactness, mixed.exactness), merge(warnings, mixed.warnings))
 
     return Result(weight_bytes(total, fmt), exactness, merge(warnings))
 

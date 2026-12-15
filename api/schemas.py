@@ -76,6 +76,7 @@ class ModelRecord(Record):
     safetensors_dtypes: dict[str, int] | None
     quant_method: str | None
     mtp_params: int | None
+    unloaded_params: int | None = None
     active_params: int | None
     active_params_estimated: bool
     active_params_reason: str | None
@@ -102,6 +103,10 @@ class ContextLimit(BaseModel):
     source_url: str | None
 
 
+class NativeLimit(ContextLimit):
+    label: str          # "native limit", "pre-YaRN length" or "pre-scaling length"
+
+
 class ExtendedLimit(ContextLimit):
     method: str
 
@@ -109,7 +114,7 @@ class ExtendedLimit(ContextLimit):
 class ContextLimits(BaseModel):
     """A limit is null when nothing states it; it is never inferred."""
 
-    native: ContextLimit | None
+    native: NativeLimit | None
     default: ContextLimit | None      # max_position_embeddings
     extended: ExtendedLimit | None
 
@@ -161,6 +166,7 @@ class FormatInfo(BaseModel):
     label: str
     bpw: float
     exactness: Exactness
+    native_only: bool
 
 
 class FormatList(BaseModel):
@@ -195,7 +201,7 @@ class EstimateRequest(BaseModel):
     overhead_gib_per_gpu: float = Field(DEFAULT_OVERHEAD_GIB, ge=0, le=1_000_000, allow_inf_nan=False)
     gpu_id: str | None = None
     gpu_count: int | None = Field(None, ge=1)
-    # Overrides every evaluated GPU's own value.
+    # Overrides the chosen GPU's own value; needs gpu_id.
     usable_fraction: float | None = Field(None, gt=0, le=1, allow_inf_nan=False)
     include_mtp: bool = True  # only affects models with MTP weights
 
@@ -207,9 +213,10 @@ class EstimateRequest(BaseModel):
         return value
 
     @model_validator(mode="after")
-    def gpu_count_needs_a_gpu(self):
-        if self.gpu_count is not None and self.gpu_id is None:
-            raise ValueError("gpu_count needs gpu_id")
+    def gpu_specific_fields_need_a_gpu(self):
+        for name in ("gpu_count", "usable_fraction"):
+            if getattr(self, name) is not None and self.gpu_id is None:
+                raise ValueError(f"{name} needs gpu_id")
         return self
 
 
@@ -245,7 +252,7 @@ class MaxContextFigure(Figure):
     limit: int | None
     lower_limit: int | None
     lower_tokens: int | None
-    lower_kind: Literal["default", "native"] | None
+    lower_kind: Literal["default", "pre-YaRN length", "pre-scaling length"] | None
 
 
 class RequestContext(ContextLimits):

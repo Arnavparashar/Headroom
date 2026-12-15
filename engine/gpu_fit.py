@@ -150,7 +150,8 @@ class MaxContext(Result):
     lower_kind says what that limit is:
       "default"  max_position_embeddings, where a model card says going past it
                  needs setup (Qwen3 and YaRN)
-      "native"   the original length, where config rope_scaling already extends it
+      "pre-YaRN length" / "pre-scaling length"
+                 the original length, where config rope_scaling already extends it
     """
 
     limit: int | None = None
@@ -196,7 +197,7 @@ def max_context(model: dict, settings: Settings, gpu: dict, count: int) -> MaxCo
 
     warnings = [f"Capped at the model's limit of {limit:,}."] if low == limit else []
     warnings += list(kv_elements(model, low).warnings)
-    lower, kind = limits.native, "native"
+    lower, kind = limits.native, limits.native_label
     if model.get("card_context"):
         lower, kind = limits.declared, "default"
     if not lower or lower >= limit:

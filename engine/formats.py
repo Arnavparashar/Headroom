@@ -7,6 +7,14 @@ https://github.com/ggml-org/llama.cpp/blob/v1.1.1/ggml/src/ggml-common.h
 Q4_K_M and Q5_K_M mix tensor types, so their average depends on the model. The
 values used are llama.cpp's measurements on Llama-3.1-8B:
 https://github.com/ggml-org/llama.cpp/blob/v1.1.1/tools/quantize/README.md
+
+MXFP4 is 4-bit (E2M1) values with one 8-bit scale per block of 32, so 4.25 bits
+(OCP MX specification v1.1, page 10):
+https://www.opencompute.org/wp-content/uploads/2026/10/OCP_MicroXcaling_Spec_v1.1.0.pdf
+The tensor headers of openai/gpt-oss-20b (revision
+6cee5e81ee83917806bbde320786a8fb61efebee) agree: 10,152,345,600 packed bytes for
+19,110,297,600 values. Only part of such a checkpoint is MXFP4, so this format
+is sized from the checkpoint's own per-dtype counts and applies to no other.
 """
 
 from dataclasses import dataclass
@@ -26,6 +34,8 @@ class WeightFormat:
     label: str
     bpw: float
     exactness: str
+    # Only for checkpoints published in it; bpw then covers the packed part.
+    native_only: bool = False
 
 
 # 4-bit weights, plus an fp16 scale and a 4-bit zero point per group of 128.
@@ -53,6 +63,7 @@ FORMATS = {
         WeightFormat("Q4_K_M", "GGUF Q4_K_M", 4.8944, APPROXIMATE),
         WeightFormat("AWQ_4BIT", "AWQ 4-bit (group 128)", _GROUPED_4BIT, APPROXIMATE),
         WeightFormat("GPTQ_4BIT", "GPTQ 4-bit (group 128)", _GROUPED_4BIT, APPROXIMATE),
+        WeightFormat("MXFP4", "MXFP4 native (mixed)", 4 + 8 / 32, APPROXIMATE, native_only=True),
     )
 }
 
@@ -65,6 +76,9 @@ def native_format(model: dict) -> str | None:
     if model.get("quant_method") == "fp8":
         return "FP8"
     dtypes = model.get("safetensors_dtypes") or {}
+    # The Hub reports the MXFP4 values as U8, counted unpacked.
+    if model.get("quant_method") == "mxfp4" and "U8" in dtypes:
+        return "MXFP4"
     if model.get("quant_method") is None and dtypes:
         main = max(dtypes, key=dtypes.get)
         return {"BF16": "BF16", "F16": "FP16", "F32": "FP32"}.get(main)

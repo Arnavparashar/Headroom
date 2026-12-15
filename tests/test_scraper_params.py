@@ -9,7 +9,8 @@ from huggingface_hub.errors import LocalEntryNotFoundError
 
 from scraper.hub import ATTEMPTS, classify_error, with_retry
 from scraper.normalize import normalize
-from scraper.params import active_params, name_check, quantization_info
+from scraper.build import _drop_unloaded
+from scraper.params import active_params, name_check, quantization_info, unloaded_tensors
 
 FIXTURES = Path(__file__).parent / "fixtures"
 # Hub safetensors.total for Qwen/Qwen3-30B-A3B, read 2026-12-14.
@@ -108,3 +109,65 @@ def test_other_errors_are_not_retried():
     with pytest.raises(ValueError):
         with_retry(fail, sleep=lambda _: None)
     assert len(calls) == 1
+
+
+# Shapes from the safetensors headers of Qwen/Qwen3-0.6B, read 2026-12-15.
+TIED_HEAD = {
+    "lm_head.weight": ("BF16", [151936, 1024]),
+    "model.embed_tokens.weight": ("BF16", [151936, 1024]),
+}
+
+
+def test_a_stored_copy_of_a_tied_embedding_is_counted_once():
+    excluded, warnings = unloaded_tensors("qwen3", True, TIED_HEAD)
+    assert excluded == {"BF16": 151936 * 1024}
+    assert "counted once" in warnings[0]
+
+
+@pytest.mark.parametrize("tie, warns", [(False, False), (None, True)])
+def test_a_second_tensor_is_counted_unless_the_config_ties_it(tie, warns):
+    excluded, warnings = unloaded_tensors("qwen3", tie, TIED_HEAD)
+    assert excluded == {}
+    assert bool(warnings) is warns
+
+
+def test_gpt2_mask_buffers_are_not_parameters_but_attention_biases_are():
+    tensors = {}
+    for i in range(12):
+        tensors[f"h.{i}.attn.bias"] = ("F32", [1, 1, 1024, 1024])
+        tensors[f"h.{i}.attn.c_attn.bias"] = ("F32", [2304])
+    excluded, _ = unloaded_tensors("gpt2", None, tensors)
+    assert excluded == {"F32": 137_022_720 - 124_439_808}
+    assert unloaded_tensors("llama", None, tensors)[0] == {}
+
+
+class HeaderHub:
+    def __init__(self, tensors):
+        self.result = tensors
+
+    def tensors(self, repo_id):
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+def tied_record():
+    # Hub safetensors.total for Qwen/Qwen3-0.6B, which includes the copy.
+    return {"repo_id": "a/b", "model_type": "qwen3", "param_count": 751_632_384,
+            "param_count_reliable": True, "param_count_reason": None,
+            "safetensors_dtypes": {"BF16": 751_632_384}, "unloaded_params": None, "warnings": []}
+
+
+def test_qwen3_0_6b_is_counted_without_the_tied_copy():
+    record = tied_record()
+    _drop_unloaded(HeaderHub(TIED_HEAD), record, {"tie_word_embeddings": True}, {})
+    assert record["param_count"] == 596_049_920
+    assert record["safetensors_dtypes"] == {"BF16": 596_049_920}
+    assert record["unloaded_params"] == 155_582_464
+
+
+def test_unreadable_headers_make_the_count_unreliable():
+    record = tied_record()
+    _drop_unloaded(HeaderHub(ValueError("boom")), record, {"tie_word_embeddings": True}, {})
+    assert record["param_count_reliable"] is False
+    assert "tensor headers" in record["param_count_reason"]

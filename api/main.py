@@ -85,7 +85,10 @@ def create_app(data_dir: Path = DATA_DIR, web_dir: Path = WEB_DIR) -> FastAPI:
     def list_formats():
         return FormatList(
             formats=[
-                FormatInfo(id=f.id, label=f.label, bpw=f.bpw, exactness=f.exactness)
+                FormatInfo(
+                    id=f.id, label=f.label, bpw=f.bpw, exactness=f.exactness,
+                    native_only=f.native_only,
+                )
                 for f in FORMATS.values()
             ],
             kv_bits=list(KV_BITS),

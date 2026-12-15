@@ -9,8 +9,8 @@ from engine.speed import decode_ceiling, sparse_attention_note
 
 from .schemas import (
     ContextLimit, ContextLimits, CountUsage, EstimateRequest, EstimateResponse,
-    ExtendedLimit, GpuFit, KVFigure, KVPart, MaxContextFigure, RequestContext,
-    SizeFigure, SpeedFigure,
+    ExtendedLimit, GpuFit, KVFigure, KVPart, MaxContextFigure, NativeLimit,
+    RequestContext, SizeFigure, SpeedFigure,
 )
 
 INVALID_COUNT = "invalid_count"
@@ -19,7 +19,7 @@ INVALID_COUNT = "invalid_count"
 def limits_for(model: dict) -> ContextLimits:
     limits = context_limits(model)
     return ContextLimits(
-        native=ContextLimit(tokens=limits.native, source_url=limits.source_url)
+        native=NativeLimit(tokens=limits.native, source_url=limits.source_url, label=limits.native_label)
         if limits.native else None,
         default=ContextLimit(tokens=limits.declared, source_url=limits.declared_url)
         if limits.declared else None,

@@ -109,6 +109,7 @@
       <li>Multimodal counts include the vision and audio encoders.</li>
       <li>Multi-token-prediction (MTP) weights are included unless you switch them off.</li>
       <li>A native FP8 checkpoint keeps some tensors above 8 bits, so its FP8 figure is marked approximate.</li>
+      <li>MXFP4 checkpoints (such as gpt-oss) are sized in two parts, from the checkpoint's own counts: the packed weights at 4.25 bits and the rest as stored. The 4.25 bits (32 values of 4 bits plus an 8-bit scale) is from the <a href="https://www.opencompute.org/wp-content/uploads/2026/10/OCP_MicroXcaling_Spec_v1.1.0.pdf" target="_blank" rel="noopener noreferrer">OCP MX specification</a>.</li>
       <li id="embedding-note"></li>
     </ul>
     <table class="plain"><thead><tr><th>Format</th><th>Bits per weight</th><th>Label</th></tr></thead><tbody id="format-table"></tbody></table>
@@ -138,7 +139,7 @@
     <h3>GPU fit</h3>
     <p class="formula">per-GPU weights + per-GPU KV + overhead ≤ memory (GiB × 2³⁰) × usable fraction</p>
     <ul>
-      <li><b>Usable fraction:</b> NVIDIA and AMD default to 0.92, the <a href="https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py" target="_blank" rel="noopener noreferrer">vLLM default through v0.33</a>. Apple defaults to 0.75, or 0.67 for 36 GB and below; these are community-reported and not documented by Apple. On a Mac the real limit is recommendedMaxWorkingSetSize, which <code>sudo sysctl iogpu.wired_limit_mb=N</code> can raise. A GPU with no confirmed value is unavailable until you set one.</li>
+      <li><b>Usable fraction:</b> NVIDIA and AMD default to 0.92, the <a href="https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py" target="_blank" rel="noopener noreferrer">vLLM default through v0.33</a>. Apple defaults to 0.75, or 0.67 for 36 GB and below; these are community-reported and not documented by Apple. On a Mac the real limit is recommendedMaxWorkingSetSize, which <code>sudo sysctl iogpu.wired_limit_mb=N</code> can raise. A GPU with no confirmed value is unavailable until you set one. An override applies only to a GPU you have picked.</li>
       <li>Memory the driver reserves is expected to fit inside the unusable share.</li>
       <li><b>Overhead:</b> 1.0 GiB per GPU by default, approximate, and inside the usable budget.</li>
       <li><b>Tensor parallelism over t GPUs:</b> valid only if attention heads divide by t, and KV heads either divide by t or are replicated (t is a multiple of the KV head count).</li>
@@ -152,7 +153,9 @@
     <h3>Context limits</h3>
     <ul>
       <li><b>Default limit:</b> max_position_embeddings from the model's config.</li>
-      <li><b>Native and extended:</b> from the model card (Qwen3) or the config's rope_scaling, each with a source link. Anything not stated is left out.</li>
+      <li><b>Native limit and extended:</b> from the model card (Qwen3), each with a source link.</li>
+      <li><b>Pre-YaRN length:</b> where the config itself has rope_scaling (for example DeepSeek), the original length before scaling. The default limit already includes the scaling. For Llama-type scaling it is called the pre-scaling length.</li>
+      <li>Anything not stated is left out.</li>
       <li>A context above the default limit is computed, with a warning.</li>
     </ul>
 

@@ -1,5 +1,6 @@
 """Parameter-count reliability and the active-parameter estimate. No network access."""
 
+import math
 import re
 
 # The Hub's safetensors.total already counts logical (unpacked) parameters for
@@ -39,6 +40,56 @@ def quantization_info(config: dict) -> tuple[str | None, bool, str | None]:
             "metadata tensors and overcounts."
         )
     return method, False, f"Quantization method {method!r}: parameter count not verified."
+
+
+_LM_HEAD = re.compile(r"(^|\.)lm_head\.weight$")
+_INPUT_EMBEDDING = re.compile(r"(^|\.)(embed_tokens|wte|word_embeddings)\.weight$")
+# GPT-2 causal-mask buffers. transformers 5.27.1 lists them in
+# GPT2PreTrainedModel._keys_to_ignore_on_load_unexpected, so they are never loaded.
+_GPT2_MASK = re.compile(r"\.(attn|crossattention)\.(bias|masked_bias)$")
+
+
+def needs_tensor_headers(model_type: str | None, tie: bool | None) -> bool:
+    """Whether the Hub's parameter total could include tensors that are never loaded."""
+    return model_type == "gpt2" or tie is not False
+
+
+def unloaded_tensors(model_type: str | None, tie: bool | None, tensors: dict) -> tuple[dict, list[str]]:
+    """Tensors counted in the safetensors total that are not loaded as weights.
+
+    tensors maps name -> (dtype, shape). tie is config.json's tie_word_embeddings,
+    None if the config does not say. Returns ({dtype: element count}, warnings).
+    """
+    excluded: dict[str, int] = {}
+    warnings: list[str] = []
+
+    def drop(name: str) -> int:
+        dtype, shape = tensors[name]
+        excluded[dtype] = excluded.get(dtype, 0) + math.prod(shape)
+        return math.prod(shape)
+
+    if model_type == "gpt2":
+        dropped = sum(drop(name) for name in tensors if _GPT2_MASK.search(name))
+        if dropped:
+            warnings.append(
+                f"{dropped:,} values in the checkpoint are causal-mask buffers that are "
+                "not loaded; they are not counted."
+            )
+
+    head = next((n for n in tensors if _LM_HEAD.search(n)), None)
+    embedding = next((n for n in tensors if _INPUT_EMBEDDING.search(n)), None)
+    if head and embedding and list(tensors[head][1]) == list(tensors[embedding][1]):
+        if tie is True:
+            warnings.append(
+                f"The checkpoint stores lm_head.weight ({drop(head):,} values) but the config "
+                "ties it to the input embedding; it is counted once."
+            )
+        elif tie is None:
+            warnings.append(
+                "The checkpoint stores lm_head.weight at the embedding's shape and config.json "
+                "does not say whether they are tied; both are counted."
+            )
+    return excluded, warnings
 
 
 def active_params(

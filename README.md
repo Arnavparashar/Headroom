@@ -1,125 +1,263 @@
 # llm-memcalc
 
-LLM inference memory and GPU calculator: a scraper, a GPU table, a calculation
+How much memory an LLM needs for inference, which GPUs it fits on, and the
+fastest it could decode there. A scraper, a hand-kept GPU table, a calculation
 engine, an API and a web page.
 
-## Run it
+Every figure is labelled **exact**, **approximate** or an **upper bound**, or is
+reported as unavailable with a reason.
 
-    python -m venv .venv
-    .venv\Scripts\python.exe -m pip install -r requirements.txt
-    .venv\Scripts\python.exe -m uvicorn api.main:app
+## Setup and run (Windows PowerShell)
 
-Then open http://127.0.0.1:8000. The first two lines are only needed once.
+Needs Python 3.11 or later.
 
-## Web page
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-`web/` is plain HTML, CSS and JavaScript, with no build step. All calculation is
-done by the API. Every input is kept in the address bar, so a link restores the
-same view. "Max" fills the model's default limit (`max_position_embeddings`).
+Run the web app, then open http://127.0.0.1:8000:
 
-## API
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api.main:app
+```
 
-Interactive docs are at http://127.0.0.1:8000/docs. The data files are read once
-at startup, and nothing contacts Hugging Face while serving. `web/` is served at
-`/`.
+Refresh the model data (the app reads it at startup, so restart it afterwards):
 
-| Endpoint | Returns |
-|---|---|
-| `GET /api/models?q=&include_unsupported=false` | models, most downloaded first |
-| `GET /api/models/{repo_id}` | the full record plus native, default and extended context limits, each with its source URL |
-| `GET /api/gpus` | the GPU table |
-| `GET /api/formats` | weight formats and KV precisions |
-| `POST /api/estimate` | weight, KV and total size, and a fit row per GPU |
+```powershell
+.\.venv\Scripts\python.exe -m scraper --top-n 100 --include deepseek-ai/DeepSeek-V3
+```
 
-`POST /api/estimate` takes `model_id`, `context_tokens` and `weight_format`, and
-optionally `batch` (1), `kv_bits` (16), `overhead_gib_per_gpu` (1.0),
-`usable_fraction`, `include_mtp` (true), `gpu_id` and `gpu_count` (needs
-`gpu_id`). Unknown fields are rejected.
+`--top-n` (required) takes the most-downloaded text-generation models.
+`--include` adds repositories; quote a list, because PowerShell splits on
+commas: `--include "org/a,org/b"`. `--refresh` re-downloads configs that are
+already cached in `data/raw/`.
 
-- GPU memory fields end in `_gib` (2^30 bytes). Model-level sizes are `bytes`.
-  Bandwidth is decimal GB/s.
-- `usable_fraction` replaces the GPU entry's value on every row evaluated. With
-  neither, the fit is `unavailable`.
-- `include_mtp` only affects models with MTP weights.
-- An unsupported or gated model returns 200, with null figures and reasons. An
-  unknown model or GPU id returns 404.
-- A context above the model's limit is computed and warned about, not blocked.
+Tests, and a printed breakdown for one model:
 
-## Engine
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m engine.report Qwen/Qwen3-8B --gpu h100-80gb-sxm
+```
 
-`engine/` is pure Python over `data/models.json` and `data/gpus.json`. To print a
-breakdown for models in `models.json`:
+Some tests use configs of gated models and are skipped until
+`tests/fetch_fixtures.py` can download them.
 
-    .venv\Scripts\python.exe -m engine.report Qwen/Qwen3-8B --gpu h100-80gb-sxm
+### Gated models
 
-- Every figure is returned as exact, approximate or an upper bound, or as
-  unavailable with a reason.
-- MTP weights count toward weight memory by default (`include_mtp`).
-- A context above `max_position_embeddings` is computed, with a warning that
-  gives the native and extended limits when they are known. `max_context`
-  reports a figure for each.
-- Context limits come from the config's `rope_scaling`, or from
-  `data/context_limits.json` (hand-kept, one model card URL per entry) where
-  the config has none, as with Qwen3.
-- Qwen3 (4B, 8B, 14B, 32B): 32,768 native and 131,072 with YaRN come from the
-  [Qwen3-8B model card](https://huggingface.co/Qwen/Qwen3-8B) and its
-  siblings. 40,960 is the default limit (32,768 output + 8,192 prompt), so
-  nothing is warned up to it. Above it, YaRN must be enabled (`rope_type` yarn,
-  `factor` 4.0, `original_max_position_embeddings` 32768), and the card says
-  static YaRN may hurt quality on shorter texts.
-- The decode speed is a ceiling, not a prediction. Under tensor parallelism:
-
-      tokens/s = batch x per-GPU bandwidth / per-GPU bytes read per step
-      per-GPU bytes = active weight bytes / t + that GPU's KV read
-
-  The KV read is the GPU's KV heads for normal attention, and the whole cache
-  for MLA.
-- DeepSeek Sparse Attention (V3.2), per decode step at context T:
-  - latent cache read: `min(T, index_topk)` tokens
-  - indexer keys read: all T tokens
-  - memory still stores all T tokens for both
-- DeepSeek V3 is outside the top 20, so add it when rescraping:
-  `--include deepseek-ai/DeepSeek-V3`.
-
-## Scraper
-
-    .venv\Scripts\python.exe -m scraper --top-n 20
-
-Gated models need a Hugging Face token from an account that has been granted
-access to them. Put it in a `.env` file in this folder (ignored by git):
+Put a Hugging Face token in a `.env` file in this folder (ignored by git). The
+token's account must have accepted each model's licence on its page.
 
     HF_TOKEN=your_token_here
 
 A `HF_TOKEN` environment variable, if set, takes precedence over the file.
 
-## Units
+## Data sources
 
-- **GPU and Apple memory** (`memory_gib` in `data/gpus.json`) is binary GiB
-  (1 GiB = 1,073,741,824 bytes), although vendors write "GB".
-- **Memory bandwidth** (`memory_bandwidth_gbps`) is decimal GB/s.
-- The driver-reserved gap is not modelled separately. For example, an A100 40GB
-  reports 40,537 of 40,960 MiB
-  ([NVIDIA MIG user guide](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/getting-started-with-mig.html)).
-  `usable_fraction` covers it.
-
-## Usable memory
-
-A model fits when:
-
-    weights + KV cache + overhead <= memory_gib x usable_fraction
-
-Runtime overhead (activations, CUDA context) is inside the usable budget, the
-way vLLM accounts for it. The default `overhead_gib_per_gpu` is 1.0 GiB and is
-approximate.
-
-| GPUs | Default `usable_fraction` | Basis |
+| Data | Source | File |
 |---|---|---|
-| NVIDIA, AMD | 0.92 | [vLLM default through v0.33](https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py). It is unset from v0.34. |
-| Apple, above 36 GiB | 0.75 | Community-reported, not documented by Apple |
-| Apple, 36 GiB and below | 0.67 | Community-reported, not documented by Apple |
+| Model list, parameter counts, dtypes, tensor names | Hugging Face Hub API and safetensors headers | `data/models.json` |
+| Architecture | each repository's `config.json`; missing fields come from transformers 5.27.1 defaults, with a warning and URL | `data/models.json` |
+| GPU memory and bandwidth | vendor spec pages and datasheets, one `source_url` per entry | `data/gpus.json` |
+| Native and extended context where the config is silent | model cards at pinned revisions | `data/context_limits.json` |
 
-On a Mac, the real limit can be read from `recommendedMaxWorkingSetSize`
-(llama.cpp prints it at startup), and it can be raised with
+`data/models.json` is generated. **The GPU table and the context table are
+maintained by hand**: each entry needs a `source_url` that states the figure,
+and `tests/test_gpus_schema.py` checks the GPU table's shape.
+
+Model types with layer rules: `llama`, `mistral`, `mixtral`, `qwen2`, `qwen3`,
+`qwen3_moe`, `qwen3_next`, `gemma3_text`, `llama4_text`, `gpt_oss`,
+`deepseek_v3`, `deepseek_v32`, `jamba`, `opt`, `gpt2`. Anything else is listed
+as unsupported. GGUF-only repositories have no `config.json` and are listed as
+such.
+
+## Web page and API
+
+`web/` is plain HTML, CSS and JavaScript, with no build step. Inputs are kept in
+the address bar, so a link restores the view. "Max" fills the model's default
+limit (`max_position_embeddings`).
+
+Interactive API docs are at http://127.0.0.1:8000/docs. Nothing contacts
+Hugging Face while serving.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/models?q=&include_unsupported=false` | models, most downloaded first |
+| `GET /api/models/{repo_id}` | the full record, context limits with their sources, native format |
+| `GET /api/gpus` | the GPU table |
+| `GET /api/formats` | weight formats and KV precisions |
+| `POST /api/estimate` | weight, KV and total size, and a fit row per GPU |
+
+`POST /api/estimate` needs `model_id`, `context_tokens` and `weight_format`.
+`batch`, `kv_bits`, `overhead_gib_per_gpu`, `include_mtp` and `gpu_id` are
+optional. `gpu_count` and `usable_fraction` are accepted only with a `gpu_id`.
+Unknown fields are rejected. GPU memory fields end in `_gib`; model sizes are in
+bytes. An unsupported or gated model returns 200 with null figures and reasons;
+an unknown model or GPU returns 404.
+
+## Formulas
+
+`T` is context tokens, `t` the number of GPUs, `B` the batch size.
+
+### Weights
+
+    weight bytes = parameters x bpw / 8
+
+`parameters` is the Hub's safetensors total, minus tensors that are never
+loaded: a stored `lm_head.weight` when the config ties it to the input
+embedding, and GPT-2's causal-mask buffers. With `include_mtp` off, the MTP
+weights are subtracted too.
+
+MXFP4 checkpoints (gpt-oss) are only partly quantized, so they are sized from
+their own per-dtype counts:
+
+    bytes = MXFP4 values x 4.25 / 8 + the other tensors at their stored precision
+
+### KV cache
+
+Elements per layer for one sequence, summed over all layers:
+
+| Layer type | Elements | Notes |
+|---|---|---|
+| full | `2 x num_kv_heads x head_dim x T` | keys and values |
+| sliding window | `2 x num_kv_heads x head_dim x min(T, window)` | |
+| chunked | `2 x num_kv_heads x head_dim x min(T, chunk)` | approximate |
+| MLA | `(kv_lora_rank + qk_rope_head_dim) x T` | |
+| MLA + indexer (DeepSeek Sparse Attention) | the MLA figure, plus `index_head_dim x T` keys and `index_head_dim / 128 x T` scales | keys are FP8 and scales FP32, whatever the KV precision |
+| linear attention / recurrent | 0 | approximate: the fixed state is not counted |
+
+    KV bytes = elements x B x bits / 8
+
+`bits` is 32, 16, 8 or 4 (the indexer's parts keep their own). `head_dim` is
+`hidden_size / num_attention_heads` where the config does not give it. The index
+key layout follows
+[DeepSeek's inference code](https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/inference/model.py).
+
+### Fit under tensor parallelism
+
+    per-GPU weights  = weight bytes / t
+    per-GPU KV       = per-head KV x max(1, num_kv_heads / t) / num_kv_heads
+                       + the whole MLA cache and indexer keys (not split)
+    per-GPU overhead = overhead_gib_per_gpu x 2^30
+
+    fits if weights + KV + overhead <= memory_gib x 2^30 x usable_fraction
+
+`t > 1` is allowed only if `num_attention_heads` divides by `t`, and the KV
+heads can be split (`num_kv_heads % t == 0`) or replicated
+(`t % num_kv_heads == 0`). The counts tried are the GPU's `allowed_counts`.
+
+### Max context
+
+The largest `T` that passes the fit at a given GPU count, found by binary
+search, capped at the higher of `max_position_embeddings` and the extended
+limit. A second figure capped at the native length (or, for models with a model
+card entry, the default limit) is given when that is lower.
+
+### Decode speed ceiling
+
+An upper bound on tokens per second over all sequences. It is **not** a
+prediction.
+
+    tokens/s = B x per-GPU bandwidth / per-GPU bytes read per step
+    per-GPU bytes = active weight bytes / t + that GPU's KV read
+
+- Bandwidth is `memory_bandwidth_gbps x 1e9`.
+- Active parameters, for MoE:
+  `(total - MTP) - (experts - experts_per_token) x 3 x hidden_size x expert_intermediate_size x moe_layers`.
+  This is an estimate.
+- The KV read is the GPU's KV heads for normal attention, and the whole cache
+  for MLA.
+- With DeepSeek Sparse Attention one step reads the latent cache for
+  `min(T, index_topk)` tokens and the indexer keys for all `T`. Memory still
+  stores all `T` for both.
+
+## Defaults
+
+| Setting | Default | Source or reason |
+|---|---|---|
+| `usable_fraction`, NVIDIA and AMD | 0.92 | [vLLM through v0.33.0](https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/config/cache.py); unset from v0.34 |
+| `usable_fraction`, Apple above 36 GiB | 0.75 | community-reported, not documented by Apple |
+| `usable_fraction`, Apple 36 GiB and below | 0.67 | community-reported, not documented by Apple |
+| `overhead_gib_per_gpu` | 1.0 GiB | approximate; inside the usable budget, the way vLLM accounts for it |
+| `include_mtp` | on | the published checkpoint includes the MTP weights |
+| `batch` | 1 | |
+| `kv_bits` | 16 | |
+| Context length (web page) | 4096 | |
+| Weight format (web page) | the model's published format, if the record shows it; otherwise you choose | |
+
+On a Mac, the real memory limit can be read from
+`recommendedMaxWorkingSetSize` (llama.cpp prints it at startup) and raised with
 `sudo sysctl iogpu.wired_limit_mb=N`.
 
-`usable_fraction` and the overhead are to be editable in the UI.
+### Bits per weight
+
+| Format | bpw | Exactness |
+|---|---|---|
+| FP32 | 32 | exact |
+| BF16, FP16 | 16 | exact |
+| FP8, INT8 | 8 | exact |
+| GGUF Q8_0 | 8.5 | exact |
+| GGUF Q6_K | 6.5625 | exact |
+| GGUF Q5_K | 5.5 | exact |
+| GGUF Q4_K, Q4_0 | 4.5 | exact |
+| GGUF Q5_K_M | 5.7036 | approximate |
+| GGUF Q4_K_M | 4.8944 | approximate |
+| AWQ 4-bit, GPTQ 4-bit (group 128) | 4.15625 | approximate |
+| MXFP4 (its quantized part only) | 4.25 | approximate overall |
+
+"Exact" means exact for a tensor stored entirely in that format; real runtimes
+may keep some tensors at higher precision. GGUF block layouts are from
+[llama.cpp v1.1.1](https://github.com/ggml-org/llama.cpp/blob/v1.1.1/ggml/src/ggml-common.h),
+and the two `_M` mixes are its
+[measurements on Llama-3.1-8B](https://github.com/ggml-org/llama.cpp/blob/v1.1.1/tools/quantize/README.md).
+MXFP4 is from the
+[OCP MX specification v1.1](https://www.opencompute.org/wp-content/uploads/2026/10/OCP_MicroXcaling_Spec_v1.1.0.pdf),
+page 10.
+
+### Units
+
+- GPU and Apple memory (`memory_gib`) is binary GiB (2^30 bytes), although
+  vendors write "GB".
+- Memory bandwidth is decimal GB/s.
+- The driver-reserved part of memory is not modelled separately;
+  `usable_fraction` covers it.
+
+## Context limits
+
+- **Default limit**: `max_position_embeddings` in the config.
+- **Native limit**: the trained length, where a model card states it.
+- **Pre-YaRN length** (or **pre-scaling length** for llama3 scaling): the
+  `original_max_position_embeddings` in the config's `rope_scaling`, used when
+  no card states a native limit. It is labelled this way because it comes from
+  the scaling settings, not from a statement about training.
+- **Extended limit**: what the model reaches with YaRN or another rope scaling.
+
+A context above `max_position_embeddings` is still computed, with a warning that
+gives the native and extended limits and their source, where known. Where a
+model card says the extension must be switched on, the warning gives the
+settings and the card's caveat.
+
+For Qwen3 4B, 8B, 14B and 32B the
+[model cards](https://huggingface.co/Qwen/Qwen3-8B) give 32,768 native and
+131,072 with YaRN, while the config's default limit is 40,960 (32,768 output +
+8,192 prompt). Nothing is warned up to 40,960. Above it, YaRN must be enabled
+(`rope_type` yarn, `factor` 4.0, `original_max_position_embeddings` 32768), and
+the cards say static YaRN may hurt quality on shorter texts.
+
+## Known limitations
+
+- No prefill or activation modelling beyond the fixed overhead.
+- Speed is a ceiling, not a prediction.
+- Multi-node setups are not modelled.
+- Embeddings and `lm_head` kept at higher precision than the chosen format are
+  not modelled.
+- The fixed state of recurrent and linear-attention layers is excluded.
+- Scale and zero-point overhead of an 8-bit or 4-bit KV cache is not modelled.
+- Scale tensors stored beside FP8 weights are not counted (for example 166 MB
+  on DeepSeek V3.2).
+- Sliding-window layers assume the runtime keeps only the window. One that
+  allocates the full context uses more.
+- Under tensor parallelism, weights are split evenly; replicated embeddings and
+  norms are ignored.
+- Gated models need `HF_TOKEN` and accepted licences.
+- Cost is not included.

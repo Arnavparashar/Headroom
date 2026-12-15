@@ -8,9 +8,11 @@ import pytest
 
 from engine.context import ContextLimits, context_limits
 from engine.data import load_models
-from engine.formats import FORMATS
+from engine.formats import FORMATS, native_format
 from engine.gpu_fit import DOES_NOT_FIT, FITS, UNAVAILABLE, fit, max_context, tensor_parallel_problem
-from engine.memory import kv_bytes, kv_elements, model_weight_bytes, weight_bytes
+from engine.memory import (
+    active_weight_bytes, kv_bytes, kv_elements, model_weight_bytes, weight_bytes,
+)
 from engine.results import APPROXIMATE, EXACT, UPPER_BOUND
 from engine.settings import GIB, Settings
 from engine.speed import decode_ceiling, kv_bytes_read
@@ -175,8 +177,9 @@ def test_yarn_config_native_is_the_original_length():
     model = fixture_record("deepseek_v3", max_position_embeddings=163_840)
     limits = context_limits(model)
     assert (limits.native, limits.extended, limits.method) == (4096, 163_840, "YaRN factor 40")
+    assert limits.native_label == "pre-YaRN length"
     warning = kv_elements(model, 200_000).warnings[0]
-    assert "Native limit 4,096" in warning and "extended limit 163,840" in warning
+    assert "Pre-YaRN length 4,096" in warning and "extended limit 163,840" in warning
 
 
 def test_llama3_factor_is_not_a_length_multiplier():
@@ -185,6 +188,7 @@ def test_llama3_factor_is_not_a_length_multiplier():
     # 8,192 x 8 = 65,536, yet the declared maximum is 131,072
     assert (limits.native, limits.extended) == (8192, 131_072)
     assert limits.method == "llama3 rope scaling" and "factor" not in limits.method
+    assert limits.native_label == "pre-scaling length"
 
 
 def test_no_rope_scaling_and_no_card_means_one_limit():
@@ -204,7 +208,7 @@ def test_max_context_reports_the_default_and_extended_limits():
 def test_max_context_lower_figure_is_native_for_config_rope_scaling():
     model = fixture_record("deepseek_v3", max_position_embeddings=163_840, param_count=1000)
     best = max_context(model, Settings(), gpu(), 1)
-    assert (best.lower_kind, best.lower_limit, best.limit) == ("native", 4096, 163_840)
+    assert (best.lower_kind, best.lower_limit, best.limit) == ("pre-YaRN length", 4096, 163_840)
 
 
 def test_unknown_mtp_status_is_not_silently_ignored():
@@ -238,10 +242,11 @@ def test_format_bits_per_weight():
         "Q8_0": 8.5, "Q6_K": 6.5625, "Q5_K": 5.5, "Q4_K": 4.5, "Q4_0": 4.5,
         "Q5_K_M": 5.7036, "Q4_K_M": 4.8944,
         "AWQ_4BIT": 4.15625, "GPTQ_4BIT": 4.15625,     # 4 + 16/128 + 4/128
+        "MXFP4": 4.25,                                  # 4 + 8/32
     }
     assert {f.id: f.bpw for f in FORMATS.values()} == expected
     approximate = {f.id for f in FORMATS.values() if f.exactness == APPROXIMATE}
-    assert approximate == {"Q4_K_M", "Q5_K_M", "AWQ_4BIT", "GPTQ_4BIT"}
+    assert approximate == {"Q4_K_M", "Q5_K_M", "AWQ_4BIT", "GPTQ_4BIT", "MXFP4"}
 
 
 def test_weight_bytes():
@@ -271,6 +276,34 @@ def test_native_fp8_checkpoint_with_bf16_tensors_is_approximate():
                    safetensors_dtypes={"F8_E4M3": 900, "BF16": 100})
     result = model_weight_bytes(model, FORMATS["FP8"])
     assert result.value == 1000 and result.exactness == APPROXIMATE
+
+
+# gpt-oss-20b's own counts, as the Hub reports them
+GPT_OSS = record(
+    param_count=20_914_757_184, active_params=4_193_246_784, quant_method="mxfp4",
+    safetensors_dtypes={"BF16": 1_804_459_584, "U8": 19_110_297_600},
+)
+
+
+def test_mxfp4_native_matches_the_checkpoint_file_bytes():
+    # 19,110,297,600 x 4.25 / 8 = 10,152,345,600; plus 1,804,459,584 x 2
+    # = 13,761,264,768, the size of the tensors in the repository's headers
+    result = model_weight_bytes(GPT_OSS, FORMATS["MXFP4"])
+    assert result.value == 13_761_264_768 and result.exactness == APPROXIMATE
+    assert native_format(GPT_OSS) == "MXFP4"
+
+
+def test_mxfp4_speed_skips_only_the_inactive_mxfp4_experts():
+    # inactive = 20,914,757,184 - 4,193,246,784 = 16,721,510,400 (28 of 32 experts)
+    read = active_weight_bytes(GPT_OSS, FORMATS["MXFP4"])
+    assert read.value == 13_761_264_768 - 16_721_510_400 * 4.25 / 8
+
+
+def test_mxfp4_is_refused_for_other_checkpoints():
+    result = model_weight_bytes(record(), FORMATS["MXFP4"])
+    assert result.value is None and "only to checkpoints published in MXFP4" in result.reason
+    odd = {**GPT_OSS, "safetensors_dtypes": {"U8": 10, "I64": 1}}
+    assert "I64" in model_weight_bytes(odd, FORMATS["MXFP4"]).reason
 
 
 # ---------------------------------------------------------------- GPU fit

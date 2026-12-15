@@ -17,7 +17,7 @@ communication are assumed. There is no prefill estimate.
 
 from .gpu_fit import tensor_parallel_problem
 from .memory import (
-    MLA_LATENT, SHARED_PARTS, head_share, kv_elements, part_bytes, weight_bytes,
+    MLA_LATENT, SHARED_PARTS, active_weight_bytes, head_share, kv_elements, part_bytes,
 )
 from .results import UPPER_BOUND, Result, merge, unavailable
 from .settings import Settings
@@ -64,9 +64,9 @@ def kv_bytes_read(model: dict, settings: Settings, count: int = 1) -> Result:
 
 def decode_ceiling(model: dict, settings: Settings, gpu: dict, count: int = 1) -> Result:
     """Tokens per second (all sequences together) that cannot be exceeded."""
-    active = model.get("active_params")
-    if active is None:
-        return unavailable(f"active parameters unknown: {model.get('active_params_reason')}")
+    weights = active_weight_bytes(model, settings.fmt)
+    if not weights.available:
+        return weights
     if count not in gpu["allowed_counts"]:
         return unavailable(f"{count} is not an allowed count for {gpu['id']}")
     problem = tensor_parallel_problem(model, count)
@@ -76,7 +76,7 @@ def decode_ceiling(model: dict, settings: Settings, gpu: dict, count: int = 1) -
     if not kv.available:
         return kv
 
-    per_gpu = weight_bytes(active, settings.fmt) / count + kv.value
+    per_gpu = weights.value / count + kv.value
     if per_gpu <= 0:
         return unavailable("nothing is read per step")
     tokens_per_second = settings.batch * gpu["memory_bandwidth_gbps"] * 1e9 / per_gpu

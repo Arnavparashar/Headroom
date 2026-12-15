@@ -74,7 +74,8 @@ def test_model_list_can_include_unsupported_and_search(client):
     ids = {m["repo_id"] for m in client.get("/api/models?include_unsupported=true").json()["models"]}
     assert {UNSUPPORTED, GATED, NO_CONFIG, QWEN} <= ids
     found = client.get("/api/models?q=qwen3-8b").json()["models"]
-    assert [m["repo_id"] for m in found] == [QWEN]
+    ids = [m["repo_id"] for m in found]
+    assert QWEN in ids and all("qwen3-8b" in repo_id.lower() for repo_id in ids)
     assert client.get("/api/models?q=deepseek_v32").json()["models"][0]["repo_id"] == V32
     assert client.get("/api/models?q=zzzz").json() == {"count": 0, "models": []}
 
@@ -202,8 +203,9 @@ def test_usable_fraction_override_and_null(client):
     assert row["usage"] is None and row["max_context"]["tokens"] is None
     [row] = estimate(client, gpu_id=NULL_GPU, usable_fraction=0.5)["fit"]
     assert row["status"] == "fits" and row["usable_fraction"] == 0.5
-    # without gpu_id the override applies to every row
-    assert {r["usable_fraction"] for r in estimate(client, usable_fraction=1)["fit"]} == {1}
+    # without a GPU there is nothing to override
+    detail = estimate(client, 422, usable_fraction=0.5)["detail"]
+    assert "usable_fraction needs gpu_id" in detail[0]["msg"]
 
 
 def test_include_mtp(client):
@@ -256,7 +258,7 @@ def test_unsupported_architecture_keeps_only_what_is_known(client):
 
 @pytest.mark.parametrize("model,expected", [
     (QWEN, "BF16"), (V32, "FP8"), ("openai-community/gpt2", "FP32"),
-    ("openai/gpt-oss-20b", None), (GATED, None),
+    ("openai/gpt-oss-20b", "MXFP4"), (GATED, None),
 ])
 def test_native_format(client, model, expected):
     assert client.get(f"/api/models/{model}").json()["native_format"] == expected

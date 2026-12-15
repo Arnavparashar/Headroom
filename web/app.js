@@ -165,9 +165,8 @@ function applyUrl() {
     return true;
   };
 
-  const firstSupported = app.models.find((m) => m.supported);
+  // A first visit selects no model.
   if (params.has("model")) choose("model", params.get("model"), "model");
-  else if (firstSupported) $("model").value = firstSupported.repo_id;
 
   $("ctx").value = params.has("ctx") ? params.get("ctx") : "4096";
   $("batch").value = params.get("batch") || "";
@@ -179,6 +178,10 @@ function applyUrl() {
   }
   if (params.has("kv")) choose("kv", params.get("kv"), "KV bits");
   if (params.has("gpu")) choose("gpu", params.get("gpu"), "GPU");
+  if ($("uf").value && !$("gpu").value) {
+    $("uf").value = "";
+    problems.push("The link has a usable fraction but no GPU, so it was not applied.");
+  }
   if (params.has("mtp")) {
     const mtp = params.get("mtp");
     if (mtp === "0" || mtp === "1") $("mtp").checked = mtp === "1";
@@ -315,13 +318,15 @@ function renderModel() {
     ? el("span", null, `${whole(entry.tokens)} `,
       entry.method ? `with ${entry.method} ` : null, link(entry.source_url, "source"))
     : el("span", { class: "reason" }, "not stated"));
-  row("Native limit", limit(limits.native));
+  const label = limits.native ? limits.native.label : "native limit";
+  row(label[0].toUpperCase() + label.slice(1), limit(limits.native));
   row("Default limit", limit(limits.default));
   row("Extended limit", limit(limits.extended));
 
-  const note = limits.native && limits.extended && limits.default
+  const note = limits.native && limits.native.label !== "native limit"
+    && limits.extended && limits.default
     && limits.extended.tokens === limits.default.tokens
-    ? el("p", { class: "hint" }, "The native limit is the original length. This model's config "
+    ? el("p", { class: "hint" }, `The ${label} is the original length. This model's config `
       + `already applies rope scaling up to ${whole(limits.default.tokens)}, so nothing needs switching on.`)
     : null;
   const page = link(model.sources.model_page, "Model page");
@@ -343,7 +348,10 @@ function renderPresets() {
   const buttons = PRESETS.map(([tokens, label]) => button(tokens, label));
   buttons.push(fallback !== null
     ? button(fallback, `max (${whole(fallback)})`)
-    : el("button", { type: "button", disabled: "disabled", title: "The model states no maximum" }, "max"));
+    : el("button", {
+      type: "button", disabled: "disabled",
+      title: app.detail ? "The model states no maximum" : "Choose a model first",
+    }, "max"));
   $("presets").replaceChildren(...buttons);
 
   let note = "";
@@ -369,6 +377,12 @@ function markPresets() {
 
 function describeFormat() {
   const model = app.detail;
+  // A native-only format is offered only for checkpoints published in it.
+  for (const f of app.formats.formats) {
+    if (!f.native_only) continue;
+    const option = [...$("fmt").options].find((o) => o.value === f.id);
+    option.disabled = !model || model.native_format !== f.id;
+  }
   let note = "";
   if (model && model.native_format) {
     note = $("fmt").value === model.native_format
@@ -376,7 +390,7 @@ function describeFormat() {
       : `Published format: ${model.native_format}.`;
   } else if (model) {
     note = model.quant_method
-      ? `This checkpoint uses ${model.quant_method}, which the format list does not cover.`
+      ? `This checkpoint is quantized with ${model.quant_method}; its native layout is not determined here.`
       : "The checkpoint's format is not determined from the record.";
   }
   $("fmt-note").textContent = note;
@@ -384,8 +398,10 @@ function describeFormat() {
 
 function describeFraction() {
   const gpu = app.gpus.find((g) => g.id === $("gpu").value);
-  let placeholder = "each GPU's default";
-  let note = "Blank uses each GPU's own default. A value replaces it on every row.";
+  $("uf").disabled = !gpu;
+  if (!gpu) $("uf").value = "";
+  let placeholder = "pick a GPU first";
+  let note = "Each GPU uses its own default. Pick a GPU to override it.";
   if (gpu && gpu.usable_fraction === null) {
     placeholder = "no default";
     note = "This GPU has no confirmed default, so the fit is unavailable until you set one.";
@@ -440,9 +456,10 @@ function readInputs() {
 async function estimate() {
   const ticket = ++app.estimateRequest;
   const { body, problems } = readInputs();
-  let error = problems.join(" ");
+  // Nothing chosen yet is not an error.
+  let error = $("model").value ? problems.join(" ") : "";
   let result = null;
-  if (!error) {
+  if ($("model").value && !error) {
     try {
       result = await request("/api/estimate", {
         method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
@@ -478,7 +495,8 @@ function renderTotals() {
     extra);
 
   if (!result) {
-    $("totals").replaceChildren();
+    $("totals").replaceChildren(...($("model").value ? []
+      : [el("p", { class: "hint" }, "Choose a model to see results.")]));
     $("warnings").replaceChildren();
     $("warnings-title").hidden = true;
     return;
@@ -600,8 +618,9 @@ function details(row, open) {
 function contextCell(row) {
   const context = row.max_context;
   if (context.tokens === null) return el("span", { class: "reason" }, `Unavailable: ${context.reason}`);
+  const lowerName = context.lower_kind === "default" ? "default limit" : context.lower_kind;
   const lower = context.lower_limit === null ? null : el("div", { class: "hint" },
-    `within the ${context.lower_kind} limit of ${whole(context.lower_limit)}: ${whole(context.lower_tokens)}`);
+    `within the ${lowerName} of ${whole(context.lower_limit)}: ${whole(context.lower_tokens)}`);
   return el("div", null,
     el("div", { class: "number" }, whole(context.tokens), context.tokens === context.limit ? " (model limit)" : ""),
     lower, badge(context.exactness));
@@ -649,7 +668,9 @@ function renderTable() {
   const body = $("fit").querySelector("tbody");
   const open = new Set([...body.querySelectorAll("details[open]")].map((d) => d.dataset.gpu));
   if (!app.result) {
-    body.replaceChildren(el("tr", null, el("td", { colspan: 6 }, "No results yet. See the message above.")));
+    const message = $("model").value
+      ? "No results yet. See the message above." : "Choose a model to see which GPUs fit it.";
+    body.replaceChildren(el("tr", null, el("td", { colspan: 6 }, message)));
     return;
   }
   body.replaceChildren(...sortedRows(app.result.fit).map((row) => tableRow(row, open.has(row.gpu_id))));
