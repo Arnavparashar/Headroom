@@ -200,7 +200,7 @@ def input_embedding_excluded(
     return count, dtype, None
 
 
-def active_params_blocker(model_type: str | None, text: dict) -> str | None:
+def active_params_blocker(model_type: str | None, text: dict, architectures: tuple | list = ()) -> str | None:
     """Why the active-parameter estimate cannot be made for this config, or None.
 
     Gemma 4 per-layer input embeddings are a lookup table of
@@ -210,6 +210,10 @@ def active_params_blocker(model_type: str | None, text: dict) -> str | None:
     """
     if model_type == "gemma4_text" and (text.get("hidden_size_per_layer_input") or 0) > 0:
         return "per-layer input embeddings are a lookup table that is not read in full; not modelled"
+    if any("TwoTower" in a for a in architectures):
+        # The checkpoint holds two towers (context and denoiser) under one tower's config; the
+        # model card gives "~3B per tower" and does not say which runs per decode step.
+        return "two-tower architecture: which tower runs in a decode step is not modelled"
     return None
 
 
@@ -274,8 +278,19 @@ def active_params(
     return base - inactive, True, None
 
 
-def name_check(repo_id: str, active: int | None) -> str | None:
-    """Warn if a name like 'Qwen3-30B-A3B' disagrees with the estimate."""
+def name_check(repo_id: str, active: int | None, stated: dict | None = None) -> str | None:
+    """Warn if the estimate disagrees with the model card's stated active count, or, when the
+    card states none, with a name like 'Qwen3-30B-A3B'. `stated` is an entry of
+    data/stated_active_params.json."""
+    if stated and active is not None:
+        figure = stated["billions"] * 1e9
+        if abs(active - figure) / figure <= NAME_TOLERANCE:
+            return None
+        return (
+            f"Estimated active parameters ({active / 1e9:.2f}B) differ by more than "
+            f"{NAME_TOLERANCE:.0%} from the {stated['billions']:g}B active the model card states "
+            f"(\"{stated['as_written']}\", https://huggingface.co/{stated['card']})."
+        )
     match = re.search(r"(?<![A-Za-z0-9.])A(\d+(?:\.\d+)?)B(?![A-Za-z0-9])", repo_id.split("/")[-1])
     if not match or active is None:
         return None

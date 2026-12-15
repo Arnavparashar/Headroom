@@ -386,6 +386,9 @@ function renderModel() {
         : null,
       model.input_embedding_params
         ? el("span", { class: "reason" }, ` without the input embedding (${whole(model.input_embedding_params)}): a step reads one row of it`)
+        : null,
+      model.stated_active_params
+        ? el("span", { class: "reason" }, ` · the model card states ${+(model.stated_active_params / 1e9).toPrecision(3)}B`)
         : null)
     : missing(model.active_params_reason));
   row("Context window", model.max_position_embeddings

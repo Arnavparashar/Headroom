@@ -1,12 +1,13 @@
 """Assemble one data/models.json record per repository."""
 
+import json
 import math
 from collections import Counter
 from pathlib import Path
 
 from .defaults import source_url
 from .hub import Hub, classify_error
-from .normalize import UnsupportedArchitecture, find_text_config, normalize
+from .normalize import MTP_IN_CHECKPOINT, UnsupportedArchitecture, find_text_config, normalize
 from .params import (
     active_params,
     active_params_blocker,
@@ -45,6 +46,8 @@ def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, r
         "input_embedding_reason": None,
         "vision_params": None,
         "vision_params_reason": None,
+        "stated_active_params": None,
+        "stated_active_source": None,
         "active_params": None,
         "active_params_estimated": False,
         "active_params_reason": None,
@@ -78,16 +81,29 @@ def build_record(hub: Hub, repo_id: str, downloads: int | None, raw_dir: Path, r
         record["input_embedding_params"],
     )
     if active is not None and record["status"] == "ok":
-        blocked = active_params_blocker(record["text_model_type"], find_text_config(config)[0])
+        blocked = active_params_blocker(
+            record["text_model_type"], find_text_config(config)[0], config.get("architectures") or ())
         if blocked:
             active, estimated, reason = None, False, blocked
     record["active_params"] = active
     record["active_params_estimated"] = estimated
     record["active_params_reason"] = reason
-    warning = name_check(repo_id, active)
+    stated = _stated_active(raw_dir).get(repo_id)
+    if stated:
+        record["stated_active_params"] = round(stated["billions"] * 1e9)
+        record["stated_active_source"] = f"https://huggingface.co/{stated['card']}"
+    warning = name_check(repo_id, active, stated)
     if warning:
         record["warnings"].append(warning)
     return record
+
+
+def _stated_active(raw_dir: Path) -> dict:
+    """data/stated_active_params.json: figures read off model cards (next to the raw configs)."""
+    path = raw_dir.parent / "stated_active_params.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))["entries"]
 
 
 def _add_param_count(hub: Hub, record: dict) -> None:
@@ -163,7 +179,10 @@ def _add_config(hub: Hub, record: dict, config: dict) -> None:
         _add_vision(hub, record)
     if record["param_count"] is not None and record["param_count_reliable"]:
         _add_embedding(hub, record, config, text)
-    if fields["num_nextn_predict_layers"] > 0 and record["param_count"] is not None:
+    if (record["text_model_type"] in MTP_IN_CHECKPOINT and record["param_count"] is not None
+            and not record["num_nextn_predict_layers"]):
+        _count_stored_mtp_layers(hub, record)
+    if record["num_nextn_predict_layers"] > 0 and record["param_count"] is not None:
         _add_mtp(hub, record, text)
 
 
@@ -228,6 +247,22 @@ def _drop_unloaded(hub: Hub, record: dict, config: dict, text: dict) -> None:
     record["param_count"] -= total
     for dtype, count in excluded.items():
         record["safetensors_dtypes"][dtype] -= count
+
+
+def _count_stored_mtp_layers(hub: Hub, record: dict) -> None:
+    try:
+        layers = hub.mtp_layers(record["repo_id"])
+    except Exception as error:
+        record["warnings"].append(
+            f"Could not read tensor names to look for MTP layers the config does not declare: {classify_error(error)[1]}"
+        )
+        return
+    if layers:
+        record["num_nextn_predict_layers"] = layers
+        record["warnings"].append(
+            f"config.json declares no MTP layers but the checkpoint stores {layers} (mtp.* tensors); "
+            "transformers ignores them on load. They are counted like declared MTP layers."
+        )
 
 
 def _add_mtp(hub: Hub, record: dict, text: dict) -> None:

@@ -187,6 +187,20 @@ class Hub:
                     heads[name] = (tensor.dtype, tensor.shape)
         return embeddings, heads
 
+    def mtp_layers(self, repo_id: str) -> int:
+        """Number of distinct `mtp.layers.N` indices stored in the checkpoint (0 if none)."""
+        pattern = re.compile(r"(?:^|\.)mtp\.layers\.(\d+)\.")
+        try:
+            index = with_retry(
+                lambda: hf_hub_download(repo_id, "model.safetensors.index.json", token=self.token)
+            )
+        except RemoteEntryNotFoundError:
+            names = list(with_retry(
+                lambda: self.api.parse_safetensors_file_metadata(repo_id, "model.safetensors")).tensors)
+        else:
+            names = json.loads(Path(index).read_text(encoding="utf-8"))["weight_map"]
+        return len({m.group(1) for n in names if (m := pattern.search(n))})
+
     def mtp_params(self, repo_id: str, num_layers: int) -> int:
         """Parameters stored in layers past num_hidden_layers, or under an `mtp.` prefix.
 

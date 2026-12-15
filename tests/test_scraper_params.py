@@ -493,3 +493,80 @@ def test_real_records_follow_the_rule_and_the_a_names_agree():
     assert not any("differ by more than" in w for w in qwen35["warnings"])
     # gpt-oss-20b: the model card's 3.6B active parameters.
     assert abs(models["openai/gpt-oss-20b"]["active_params"] - 3.6e9) < 0.05e9
+
+
+# ------------------------------ Qwen3-Next: undeclared MTP layer, and the model card's stated active count
+
+def test_qwen3_next_active_parameters_golden():
+    """Qwen3-Next-80B-A3B: the checkpoint stores one multi-token-prediction layer (mtp.*) that config.json
+    does not declare and transformers ignores on load (modeling_qwen3_next.py:1039). Left in, its 512
+    experts counted as active and the estimate was 5.21B. Hub total 81,324,862,720, by hand:
+      MTP layer: 512 experts x 3 x 2,048 x 512                                        1,610,612,736
+        shared expert 3 x 2,048 x 512 + its gate 2,048 + router 512 x 2,048           4,196,352
+        attention q 2,048 x 8,192, k and v 2,048 x 512 each, o 4,096 x 2,048           27,262,976
+        q_norm + k_norm 2 x 256, two layer norms 2 x 2,048                              4,608
+        fc 4,096 x 2,048, norm 2,048, two pre-fc norms 2 x 2,048                       8,394,752 -> 1,650,471,424
+      input embedding (untied) 151,936 x 2,048                                           311,164,928
+      inactive experts (512 - 10) x 3 x 2,048 x 512 x 48 layers                       75,799,461,888
+    active = 81,324,862,720 - 1,650,471,424 - 311,164,928 - 75,799,461,888 = 3,563,764,480 (3.56B; the card
+    says 3B: its lm_head, read in full, alone is 0.31B)."""
+    assert 512 * 3 * 2_048 * 512 == 1_610_612_736
+    mtp = 1_610_612_736 + (3 * 2_048 * 512 + 2_048 + 512 * 2_048) + (2_048 * 8_192 + 2 * 2_048 * 512 + 4_096 * 2_048) \
+        + (2 * 256 + 2 * 2_048) + (4_096 * 2_048 + 2_048 + 2 * 2_048)
+    assert mtp == 1_650_471_424
+    inactive = (512 - 10) * 3 * 2_048 * 512 * 48
+    assert inactive == 75_799_461_888
+    models = {m["repo_id"]: m for m in json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))}
+    nxt = models["Qwen/Qwen3-Next-80B-A3B-Instruct"]
+    assert nxt["param_count"] == 81_324_862_720 and nxt["num_nextn_predict_layers"] == 1 and nxt["mtp_params"] == mtp
+    assert nxt["input_embedding_params"] == 151_936 * 2_048
+    assert nxt["active_params"] == 81_324_862_720 - mtp - 151_936 * 2_048 - inactive == 3_563_764_480
+    assert any("declares no MTP layers" in w for w in nxt["warnings"])
+    # Coder-Next stores no mtp tensors and gets the same figure from its 79,674,391,296 weights.
+    assert models["Qwen/Qwen3-Coder-Next"]["active_params"] == 3_563_764_480
+
+
+def test_mtp_layers_are_counted_from_tensor_names(monkeypatch, tmp_path):
+    import scraper.hub as hub_module
+    names = {"model.layers.0.w": "a", "mtp.layers.0.mlp.w": "a", "mtp.layers.0.x": "b", "mtp.layers.1.x": "b", "mtp.fc.weight": "b"}
+    hub = hub_module.Hub.__new__(hub_module.Hub)
+    hub.token = False
+    index = tmp_path / "model.safetensors.index.json"
+    index.write_text(json.dumps({"weight_map": names}), encoding="utf-8")
+    monkeypatch.setattr(hub_module, "hf_hub_download", lambda *a, **k: str(index))
+    assert hub.mtp_layers("a/b") == 2
+    index.write_text(json.dumps({"weight_map": {"model.layers.0.w": "a"}}), encoding="utf-8")
+    assert hub.mtp_layers("a/b") == 0
+
+
+def test_name_check_prefers_the_model_cards_stated_figure():
+    # By the name alone, 3.5B against A3B is 16.7% off and warns.
+    assert name_check("org/M-A3B", 3_500_000_000) is not None
+    # The card says 3.4B: the estimate agrees, so no warning, whatever the name says.
+    card = {"billions": 3.4, "card": "org/M-A3B", "as_written": "3.4B active"}
+    assert name_check("org/M-A3B", 3_500_000_000, card) is None
+    # The card says 3B and the estimate is 3.56B (18.8% off): the warning quotes the card, not the name.
+    warning = name_check("org/M-Next", 3_564_000_000, {"billions": 3.0, "card": "org/M-Next", "as_written": "3B activated"})
+    assert "3B active the model card states" in warning and "3B activated" in warning and "in the model name" not in warning
+    # No card figure, no A-name: nothing to compare.
+    assert name_check("org/Plain-8B", 7_000_000_000) is None
+
+
+def test_stated_figures_are_in_the_records_and_resolve_the_lfm2_warnings():
+    models = {m["repo_id"]: m for m in json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))}
+    stated = json.loads((DATA_DIR / "stated_active_params.json").read_text(encoding="utf-8"))["entries"]
+    for repo, entry in stated.items():
+        assert models[repo]["stated_active_params"] == round(entry["billions"] * 1e9)
+        assert models[repo]["stated_active_source"] == f"https://huggingface.co/{entry['card']}"
+    # LFM2-8B-A1B: the card says 1.5B active; we estimate 1.56B. By the name (A1B) that was a 56% miss.
+    assert "differ by more" not in " ".join(models["LiquidAI/LFM2-8B-A1B"]["warnings"])
+    # LFM2.5-24B-A2B: our 2.45B is exactly the 2.45B on the MLX conversion's card, but the main card says
+    # "2B", so that warning stays and quotes the card.
+    assert any("2B active the model card states" in w for w in models["LiquidAI/LFM2.5-24B-A2B"]["warnings"])
+    assert not any("differ by more" in w for w in models["LiquidAI/LFM2.5-24B-A2B-MLX-bf16"]["warnings"])
+
+
+def test_two_tower_models_get_no_active_count():
+    from scraper.params import active_params_blocker
+    assert "two-tower" in active_params_blocker("nemotron_h", {}, ["NemotronHTwoTowerForCausalLM"])
+    assert active_params_blocker("nemotron_h", {}, ["NemotronHForCausalLM"]) is None

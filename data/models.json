@@ -27914,9 +27914,11 @@
     "input_embedding_reason": "2 input embedding tensors found: context_tower.embeddings.weight, denoiser_tower.embeddings.weight",
     "vision_params": null,
     "vision_params_reason": null,
-    "active_params": 35188038912,
-    "active_params_estimated": true,
-    "active_params_reason": null,
+    "stated_active_params": null,
+    "stated_active_source": null,
+    "active_params": null,
+    "active_params_estimated": false,
+    "active_params_reason": "two-tower architecture: which tower runs in a decode step is not modelled",
     "text_model_type": "nemotron_h",
     "num_layers": 52,
     "num_attention_heads": 32,
@@ -28153,8 +28155,7 @@
     "multimodal": false,
     "num_nextn_predict_layers": 0,
     "warnings": [
-      "Input embedding not separated (2 input embedding tensors found: context_tower.embeddings.weight, denoiser_tower.embeddings.weight): it is counted as read in every decode step, so the speed ceiling is a little low.",
-      "Estimated active parameters (35.19B) differ by more than 15% from the A3B in the model name."
+      "Input embedding not separated (2 input embedding tensors found: context_tower.embeddings.weight, denoiser_tower.embeddings.weight): it is counted as read in every decode step, so the speed ceiling is a little low."
     ],
     "sources": {
       "model_page": "https://huggingface.co/nvidia/Nemotron-Labs-TwoTower-30B-A3B-Base-BF16",
@@ -34681,6 +34682,8 @@
     "input_embedding_reason": "no input embedding tensor found",
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 4380000000,
+    "stated_active_source": "https://huggingface.co/nvidia/Muse-Spark-Open-816B-A42B-DFlash2",
     "active_params": 4384162432,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -34719,8 +34722,7 @@
     "multimodal": false,
     "num_nextn_predict_layers": 0,
     "warnings": [
-      "Input embedding not separated (no input embedding tensor found): it is counted as read in every decode step, so the speed ceiling is a little low.",
-      "Estimated active parameters (4.38B) differ by more than 15% from the A42B in the model name."
+      "Input embedding not separated (no input embedding tensor found): it is counted as read in every decode step, so the speed ceiling is a little low."
     ],
     "sources": {
       "model_page": "https://huggingface.co/nvidia/Muse-Spark-Open-816B-A42B-DFlash2",
@@ -36979,6 +36981,8 @@
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 2000000000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
     "active_params": 2454808192,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -37171,7 +37175,7 @@
     "num_nextn_predict_layers": 0,
     "warnings": [
       "The Hub's safetensors total (23,971,585,280) disagrees with its per-dtype counts; 23,971,587,712 was counted from the tensor headers.",
-      "Estimated active parameters (2.45B) differ by more than 15% from the A2B in the model name."
+      "Estimated active parameters (2.45B) differ by more than 15% from the 2B active the model card states (\"24B (2B active)\", https://huggingface.co/LiquidAI/LFM2.5-24B-A2B)."
     ],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
@@ -37378,6 +37382,8 @@
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 1500000000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B",
     "active_params": 1685667264,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -37504,9 +37510,7 @@
     },
     "multimodal": false,
     "num_nextn_predict_layers": 0,
-    "warnings": [
-      "Estimated active parameters (1.69B) differ by more than 15% from the A1B in the model name."
-    ],
+    "warnings": [],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B",
       "config": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B/resolve/main/config.json",
@@ -37944,6 +37948,8 @@
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 2000000000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-Base",
     "active_params": 2454808192,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -38136,7 +38142,7 @@
     "num_nextn_predict_layers": 0,
     "warnings": [
       "The Hub's safetensors total (23,971,585,280) disagrees with its per-dtype counts; 23,971,587,712 was counted from the tensor headers.",
-      "Estimated active parameters (2.45B) differ by more than 15% from the A2B in the model name."
+      "Estimated active parameters (2.45B) differ by more than 15% from the 2B active the model card states (\"24B (2B active)\", https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-Base)."
     ],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-Base",
@@ -38851,6 +38857,8 @@
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 1500000000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2-8B-A1B",
     "active_params": 1557740992,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -38978,8 +38986,7 @@
     "multimodal": false,
     "num_nextn_predict_layers": 0,
     "warnings": [
-      "The Hub's safetensors total (8,339,929,856) disagrees with its per-dtype counts; 8,339,930,560 was counted from the tensor headers.",
-      "Estimated active parameters (1.56B) differ by more than 15% from the A1B in the model name."
+      "The Hub's safetensors total (8,339,929,856) disagrees with its per-dtype counts; 8,339,930,560 was counted from the tensor headers."
     ],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2-8B-A1B",
@@ -39920,6 +39927,8 @@
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 2000000000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2-24B-A2B-MLX-bf16",
     "active_params": 2326881920,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -40112,7 +40121,7 @@
     "num_nextn_predict_layers": 0,
     "warnings": [
       "The Hub's safetensors total (23,843,659,008) disagrees with its per-dtype counts; 23,843,661,440 was counted from the tensor headers.",
-      "Estimated active parameters (2.33B) differ by more than 15% from the A2B in the model name."
+      "Estimated active parameters (2.33B) differ by more than 15% from the 2B active the model card states (\"Active Parameters: ~2B per token\", https://huggingface.co/LiquidAI/LFM2-24B-A2B-MLX-bf16)."
     ],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2-24B-A2B-MLX-bf16",
@@ -40141,6 +40150,8 @@
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 2300000000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2-24B-A2B",
     "active_params": 2326881920,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -40331,9 +40342,7 @@
     },
     "multimodal": false,
     "num_nextn_predict_layers": 0,
-    "warnings": [
-      "Estimated active parameters (2.33B) differ by more than 15% from the A2B in the model name."
-    ],
+    "warnings": [],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2-24B-A2B",
       "config": "https://huggingface.co/LiquidAI/LFM2-24B-A2B/resolve/main/config.json",
@@ -40771,6 +40780,8 @@
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 1500000000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B",
     "active_params": 1685667264,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -40898,8 +40909,7 @@
     "multimodal": false,
     "num_nextn_predict_layers": 0,
     "warnings": [
-      "The Hub's safetensors total (8,467,856,128) disagrees with its per-dtype counts; 8,467,856,832 was counted from the tensor headers.",
-      "Estimated active parameters (1.69B) differ by more than 15% from the A1B in the model name."
+      "The Hub's safetensors total (8,467,856,128) disagrees with its per-dtype counts; 8,467,856,832 was counted from the tensor headers."
     ],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-MLX-bf16",
@@ -40928,6 +40938,8 @@
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 1500000000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-Base",
     "active_params": 1685667264,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -41054,9 +41066,7 @@
     },
     "multimodal": false,
     "num_nextn_predict_layers": 0,
-    "warnings": [
-      "Estimated active parameters (1.69B) differ by more than 15% from the A1B in the model name."
-    ],
+    "warnings": [],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-Base",
       "config": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-Base/resolve/main/config.json",
@@ -41676,6 +41686,8 @@
     "input_embedding_reason": "no input embedding tensor found",
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 327700000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-DSpark",
     "active_params": 327707521,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -41709,8 +41721,7 @@
     "multimodal": false,
     "num_nextn_predict_layers": 0,
     "warnings": [
-      "Input embedding not separated (no input embedding tensor found): it is counted as read in every decode step, so the speed ceiling is a little low.",
-      "Estimated active parameters (0.33B) differ by more than 15% from the A1B in the model name."
+      "Input embedding not separated (no input embedding tensor found): it is counted as read in every decode step, so the speed ceiling is a little low."
     ],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-DSpark",
@@ -41800,6 +41811,8 @@
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 2450000000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-bf16",
     "active_params": 2454808192,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -41991,8 +42004,7 @@
     "multimodal": false,
     "num_nextn_predict_layers": 0,
     "warnings": [
-      "The Hub's safetensors total (23,971,585,280) disagrees with its per-dtype counts; 23,971,587,712 was counted from the tensor headers.",
-      "Estimated active parameters (2.45B) differ by more than 15% from the A2B in the model name."
+      "The Hub's safetensors total (23,971,585,280) disagrees with its per-dtype counts; 23,971,587,712 was counted from the tensor headers."
     ],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-MLX-bf16",
@@ -42022,6 +42034,8 @@
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 2000000000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
     "active_params": 2454808192,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -42213,7 +42227,7 @@
     "multimodal": false,
     "num_nextn_predict_layers": 0,
     "warnings": [
-      "Estimated active parameters (2.45B) differ by more than 15% from the A2B in the model name."
+      "Estimated active parameters (2.45B) differ by more than 15% from the 2B active the model card states (\"24B (2B active)\", https://huggingface.co/LiquidAI/LFM2.5-24B-A2B)."
     ],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-FP8",
@@ -42241,6 +42255,8 @@
     "input_embedding_reason": "no input embedding tensor found",
     "vision_params": null,
     "vision_params_reason": null,
+    "stated_active_params": 327700000,
+    "stated_active_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-DSpark",
     "active_params": 327707521,
     "active_params_estimated": true,
     "active_params_reason": null,
@@ -42274,8 +42290,7 @@
     "multimodal": false,
     "num_nextn_predict_layers": 0,
     "warnings": [
-      "Input embedding not separated (no input embedding tensor found): it is counted as read in every decode step, so the speed ceiling is a little low.",
-      "Estimated active parameters (0.33B) differ by more than 15% from the A2B in the model name."
+      "Input embedding not separated (no input embedding tensor found): it is counted as read in every decode step, so the speed ceiling is a little low."
     ],
     "sources": {
       "model_page": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-DSpark",
@@ -51276,14 +51291,16 @@
       "BF16": 81324862720
     },
     "quant_method": null,
-    "mtp_params": null,
+    "mtp_params": 1650471424,
     "unloaded_params": null,
     "input_embedding_params": 311164928,
     "input_embedding_dtype": "BF16",
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
-    "active_params": 5214235904,
+    "stated_active_params": 3000000000,
+    "stated_active_source": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct",
+    "active_params": 3563764480,
     "active_params_estimated": true,
     "active_params_reason": null,
     "text_model_type": "qwen3_next",
@@ -51503,9 +51520,11 @@
       "dense_layer_indices": []
     },
     "multimodal": false,
-    "num_nextn_predict_layers": 0,
+    "num_nextn_predict_layers": 1,
     "warnings": [
-      "Estimated active parameters (5.21B) differ by more than 15% from the A3B in the model name."
+      "config.json declares no MTP layers but the checkpoint stores 1 (mtp.* tensors); transformers ignores them on load. They are counted like declared MTP layers.",
+      "Parameter count includes 1,650,471,424 multi-token-prediction (MTP) weights.",
+      "Estimated active parameters (3.56B) differ by more than 15% from the 3B active the model card states (\"80B in total and 3B activated\", https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct)."
     ],
     "sources": {
       "model_page": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct",
@@ -56626,14 +56645,16 @@
       "BF16": 81324862720
     },
     "quant_method": null,
-    "mtp_params": null,
+    "mtp_params": 1650471424,
     "unloaded_params": null,
     "input_embedding_params": 311164928,
     "input_embedding_dtype": "BF16",
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
-    "active_params": 5214235904,
+    "stated_active_params": 3000000000,
+    "stated_active_source": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking",
+    "active_params": 3563764480,
     "active_params_estimated": true,
     "active_params_reason": null,
     "text_model_type": "qwen3_next",
@@ -56853,9 +56874,11 @@
       "dense_layer_indices": []
     },
     "multimodal": false,
-    "num_nextn_predict_layers": 0,
+    "num_nextn_predict_layers": 1,
     "warnings": [
-      "Estimated active parameters (5.21B) differ by more than 15% from the A3B in the model name."
+      "config.json declares no MTP layers but the checkpoint stores 1 (mtp.* tensors); transformers ignores them on load. They are counted like declared MTP layers.",
+      "Parameter count includes 1,650,471,424 multi-token-prediction (MTP) weights.",
+      "Estimated active parameters (3.56B) differ by more than 15% from the 3B active the model card states (\"80B in total and 3B activated\", https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking)."
     ],
     "sources": {
       "model_page": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking",
@@ -56877,14 +56900,16 @@
       "F8_E4M3": 80636542976
     },
     "quant_method": "fp8",
-    "mtp_params": null,
+    "mtp_params": 1650571584,
     "unloaded_params": null,
     "input_embedding_params": 311164928,
     "input_embedding_dtype": "BF16",
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
-    "active_params": 5214235904,
+    "stated_active_params": 3000000000,
+    "stated_active_source": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct-FP8",
+    "active_params": 3563664320,
     "active_params_estimated": true,
     "active_params_reason": null,
     "text_model_type": "qwen3_next",
@@ -57104,9 +57129,11 @@
       "dense_layer_indices": []
     },
     "multimodal": false,
-    "num_nextn_predict_layers": 0,
+    "num_nextn_predict_layers": 1,
     "warnings": [
-      "Estimated active parameters (5.21B) differ by more than 15% from the A3B in the model name."
+      "config.json declares no MTP layers but the checkpoint stores 1 (mtp.* tensors); transformers ignores them on load. They are counted like declared MTP layers.",
+      "Parameter count includes 1,650,571,584 multi-token-prediction (MTP) weights.",
+      "Estimated active parameters (3.56B) differ by more than 15% from the 3B active the model card states (\"80B in total and 3B activated\", https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct-FP8)."
     ],
     "sources": {
       "model_page": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct-FP8",
@@ -88284,14 +88311,16 @@
       "F8_E4M3": 80636542976
     },
     "quant_method": "fp8",
-    "mtp_params": null,
+    "mtp_params": 1650571584,
     "unloaded_params": null,
     "input_embedding_params": 311164928,
     "input_embedding_dtype": "BF16",
     "input_embedding_reason": null,
     "vision_params": null,
     "vision_params_reason": null,
-    "active_params": 5214235904,
+    "stated_active_params": 3000000000,
+    "stated_active_source": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking-FP8",
+    "active_params": 3563664320,
     "active_params_estimated": true,
     "active_params_reason": null,
     "text_model_type": "qwen3_next",
@@ -88511,9 +88540,11 @@
       "dense_layer_indices": []
     },
     "multimodal": false,
-    "num_nextn_predict_layers": 0,
+    "num_nextn_predict_layers": 1,
     "warnings": [
-      "Estimated active parameters (5.21B) differ by more than 15% from the A3B in the model name."
+      "config.json declares no MTP layers but the checkpoint stores 1 (mtp.* tensors); transformers ignores them on load. They are counted like declared MTP layers.",
+      "Parameter count includes 1,650,571,584 multi-token-prediction (MTP) weights.",
+      "Estimated active parameters (3.56B) differ by more than 15% from the 3B active the model card states (\"80B in total and 3B activated\", https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking-FP8)."
     ],
     "sources": {
       "model_page": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking-FP8",

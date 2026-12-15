@@ -88,6 +88,12 @@ MTP_COUNT_KEYS = {
     "qwen3_5_moe_text": "mtp_num_hidden_layers",
 }
 
+# Models whose checkpoint stores `mtp.*` weights although config.json declares no MTP layers.
+# Qwen3-Next's class ignores them on load (modeling_qwen3_next.py:1039,
+# _keys_to_ignore_on_load_unexpected = [r"^mtp.*"]), and its config has no count, so the layers
+# are counted from the tensor names in the checkpoint (scraper.hub.Hub.mtp_layers).
+MTP_IN_CHECKPOINT = ("qwen3_next",)
+
 NEMOTRON_PATTERN = {"M": "linear_attention", "E": "moe", "*": "full_attention", "-": "mlp"}
 NEMOTRON_BLOCKS = {"full_attention", "linear_attention", "moe", "mlp"}
 NEMOTRON_LEGACY = {"attention": "full_attention", "mamba": "linear_attention"}

@@ -114,6 +114,8 @@ class ModelRecord(Record):
     input_embedding_params: int | None = None   # untied input embedding: in the weights, not read per token
     input_embedding_dtype: str | None = None
     input_embedding_reason: str | None = None
+    stated_active_params: int | None = None     # active count on the model card, when it states one
+    stated_active_source: str | None = None
     vision_params: int | None = None        # vision-encoder parameters, in the weights but not read per token
     vision_params_reason: str | None = None
     unloaded_params: int | None = None

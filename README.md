@@ -282,6 +282,18 @@ prediction.
   MXFP4 checkpoint it is skipped at its stored precision (BF16), the inactive experts at
   MXFP4. Position embeddings (GPT-2's `wpe`, OPT's) are not separated. 
   `python -m scraper --rebuild all` re-measures every record.
+- MTP layers the config does not declare: Qwen3-Next's checkpoint stores one (`mtp.*`) that
+  transformers ignores on load (`modeling_qwen3_next.py:1039`). They are counted from the
+  tensor names (`MTP_IN_CHECKPOINT` in `scraper/normalize.py`) and treated like declared MTP
+  layers; left in, the layer's 512 experts counted as active and the estimate was 5.21B.
+- Checking the estimate: `data/stated_active_params.json` holds the active counts that model
+  cards state (read on 2026-12-15, with the card's own wording and rounding). The "differs by
+  more than 15%" warning compares with that figure first and with the `A3B` in the name only if
+  the card states none. Cards round: Qwen3-Next's "3B activated" against our 3.56B (its lm_head
+  alone is 0.31B) and LFM2.5-24B-A2B's "2B" against 2.45B, which is the figure on its MLX
+  conversion's card, still warn and quote the card. The two-tower `Nemotron-Labs-TwoTower`
+  has no active count: its checkpoint holds two towers and the card does not say which runs
+  per step.
 - Vision-language models: the vision encoder and the projector into the language model stay
   in the weight memory (servers load them) but are left out of the active parameters,
   because they run only while an image is read, not in a decode step. `vision_params` is

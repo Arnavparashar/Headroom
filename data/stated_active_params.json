@@ -1,0 +1,90 @@
+{
+ "_about": "Active-parameter counts stated on a model's own Hugging Face card (or, for a conversion or quantization whose card defers to the original, on that card), read on 2026-12-15. The name check compares the estimate with this figure first and with the A..B in the repository name only if there is none. 'billions' is as written, rounded the way the card rounds it.",
+ "entries": {
+  "LiquidAI/LFM2.5-24B-A2B": {
+   "billions": 2.0,
+   "card": "LiquidAI/LFM2.5-24B-A2B",
+   "as_written": "24B (2B active)"
+  },
+  "LiquidAI/LFM2.5-24B-A2B-Base": {
+   "billions": 2.0,
+   "card": "LiquidAI/LFM2.5-24B-A2B-Base",
+   "as_written": "24B (2B active)"
+  },
+  "LiquidAI/LFM2.5-24B-A2B-MLX-bf16": {
+   "billions": 2.45,
+   "card": "LiquidAI/LFM2.5-24B-A2B-MLX-bf16",
+   "as_written": "2.45B active parameters per token"
+  },
+  "LiquidAI/LFM2.5-24B-A2B-FP8": {
+   "billions": 2.0,
+   "card": "LiquidAI/LFM2.5-24B-A2B",
+   "as_written": "24B (2B active)"
+  },
+  "LiquidAI/LFM2.5-24B-A2B-DSpark": {
+   "billions": 0.3277,
+   "card": "LiquidAI/LFM2.5-24B-A2B-DSpark",
+   "as_written": "Draft parameters: 327.7M"
+  },
+  "LiquidAI/LFM2.5-8B-A1B": {
+   "billions": 1.5,
+   "card": "LiquidAI/LFM2.5-8B-A1B",
+   "as_written": "Active parameters: 1.5B"
+  },
+  "LiquidAI/LFM2.5-8B-A1B-Base": {
+   "billions": 1.5,
+   "card": "LiquidAI/LFM2.5-8B-A1B-Base",
+   "as_written": "Active parameters: 1.5B"
+  },
+  "LiquidAI/LFM2.5-8B-A1B-MLX-bf16": {
+   "billions": 1.5,
+   "card": "LiquidAI/LFM2.5-8B-A1B",
+   "as_written": "Active parameters: 1.5B"
+  },
+  "LiquidAI/LFM2.5-8B-A1B-DSpark": {
+   "billions": 0.3277,
+   "card": "LiquidAI/LFM2.5-8B-A1B-DSpark",
+   "as_written": "Draft parameters: 327.7M"
+  },
+  "LiquidAI/LFM2-8B-A1B": {
+   "billions": 1.5,
+   "card": "LiquidAI/LFM2-8B-A1B",
+   "as_written": "1.5B active parameters"
+  },
+  "LiquidAI/LFM2-24B-A2B": {
+   "billions": 2.3,
+   "card": "LiquidAI/LFM2-24B-A2B",
+   "as_written": "Active parameters: 2.3B"
+  },
+  "LiquidAI/LFM2-24B-A2B-MLX-bf16": {
+   "billions": 2.0,
+   "card": "LiquidAI/LFM2-24B-A2B-MLX-bf16",
+   "as_written": "Active Parameters: ~2B per token"
+  },
+  "Qwen/Qwen3-Next-80B-A3B-Instruct": {
+   "billions": 3.0,
+   "card": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+   "as_written": "80B in total and 3B activated"
+  },
+  "Qwen/Qwen3-Next-80B-A3B-Instruct-FP8": {
+   "billions": 3.0,
+   "card": "Qwen/Qwen3-Next-80B-A3B-Instruct-FP8",
+   "as_written": "80B in total and 3B activated"
+  },
+  "Qwen/Qwen3-Next-80B-A3B-Thinking": {
+   "billions": 3.0,
+   "card": "Qwen/Qwen3-Next-80B-A3B-Thinking",
+   "as_written": "80B in total and 3B activated"
+  },
+  "Qwen/Qwen3-Next-80B-A3B-Thinking-FP8": {
+   "billions": 3.0,
+   "card": "Qwen/Qwen3-Next-80B-A3B-Thinking-FP8",
+   "as_written": "80B in total and 3B activated"
+  },
+  "nvidia/Muse-Spark-Open-816B-A42B-DFlash2": {
+   "billions": 4.38,
+   "card": "nvidia/Muse-Spark-Open-816B-A42B-DFlash2",
+   "as_written": "Active Parameters: 4.38B (dense, no expert routing)"
+  }
+ }
+}
