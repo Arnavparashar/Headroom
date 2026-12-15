@@ -39,3 +39,6 @@ Thumbs.db
 # Logs and process files
 *.log
 *.pid
+
+# Cloudflare Wrangler local state
+.wrangler/

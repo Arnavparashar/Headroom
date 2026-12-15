@@ -1,5 +1,6 @@
 """Launch preparation: the config the pages are written from, the security headers, the workflow."""
 
+import json
 import re
 from pathlib import Path
 
@@ -63,3 +64,12 @@ def test_no_page_credits_or_names_an_inspiration():
     for page in (ROOT / "web").rglob("*.html"):
         text = page.read_text(encoding="utf-8").lower()
         assert "inspired by" not in text and 'id="credit"' not in text, page
+
+
+def test_wrangler_config_serves_web_as_static_assets():
+    text = (ROOT / "wrangler.jsonc").read_text(encoding="utf-8")
+    config = json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M))
+    assert config["name"] == "headroom"
+    assert config["assets"] == {"directory": "web"}
+    assert config["observability"] == {"enabled": True} and config["workers_dev"] is True
+    assert (ROOT / config["assets"]["directory"] / "_headers").is_file()
