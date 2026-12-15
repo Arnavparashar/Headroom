@@ -1,0 +1,23 @@
+# Official repositories that are always scraped, whatever organisation list they fall outside.
+# One repo id per line; blank lines and # comments are ignored. Approved by the project owner
+# on 2026-12-15; each was checked to build a usable record (architecture understood, weight
+# count reliable).
+
+# Mistral AI
+mistralai/Mistral-7B-v0.3
+mistralai/Mistral-7B-Instruct-v0.3
+mistralai/Mixtral-8x7B-Instruct-v0.1
+mistralai/Mixtral-8x22B-Instruct-v0.1
+mistralai/Mistral-Nemo-Instruct-2407
+mistralai/Ministral-8B-Instruct-2410
+mistralai/Mistral-Small-24B-Instruct-2501
+mistralai/Mistral-Small-3.1-24B-Instruct-2503
+mistralai/Mistral-Large-Instruct-2411
+mistralai/Devstral-Small-2505
+
+# Other labs
+01-ai/Yi-1.5-34B-Chat
+openai-community/gpt2
+openai-community/gpt2-xl
+upstage/SOLAR-10.7B-Instruct-v1.0
+sarvamai/sarvam-m

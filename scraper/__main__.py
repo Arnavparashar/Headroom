@@ -1,10 +1,16 @@
 """python -m scraper [--orgs data/orgs.txt] [--include repo1,repo2] [--refresh]
 
 Lists every text-generation and image-text-to-text repository of each organisation in
-data/orgs.txt (author = the organisation, whatever its downloads), adds any --include
-repos, builds a record for each, and keeps only the usable ones in data/models.json:
-status "ok" with a reliable parameter count. Every other repository is listed with its
-reason in data/dropped.json.
+data/orgs.txt (author = the organisation, whatever its downloads), adds the official repos in
+data/include.txt and any --include repos, builds a record for each, and keeps only the usable
+ones in data/models.json: status "ok" with a reliable parameter count. Every other repository
+is listed with its reason in data/dropped.json.
+
+    python -m scraper --recheck gated,falcon_h1
+
+rebuilds only the dropped entries whose status or model type is listed (and any include.txt
+repo not yet seen) and merges the results into the existing files: the quick way to pick up a
+newly supported architecture or newly granted access.
 """
 
 import argparse
@@ -42,6 +48,18 @@ def read_orgs(path: Path) -> list[str]:
         if name and name not in orgs:
             orgs.append(name)
     return orgs
+
+
+def read_include(path: Path) -> list[str]:
+    """Official repos to always scrape (data/include.txt): one repo id per line, # comments."""
+    if not path.exists():
+        return []
+    repos = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        name = line.split("#", 1)[0].strip()
+        if name and name not in repos:
+            repos.append(name)
+    return repos
 
 
 def excluded_record(repo_id: str, downloads: int | None, reason: str) -> dict:
@@ -98,11 +116,61 @@ def retry_failed(hub, workers: int, refresh: bool) -> None:
     print(f"Recovered {recovered}; {left} still failed; kept {len(kept)}, dropped {len(still)}")
 
 
+def recheck(hub, selectors: set[str], include: list[str], workers: int, refresh: bool) -> None:
+    """Rebuild dropped entries whose status or model type is in `selectors`, plus include repos
+    that are in neither file, and merge the results: new usable records are appended to
+    models.json, and a dropped entry is updated in place."""
+    kept = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
+    dropped = json.loads((DATA_DIR / "dropped.json").read_text(encoding="utf-8"))
+    known = {r["repo_id"] for r in kept} | {d["repo_id"] for d in dropped}
+    again = {d["repo_id"]: d["downloads"] for d in dropped
+             if d["status"] in selectors or d["model_type"] in selectors}
+    new = {repo: None for repo in include if repo not in known}
+    print(f"Rebuilding {len(again)} dropped repositories and {len(new)} new ones", flush=True)
+    todo = {**again, **new}
+    with ThreadPoolExecutor(workers) as pool:
+        futures = {pool.submit(build_record, hub, repo, downloads, DATA_DIR / "raw", refresh): repo
+                   for repo, downloads in todo.items()}
+        rebuilt = {}
+        for number, future in enumerate(as_completed(futures), 1):
+            rebuilt[futures[future]] = future.result()
+            if number % 50 == 0:
+                print(f"[{number}/{len(todo)}]", flush=True)
+    still, gained = [], 0
+    for entry in dropped:
+        record = rebuilt.pop(entry["repo_id"], None)
+        if record is None:
+            still.append(entry)
+            continue
+        reason = drop_reason(record)
+        if reason is None:
+            kept.append(record)
+            gained += 1
+        else:
+            still.append({**entry, "model_type": record["model_type"], "status": record["status"], "reason": reason})
+    for repo, record in rebuilt.items():     # new repositories from include.txt
+        reason = drop_reason(record)
+        if reason is None:
+            kept.append(record)
+            gained += 1
+        else:
+            still.append({"repo_id": repo, "downloads": record["downloads"], "model_type": record["model_type"],
+                          "status": record["status"], "reason": reason})
+    write_json(DATA_DIR / "models.json", kept)
+    write_json(DATA_DIR / "dropped.json", still)
+    print(f"Gained {gained} usable models; kept {len(kept)}, dropped {len(still)}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m scraper")
     parser.add_argument("--orgs", type=Path, default=DATA_DIR / "orgs.txt",
                         help="file of organisation ids whose repos are all listed")
     parser.add_argument("--include", default="", help="extra repo ids, comma separated")
+    parser.add_argument("--include-file", type=Path, default=DATA_DIR / "include.txt",
+                        help="file of official repo ids that are always scraped (one per line)")
+    parser.add_argument("--recheck", default="", metavar="STATUS_OR_TYPE,...",
+                        help="only rebuild dropped entries with these statuses or model types "
+                             "(for example gated,falcon_h1), and merge them into the existing files")
     parser.add_argument("--refresh", action="store_true", help="re-download cached configs")
     parser.add_argument("--retry-failed", action="store_true",
                         help="only retry repositories that data/dropped.json lists as 'metadata request "
@@ -112,8 +180,12 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     hub = Hub(os.environ.get("HF_TOKEN"))
+    always = read_include(args.include_file)
     if args.retry_failed:
         return retry_failed(hub, args.workers, args.refresh)
+    if args.recheck:
+        selectors = {s.strip() for s in args.recheck.split(",") if s.strip()}
+        return recheck(hub, selectors, always, args.workers, args.refresh)
     orgs = read_orgs(args.orgs)
     if not orgs:
         parser.error(f"{args.orgs} lists no organisations")
@@ -123,7 +195,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"{org}: {len(listed)} repositories", flush=True)
         for model in listed:
             wanted.setdefault(model.id, model.downloads)
-    for repo_id in filter(None, (r.strip() for r in args.include.split(","))):
+    for repo_id in [*always, *filter(None, (r.strip() for r in args.include.split(",")))]:
         wanted.setdefault(repo_id, None)
 
     # Repositories that are not text LLMs are dropped by name, before any network call.

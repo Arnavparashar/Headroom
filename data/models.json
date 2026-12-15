@@ -167101,5 +167101,2668 @@
       "config": "https://huggingface.co/zai-org/agentlm-7b/resolve/main/config.json",
       "safetensors_metadata": "https://huggingface.co/api/models/zai-org/agentlm-7b?expand[]=safetensors"
     }
+  },
+  {
+    "repo_id": "mistralai/Mistral-7B-v0.3",
+    "model_type": "mistral",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 880812,
+    "param_count": 7248023552,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 7248023552
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 7248023552,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "mistral",
+    "num_layers": 32,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "hidden_size": 4096,
+    "head_dim": 128,
+    "max_position_embeddings": 32768,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/mistralai/Mistral-7B-v0.3",
+      "config": "https://huggingface.co/mistralai/Mistral-7B-v0.3/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/mistralai/Mistral-7B-v0.3?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "mistralai/Mistral-Small-24B-Instruct-2501",
+    "model_type": "mistral",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 78226,
+    "param_count": 23572403200,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 23572403200
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 23572403200,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "mistral",
+    "num_layers": 40,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "hidden_size": 5120,
+    "head_dim": 128,
+    "max_position_embeddings": 32768,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/mistralai/Mistral-Small-24B-Instruct-2501",
+      "config": "https://huggingface.co/mistralai/Mistral-Small-24B-Instruct-2501/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/mistralai/Mistral-Small-24B-Instruct-2501?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "mistralai/Ministral-8B-Instruct-2410",
+    "model_type": "mistral",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 195943,
+    "param_count": 8019808256,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 8019808256
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 8019808256,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "mistral",
+    "num_layers": 36,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "hidden_size": 4096,
+    "head_dim": 128,
+    "max_position_embeddings": 32768,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      },
+      {
+        "type": "sliding",
+        "window_size": 32768
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/mistralai/Ministral-8B-Instruct-2410",
+      "config": "https://huggingface.co/mistralai/Ministral-8B-Instruct-2410/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/mistralai/Ministral-8B-Instruct-2410?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "mistralai/Mixtral-8x22B-Instruct-v0.1",
+    "model_type": "mixtral",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 30483,
+    "param_count": 140630071296,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 140630071296
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 39161468928,
+    "active_params_estimated": true,
+    "active_params_reason": null,
+    "text_model_type": "mixtral",
+    "num_layers": 56,
+    "num_attention_heads": 48,
+    "num_kv_heads": 8,
+    "hidden_size": 6144,
+    "head_dim": 128,
+    "max_position_embeddings": 65536,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": {
+      "num_experts": 8,
+      "experts_per_token": 2,
+      "num_shared_experts": 0,
+      "shared_expert_intermediate_size": null,
+      "expert_intermediate_size": 16384,
+      "matrices_per_expert": 3,
+      "expert_input_size": 6144,
+      "num_moe_layers": 56,
+      "moe_layer_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "dense_layer_indices": []
+    },
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/mistralai/Mixtral-8x22B-Instruct-v0.1",
+      "config": "https://huggingface.co/mistralai/Mixtral-8x22B-Instruct-v0.1/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/mistralai/Mixtral-8x22B-Instruct-v0.1?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "mistralai/Mistral-Nemo-Instruct-2407",
+    "model_type": "mistral",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 59966,
+    "param_count": 12247782400,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 12247782400
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 12247782400,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "mistral",
+    "num_layers": 40,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "hidden_size": 5120,
+    "head_dim": 128,
+    "max_position_embeddings": 131072,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407",
+      "config": "https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/mistralai/Mistral-Nemo-Instruct-2407?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+    "model_type": "mixtral",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 287904,
+    "param_count": 46702792704,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 46702792704
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 12879925248,
+    "active_params_estimated": true,
+    "active_params_reason": null,
+    "text_model_type": "mixtral",
+    "num_layers": 32,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "hidden_size": 4096,
+    "head_dim": 128,
+    "max_position_embeddings": 32768,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": {
+      "num_experts": 8,
+      "experts_per_token": 2,
+      "num_shared_experts": 0,
+      "shared_expert_intermediate_size": null,
+      "expert_intermediate_size": 14336,
+      "matrices_per_expert": 3,
+      "expert_input_size": 4096,
+      "num_moe_layers": 32,
+      "moe_layer_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "dense_layer_indices": []
+    },
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "config": "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/mistralai/Mixtral-8x7B-Instruct-v0.1?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "mistralai/Mistral-7B-Instruct-v0.3",
+    "model_type": "mistral",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 1496650,
+    "param_count": 7248023552,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 7248023552
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 7248023552,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "mistral",
+    "num_layers": 32,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "hidden_size": 4096,
+    "head_dim": 128,
+    "max_position_embeddings": 32768,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3",
+      "config": "https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/mistralai/Mistral-7B-Instruct-v0.3?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "mistralai/Devstral-Small-2505",
+    "model_type": "mistral",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 2735,
+    "param_count": 23572403200,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 23572403200
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 23572403200,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "mistral",
+    "num_layers": 40,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "hidden_size": 5120,
+    "head_dim": 128,
+    "max_position_embeddings": 131072,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/mistralai/Devstral-Small-2505",
+      "config": "https://huggingface.co/mistralai/Devstral-Small-2505/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/mistralai/Devstral-Small-2505?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "mistralai/Mistral-Large-Instruct-2411",
+    "model_type": "mistral",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 13386,
+    "param_count": 122610069504,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 122610069504
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 122610069504,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "mistral",
+    "num_layers": 88,
+    "num_attention_heads": 96,
+    "num_kv_heads": 8,
+    "hidden_size": 12288,
+    "head_dim": 128,
+    "max_position_embeddings": 131072,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/mistralai/Mistral-Large-Instruct-2411",
+      "config": "https://huggingface.co/mistralai/Mistral-Large-Instruct-2411/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/mistralai/Mistral-Large-Instruct-2411?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "01-ai/Yi-1.5-34B-Chat",
+    "model_type": "llama",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 17097,
+    "param_count": 34388917248,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 34388917248
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 34388917248,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "llama",
+    "num_layers": 60,
+    "num_attention_heads": 56,
+    "num_kv_heads": 8,
+    "hidden_size": 7168,
+    "head_dim": 128,
+    "max_position_embeddings": 4096,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/01-ai/Yi-1.5-34B-Chat",
+      "config": "https://huggingface.co/01-ai/Yi-1.5-34B-Chat/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/01-ai/Yi-1.5-34B-Chat?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "upstage/SOLAR-10.7B-Instruct-v1.0",
+    "model_type": "llama",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 31607,
+    "param_count": 10731524096,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "F16": 10731524096
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 10731524096,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "llama",
+    "num_layers": 48,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "hidden_size": 4096,
+    "head_dim": 128,
+    "max_position_embeddings": 4096,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/upstage/SOLAR-10.7B-Instruct-v1.0",
+      "config": "https://huggingface.co/upstage/SOLAR-10.7B-Instruct-v1.0/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/upstage/SOLAR-10.7B-Instruct-v1.0?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "sarvamai/sarvam-m",
+    "model_type": "mistral",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 4438,
+    "param_count": 23572403200,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 23572403200
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 23572403200,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "mistral",
+    "num_layers": 40,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "hidden_size": 5120,
+    "head_dim": 128,
+    "max_position_embeddings": 32768,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [],
+    "sources": {
+      "model_page": "https://huggingface.co/sarvamai/sarvam-m",
+      "config": "https://huggingface.co/sarvamai/sarvam-m/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/sarvamai/sarvam-m?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "openai-community/gpt2-xl",
+    "model_type": "gpt2",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 55790,
+    "param_count": 1557611200,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "F32": 1557611200
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": 50331648,
+    "active_params": 1557611200,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "gpt2",
+    "num_layers": 48,
+    "num_attention_heads": 25,
+    "num_kv_heads": 25,
+    "hidden_size": 1600,
+    "head_dim": 64,
+    "max_position_embeddings": 1024,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [
+      "50,331,648 values in the checkpoint are causal-mask buffers that are not loaded; they are not counted."
+    ],
+    "sources": {
+      "model_page": "https://huggingface.co/openai-community/gpt2-xl",
+      "config": "https://huggingface.co/openai-community/gpt2-xl/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/openai-community/gpt2-xl?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "openai-community/gpt2",
+    "model_type": "gpt2",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 30770515,
+    "param_count": 124439808,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "F32": 124439808
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": 12582912,
+    "active_params": 124439808,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "gpt2",
+    "num_layers": 12,
+    "num_attention_heads": 12,
+    "num_kv_heads": 12,
+    "hidden_size": 768,
+    "head_dim": 64,
+    "max_position_embeddings": 1024,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": false,
+    "num_nextn_predict_layers": 0,
+    "warnings": [
+      "12,582,912 values in the checkpoint are causal-mask buffers that are not loaded; they are not counted."
+    ],
+    "sources": {
+      "model_page": "https://huggingface.co/openai-community/gpt2",
+      "config": "https://huggingface.co/openai-community/gpt2/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/openai-community/gpt2?expand[]=safetensors"
+    }
+  },
+  {
+    "repo_id": "mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+    "model_type": "mistral3",
+    "status": "ok",
+    "status_reason": null,
+    "downloads": 192061,
+    "param_count": 24011361280,
+    "param_count_reliable": true,
+    "param_count_reason": null,
+    "safetensors_dtypes": {
+      "BF16": 24011361280
+    },
+    "quant_method": null,
+    "mtp_params": null,
+    "unloaded_params": null,
+    "active_params": 24011361280,
+    "active_params_estimated": false,
+    "active_params_reason": null,
+    "text_model_type": "mistral",
+    "num_layers": 40,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "hidden_size": 5120,
+    "head_dim": 128,
+    "max_position_embeddings": 131072,
+    "rope_scaling": null,
+    "attention_layers": [
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      },
+      {
+        "type": "full"
+      }
+    ],
+    "mla": null,
+    "moe": null,
+    "multimodal": true,
+    "num_nextn_predict_layers": 0,
+    "warnings": [
+      "The checkpoint stores lm_head.weight at the embedding's shape and config.json does not say whether they are tied; both are counted.",
+      "Multimodal model: parameter count includes vision/audio encoder weights."
+    ],
+    "sources": {
+      "model_page": "https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+      "config": "https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/resolve/main/config.json",
+      "safetensors_metadata": "https://huggingface.co/api/models/mistralai/Mistral-Small-3.1-24B-Instruct-2503?expand[]=safetensors"
+    }
   }
 ]

@@ -144,3 +144,32 @@ def test_the_scraped_file_is_consistent_with_the_model_list():
             assert gguf.quant_of(f["file"]) == f["quant"], f["file"]
             if f["quant"] in GGUF_QUANT_TO_FORMAT:
                 assert gguf.plausible(f["quant"], f["bytes"], e["gguf_parameters"]), (e["repo_id"], f["file"])
+
+
+def test_only_looks_up_the_named_models_and_merges(tmp_path, monkeypatch, capsys):
+    import json
+
+    import scraper.hub
+
+    models = [{"repo_id": f"Lab/M{i}", "param_count": 1000} for i in range(3)]
+    old = {"repo_id": "Lab/M0", "gguf_repo": "Lab/M0-GGUF", "selected_by": "lab", "files": [], "parameter_ratio": 1.0}
+    (tmp_path / "models.json").write_text(json.dumps(models), encoding="utf-8")
+    (tmp_path / "gguf_files.json").write_text(json.dumps([old, {**old, "repo_id": "Lab/M1"}]), encoding="utf-8")
+
+    class Hub(FakeHub):
+        def __init__(self, token):
+            super().__init__({"Lab/M1": [S(id="Lab/M1-GGUF", downloads=1)], "Lab/M2": [S(id="Lab/M2-GGUF", downloads=1)]}, {})
+            self.looked_up = []
+
+        def gguf_info(self, repo):
+            self.looked_up.append(repo)
+            return info(repo, 1000, [("x-Q8_0.gguf", 1062)])
+
+    monkeypatch.setattr(scraper.hub, "Hub", Hub)
+    monkeypatch.setattr(gguf, "DATA_DIR", tmp_path)
+    gguf.main(["--only", "Lab/M1,Lab/M2"])
+    entries = json.loads((tmp_path / "gguf_files.json").read_text(encoding="utf-8"))
+    assert [e["repo_id"] for e in entries] == ["Lab/M0", "Lab/M1", "Lab/M2"]     # model-list order
+    assert entries[0] == old                                                  # not looked up again
+    assert entries[1]["files"][0]["quant"] == "q8_0"                          # replaced by the new lookup
+    assert "3 models in the file" in capsys.readouterr().out

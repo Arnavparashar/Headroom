@@ -5,7 +5,9 @@ quantization of that model, reads the size of every quantization file in it, and
 data/gguf_files.json. The calculator then uses the real file size for a GGUF weight format
 when a file exists, and the format table's bits per weight (a "lower estimate") when not.
 
-    python -m scraper.gguf [--workers N]
+    python -m scraper.gguf [--workers N] [--only repo1,repo2]
+
+--only looks up just those models and merges the result into the existing data/gguf_files.json.
 
 Which repository: the model's own organisation first (Qwen/Qwen3-4B-GGUF for Qwen/Qwen3-4B),
 then ggml-org, then the most downloaded. A candidate must be named after the model (the
@@ -162,14 +164,24 @@ def main(argv: list[str] | None = None) -> None:
 
     parser = argparse.ArgumentParser(prog="python -m scraper.gguf")
     parser.add_argument("--workers", type=int, default=6, choices=range(1, 17), metavar="1-16")
+    parser.add_argument("--only", default="", help="repo ids, comma separated: look up just these and merge")
     args = parser.parse_args(argv)
     records = json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8"))
-    entries, skipped = run(Hub(os.environ.get("HF_TOKEN")), records, args.workers)
     target = DATA_DIR / "gguf_files.json"
+    only = {r.strip() for r in args.only.split(",") if r.strip()}
+    previous = []
+    if only:
+        records = [r for r in records if r["repo_id"] in only]
+        previous = [e for e in json.loads(target.read_text(encoding="utf-8")) if e["repo_id"] not in only]
+    entries, skipped = run(Hub(os.environ.get("HF_TOKEN")), records, args.workers)
+    if only:
+        order = {r["repo_id"]: i for i, r in enumerate(
+            json.loads((DATA_DIR / "models.json").read_text(encoding="utf-8")))}
+        entries = sorted([*previous, *entries], key=lambda e: order.get(e["repo_id"], len(order)))
     partial = target.with_name(target.name + ".tmp")
     partial.write_text(json.dumps(entries, indent=1) + "\n", encoding="utf-8")
     partial.replace(target)
-    print(f"{len(entries)} of {len(records)} models have a GGUF repository; {len(skipped)} have none.")
+    print(f"{len(entries)} models in the file; of the {len(records)} looked up, {len(skipped)} have no GGUF repository.")
     by = defaultdict(int)
     for e in entries:
         by[e["selected_by"]] += 1

@@ -44,6 +44,14 @@ processed at once (default 8). `--include` adds repositories; quote a list, beca
 commas: `--include "org/a,org/b"`. `--refresh` re-downloads configs that are
 already cached in `data/raw/`.
 
+`data/include.txt` lists official repositories that are always scraped even though their
+organisation is not in `orgs.txt` (the Mistral instruct and base models, Yi, GPT-2, SOLAR,
+Sarvam-M). It was approved by the project owner and each entry was checked to build a usable record.
+`python -m scraper --recheck gated,falcon_h1` rebuilds only the dropped entries whose status or
+model type is listed (and any `include.txt` repo not yet seen) and merges them into the existing
+files: the quick way to pick up a newly supported architecture or newly granted access.
+`python -m scraper.gguf --only a/b,c/d` looks up GGUF files for just those models.
+
 Tests, and a printed breakdown for one model:
 
 ```powershell

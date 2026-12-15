@@ -172,3 +172,46 @@ def test_retry_failed_recovers_only_the_transient_failures(tmp_path, monkeypatch
     assert [r["repo_id"] for r in json.loads((tmp_path / "models.json").read_text(encoding="utf-8"))] == ["a/kept", "a/back"]
     assert [d["repo_id"] for d in json.loads((tmp_path / "dropped.json").read_text(encoding="utf-8"))] == ["a/stays"]
     assert "Recovered 1; 0 still failed" in capsys.readouterr().out
+
+
+def test_read_include_skips_comments_and_repeats(tmp_path):
+    path = tmp_path / "include.txt"
+    path.write_text("# official repos\n\nmistralai/A  # trailing note\nmistralai/A\n  org/B\n", encoding="utf-8")
+    assert cli.read_include(path) == ["mistralai/A", "org/B"]
+    assert cli.read_include(tmp_path / "missing.txt") == []
+
+
+def test_recheck_rebuilds_only_the_selected_and_merges(tmp_path, monkeypatch, capsys):
+    ok = {"repo_id": "x", "downloads": 3, "model_type": "falcon_h1", "status": "ok", "status_reason": None,
+          "param_count": 5, "param_count_reliable": True, "param_count_reason": None}
+    still_bad = {**ok, "status": "unsupported_architecture", "status_reason": "model_type 'foo' is not supported"}
+    (tmp_path / "models.json").write_text(json.dumps([{**ok, "repo_id": "a/kept"}]), encoding="utf-8")
+    (tmp_path / "dropped.json").write_text(json.dumps([
+        {"repo_id": "a/now-supported", "downloads": 3, "model_type": "falcon_h1", "status": "unsupported_architecture", "reason": "r"},
+        {"repo_id": "a/gated", "downloads": 2, "model_type": None, "status": "gated", "reason": "gated: no access"},
+        {"repo_id": "a/other-type", "downloads": 1, "model_type": "t5", "status": "unsupported_architecture", "reason": "t5"},
+    ]), encoding="utf-8")
+    (tmp_path / "include.txt").write_text("off/new\na/kept\n", encoding="utf-8")
+    built = []
+
+    class FakeHub:
+        def __init__(self, token):
+            pass
+
+    def build(hub, repo_id, downloads, raw, refresh):
+        built.append(repo_id)
+        return {**(still_bad if repo_id == "a/gated" else ok), "repo_id": repo_id}
+
+    monkeypatch.setattr(cli, "Hub", FakeHub)
+    monkeypatch.setattr(cli, "build_record", build)
+    monkeypatch.setattr(cli, "DATA_DIR", tmp_path)
+    cli.main(["--recheck", "falcon_h1,gated"])
+
+    # The selected dropped entries and the include.txt repo that nobody has seen; a/kept is already known.
+    assert sorted(built) == ["a/gated", "a/now-supported", "off/new"]
+    kept = [r["repo_id"] for r in json.loads((tmp_path / "models.json").read_text(encoding="utf-8"))]
+    assert kept == ["a/kept", "a/now-supported", "off/new"]
+    dropped = json.loads((tmp_path / "dropped.json").read_text(encoding="utf-8"))
+    assert [d["repo_id"] for d in dropped] == ["a/gated", "a/other-type"]
+    assert dropped[0]["status"] == "unsupported_architecture"       # updated in place with the new reason
+    assert "Gained 2 usable models" in capsys.readouterr().out

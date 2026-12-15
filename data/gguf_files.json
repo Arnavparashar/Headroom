@@ -49584,5 +49584,1129 @@
     "shards": 1
    }
   ]
+ },
+ {
+  "repo_id": "mistralai/Mistral-7B-v0.3",
+  "gguf_repo": "Xylolabs/Mistral-7B-v0.3-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7248023552,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Mistral-7B-v0.3-IQ1_S.gguf",
+    "bytes": 1615319008,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Mistral-7B-v0.3-IQ1_M.gguf",
+    "bytes": 1757663200,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Mistral-7B-v0.3-IQ2_XXS.gguf",
+    "bytes": 1994903520,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xs",
+    "file": "Mistral-7B-v0.3-IQ2_XS.gguf",
+    "bytes": 2201472992,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_s",
+    "file": "Mistral-7B-v0.3-IQ2_S.gguf",
+    "bytes": 2314457056,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Mistral-7B-v0.3-IQ2_M.gguf",
+    "bytes": 2504249312,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Mistral-7B-v0.3-Q2_K.gguf",
+    "bytes": 2722877408,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Mistral-7B-v0.3-IQ3_XXS.gguf",
+    "bytes": 2830880736,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_s",
+    "file": "Mistral-7B-v0.3-IQ3_S.gguf",
+    "bytes": 3186348000,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "Mistral-7B-v0.3-IQ3_M.gguf",
+    "bytes": 3288846304,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Mistral-7B-v0.3-Q3_K_M.gguf",
+    "bytes": 3522940896,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Mistral-7B-v0.3-IQ4_XS.gguf",
+    "bytes": 3911962592,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Mistral-7B-v0.3-IQ4_NL.gguf",
+    "bytes": 4130066400,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Mistral-7B-v0.3-Q4_K_S.gguf",
+    "bytes": 4144746464,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Mistral-7B-v0.3-Q4_K_M.gguf",
+    "bytes": 4372812192,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Mistral-7B-v0.3-Q5_K_M.gguf",
+    "bytes": 5128376288,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Mistral-7B-v0.3-Q6_K.gguf",
+    "bytes": 5947248608,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Mistral-7B-v0.3-Q8_0.gguf",
+    "bytes": 7702564832,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "mistralai/Mistral-Small-24B-Instruct-2501",
+  "gguf_repo": "MaziyarPanahi/Mistral-Small-24B-Instruct-2501-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 23572403200,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Mistral-Small-24B-Instruct-2501.Q2_K.gguf",
+    "bytes": 8890324416,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Mistral-Small-24B-Instruct-2501.Q3_K_S.gguf",
+    "bytes": 10400273856,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Mistral-Small-24B-Instruct-2501.Q3_K_M.gguf",
+    "bytes": 11474081216,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Mistral-Small-24B-Instruct-2501.Q3_K_L.gguf",
+    "bytes": 12400760256,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Mistral-Small-24B-Instruct-2501.Q4_K_S.gguf",
+    "bytes": 13549278656,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Mistral-Small-24B-Instruct-2501.Q4_K_M.gguf",
+    "bytes": 14333908416,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Mistral-Small-24B-Instruct-2501.Q5_K_S.gguf",
+    "bytes": 16304412096,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Mistral-Small-24B-Instruct-2501.Q5_K_M.gguf",
+    "bytes": 16763983296,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Mistral-Small-24B-Instruct-2501.Q6_K.gguf",
+    "bytes": 19345937856,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Mistral-Small-24B-Instruct-2501.Q8_0.gguf",
+    "bytes": 25054778816,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "mistralai/Ministral-8B-Instruct-2410",
+  "gguf_repo": "bartowski/Ministral-8B-Instruct-2410-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 8019808256,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq2_m",
+    "file": "Ministral-8B-Instruct-2410-IQ2_M.gguf",
+    "bytes": 2958330688,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Ministral-8B-Instruct-2410-Q2_K.gguf",
+    "bytes": 3185478464,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "Ministral-8B-Instruct-2410-IQ3_XS.gguf",
+    "bytes": 3521940288,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Ministral-8B-Instruct-2410-Q3_K_S.gguf",
+    "bytes": 3664677696,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "Ministral-8B-Instruct-2410-Q2_K_L.gguf",
+    "bytes": 3709766464,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "Ministral-8B-Instruct-2410-IQ3_M.gguf",
+    "bytes": 3791686464,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Ministral-8B-Instruct-2410-Q3_K_M.gguf",
+    "bytes": 4019227456,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Ministral-8B-Instruct-2410-Q3_K_L.gguf",
+    "bytes": 4326460224,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Ministral-8B-Instruct-2410-IQ4_XS.gguf",
+    "bytes": 4448226112,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0_4_4",
+    "file": "Ministral-8B-Instruct-2410-Q4_0_4_4.gguf",
+    "bytes": 4658465600,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0_4_8",
+    "file": "Ministral-8B-Instruct-2410-Q4_0_4_8.gguf",
+    "bytes": 4658465600,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0_8_8",
+    "file": "Ministral-8B-Instruct-2410-Q4_0_8_8.gguf",
+    "bytes": 4658465600,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Ministral-8B-Instruct-2410-Q4_0.gguf",
+    "bytes": 4671048512,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Ministral-8B-Instruct-2410-Q4_K_S.gguf",
+    "bytes": 4685728576,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "Ministral-8B-Instruct-2410-Q3_K_XL.gguf",
+    "bytes": 4796222272,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Ministral-8B-Instruct-2410-Q4_K_M.gguf",
+    "bytes": 4911500096,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_l",
+    "file": "Ministral-8B-Instruct-2410-Q4_K_L.gguf",
+    "bytes": 5309958976,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Ministral-8B-Instruct-2410-Q5_K_S.gguf",
+    "bytes": 5593795392,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Ministral-8B-Instruct-2410-Q5_K_M.gguf",
+    "bytes": 5724146496,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_l",
+    "file": "Ministral-8B-Instruct-2410-Q5_K_L.gguf",
+    "bytes": 6055496512,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Ministral-8B-Instruct-2410-Q6_K.gguf",
+    "bytes": 6587583296,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_l",
+    "file": "Ministral-8B-Instruct-2410-Q6_K_L.gguf",
+    "bytes": 6847630144,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Ministral-8B-Instruct-2410-Q8_0.gguf",
+    "bytes": 8529808192,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Ministral-8B-Instruct-2410-f16.gguf",
+    "bytes": 16048097824,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "mistralai/Mixtral-8x22B-Instruct-v0.1",
+  "gguf_repo": "MaziyarPanahi/Mixtral-8x22B-Instruct-v0.1-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 140630071296,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Mixtral-8x22B-Instruct-v0.1.IQ1_S.gguf",
+    "bytes": 29648894432,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Mixtral-8x22B-Instruct-v0.1.IQ1_M.gguf",
+    "bytes": 32737212896,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Mixtral-8x22B-Instruct-v0.1.Q2_K-00001-of-00003.gguf",
+    "bytes": 52108606272,
+    "shards": 3
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "Mixtral-8x22B-Instruct-v0.1.IQ3_XS-00001-of-00003.gguf",
+    "bytes": 58234125120,
+    "shards": 3
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Mixtral-8x22B-Instruct-v0.1.Q3_K_S-00001-of-00003.gguf",
+    "bytes": 61504109376,
+    "shards": 3
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Mixtral-8x22B-Instruct-v0.1.Q3_K_M-00001-of-00002.gguf",
+    "bytes": 67795565248,
+    "shards": 2
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Mixtral-8x22B-Instruct-v0.1.Q3_K_L-00001-of-00002.gguf",
+    "bytes": 72585722560,
+    "shards": 2
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Mixtral-8x22B-Instruct-v0.1.IQ4_XS-00001-of-00002.gguf",
+    "bytes": 76360596160,
+    "shards": 2
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Mixtral-8x22B-Instruct-v0.1.Q4_K_S-00001-of-00002.gguf",
+    "bytes": 80484645568,
+    "shards": 2
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Mixtral-8x22B-Instruct-v0.1.Q4_K_M-00001-of-00002.gguf",
+    "bytes": 85593307840,
+    "shards": 2
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Mixtral-8x22B-Instruct-v0.1.Q5_K_S-00001-of-00004.gguf",
+    "bytes": 96980843424,
+    "shards": 4
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Mixtral-8x22B-Instruct-v0.1.Q5_K_M-00001-of-00004.gguf",
+    "bytes": 99975576480,
+    "shards": 4
+   },
+   {
+    "quant": "q6",
+    "file": "Mixtral-8x22B-Instruct-v0.1.Q6-00001-of-00004.gguf",
+    "bytes": 115537492896,
+    "shards": 4
+   },
+   {
+    "quant": "q8_0",
+    "file": "Mixtral-8x22B-Instruct-v0.1.Q8_0-00001-of-00004.gguf",
+    "bytes": 149424847776,
+    "shards": 4
+   }
+  ]
+ },
+ {
+  "repo_id": "mistralai/Mistral-Nemo-Instruct-2407",
+  "gguf_repo": "MaziyarPanahi/Mistral-Nemo-Instruct-2407-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 12247782400,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Mistral-Nemo-Instruct-2407.Q2_K.gguf",
+    "bytes": 4791048128,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Mistral-Nemo-Instruct-2407.Q3_K_S.gguf",
+    "bytes": 5534226368,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Mistral-Nemo-Instruct-2407.Q3_K_M.gguf",
+    "bytes": 6083090368,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Mistral-Nemo-Instruct-2407.Q3_K_L.gguf",
+    "bytes": 6561503168,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Mistral-Nemo-Instruct-2407.Q4_K_S.gguf",
+    "bytes": 7120197568,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Mistral-Nemo-Instruct-2407.Q4_K_M.gguf",
+    "bytes": 7477204928,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Mistral-Nemo-Instruct-2407.Q5_K_S.gguf",
+    "bytes": 8518735808,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Mistral-Nemo-Instruct-2407.Q5_K_M.gguf",
+    "bytes": 8727631808,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Mistral-Nemo-Instruct-2407.Q6_K.gguf",
+    "bytes": 10056210368,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Mistral-Nemo-Instruct-2407.Q8_0.gguf",
+    "bytes": 13022369728,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+  "gguf_repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 46702792704,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "mixtral-8x7b-instruct-v0.1.Q2_K.gguf",
+    "bytes": 15644035008,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "mixtral-8x7b-instruct-v0.1.Q3_K_M.gguf",
+    "bytes": 20363356096,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "mixtral-8x7b-instruct-v0.1.Q4_0.gguf",
+    "bytes": 26441533376,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "mixtral-8x7b-instruct-v0.1.Q4_K_M.gguf",
+    "bytes": 26441533376,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "mixtral-8x7b-instruct-v0.1.Q5_0.gguf",
+    "bytes": 32229279680,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "mixtral-8x7b-instruct-v0.1.Q5_K_M.gguf",
+    "bytes": 32229279680,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "mixtral-8x7b-instruct-v0.1.Q6_K.gguf",
+    "bytes": 38378760128,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "mixtral-8x7b-instruct-v0.1.Q8_0.gguf",
+    "bytes": 49624262592,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "mistralai/Mistral-7B-Instruct-v0.3",
+  "gguf_repo": "MaziyarPanahi/Mistral-7B-Instruct-v0.3-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7248023552,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Mistral-7B-Instruct-v0.3.IQ1_S.gguf",
+    "bytes": 1615319200,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Mistral-7B-Instruct-v0.3.IQ1_M.gguf",
+    "bytes": 1757663392,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xs",
+    "file": "Mistral-7B-Instruct-v0.3.IQ2_XS.gguf",
+    "bytes": 2201473184,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Mistral-7B-Instruct-v0.3.Q2_K.gguf",
+    "bytes": 2722877600,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "Mistral-7B-Instruct-v0.3.IQ3_XS.gguf",
+    "bytes": 3022770336,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Mistral-7B-Instruct-v0.3.Q3_K_S.gguf",
+    "bytes": 3168522400,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Mistral-7B-Instruct-v0.3.Q3_K_M.gguf",
+    "bytes": 3522941088,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Mistral-7B-Instruct-v0.3.Q3_K_L.gguf",
+    "bytes": 3825979552,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Mistral-7B-Instruct-v0.3.IQ4_XS.gguf",
+    "bytes": 3911962784,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Mistral-7B-Instruct-v0.3.Q4_K_S.gguf",
+    "bytes": 4144746656,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Mistral-7B-Instruct-v0.3.Q4_K_M.gguf",
+    "bytes": 4372811936,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Mistral-7B-Instruct-v0.3.Q5_K_S.gguf",
+    "bytes": 5002481824,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Mistral-7B-Instruct-v0.3.Q5_K_M.gguf",
+    "bytes": 5136175264,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Mistral-7B-Instruct-v0.3.Q6_K.gguf",
+    "bytes": 5947248800,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Mistral-7B-Instruct-v0.3.Q8_0.gguf",
+    "bytes": 7702565024,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "mistralai/Devstral-Small-2505",
+  "gguf_repo": "unsloth/Devstral-Small-2505-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 23572403200,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Devstral-Small-2505-UD-IQ1_S.gguf",
+    "bytes": 5558563904,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Devstral-Small-2505-UD-IQ1_M.gguf",
+    "bytes": 6017315904,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Devstral-Small-2505-UD-IQ2_XXS.gguf",
+    "bytes": 6750909504,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Devstral-Small-2505-UD-IQ2_M.gguf",
+    "bytes": 8243328064,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Devstral-Small-2505-Q2_K.gguf",
+    "bytes": 8890332224,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "Devstral-Small-2505-Q2_K_L.gguf",
+    "bytes": 9047618624,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_xl",
+    "file": "Devstral-Small-2505-UD-Q2_K_XL.gguf",
+    "bytes": 9292149824,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Devstral-Small-2505-UD-IQ3_XXS.gguf",
+    "bytes": 9409213504,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Devstral-Small-2505-Q3_K_S.gguf",
+    "bytes": 10400281664,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Devstral-Small-2505-Q3_K_M.gguf",
+    "bytes": 11474089024,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "Devstral-Small-2505-UD-Q3_K_XL.gguf",
+    "bytes": 11850880064,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Devstral-Small-2505-IQ4_XS.gguf",
+    "bytes": 12779893824,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Devstral-Small-2505-IQ4_NL.gguf",
+    "bytes": 13468021824,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Devstral-Small-2505-Q4_K_S.gguf",
+    "bytes": 13549286464,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Devstral-Small-2505-Q4_K_M.gguf",
+    "bytes": 14333916224,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_xl",
+    "file": "Devstral-Small-2505-UD-Q4_K_XL.gguf",
+    "bytes": 14548874304,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Devstral-Small-2505-Q4_1.gguf",
+    "bytes": 14873113664,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Devstral-Small-2505-Q5_K_S.gguf",
+    "bytes": 16304419904,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Devstral-Small-2505-Q5_K_M.gguf",
+    "bytes": 16763991104,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_xl",
+    "file": "Devstral-Small-2505-UD-Q5_K_XL.gguf",
+    "bytes": 16788116544,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Devstral-Small-2505-Q6_K.gguf",
+    "bytes": 19345945664,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_xl",
+    "file": "Devstral-Small-2505-UD-Q6_K_XL.gguf",
+    "bytes": 20788393024,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Devstral-Small-2505-Q8_0.gguf",
+    "bytes": 25054786624,
+    "shards": 1
+   },
+   {
+    "quant": "q8_k_xl",
+    "file": "Devstral-Small-2505-UD-Q8_K_XL.gguf",
+    "bytes": 28991861824,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "Devstral-Small-2505-BF16.gguf",
+    "bytes": 47153525568,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "mistralai/Mistral-Large-Instruct-2411",
+  "gguf_repo": "MaziyarPanahi/Mistral-Large-Instruct-2411-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 122610069504,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Mistral-Large-Instruct-2411.Q2_K.gguf",
+    "bytes": 45196298272,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "01-ai/Yi-1.5-34B-Chat",
+  "gguf_repo": "lmstudio-community/Yi-1.5-34B-Chat-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 34388917248,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_m",
+    "file": "Yi-1.5-34B-Chat-IQ1_M.gguf",
+    "bytes": 8176786240,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Yi-1.5-34B-Chat-IQ2_M.gguf",
+    "bytes": 11794762560,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Yi-1.5-34B-Chat-Q2_K.gguf",
+    "bytes": 12825234240,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "Yi-1.5-34B-Chat-IQ3_M.gguf",
+    "bytes": 15564700480,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Yi-1.5-34B-Chat-Q3_K_L.gguf",
+    "bytes": 18139446080,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Yi-1.5-34B-Chat-IQ4_NL.gguf",
+    "bytes": 19521579840,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Yi-1.5-34B-Chat-Q4_K_M.gguf",
+    "bytes": 20658711360,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Yi-1.5-34B-Chat-Q5_K_M.gguf",
+    "bytes": 24321846080,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Yi-1.5-34B-Chat-Q6_K.gguf",
+    "bytes": 28213926720,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Yi-1.5-34B-Chat-Q8_0.gguf",
+    "bytes": 36542282560,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "upstage/SOLAR-10.7B-Instruct-v1.0",
+  "gguf_repo": "TheBloke/SOLAR-10.7B-Instruct-v1.0-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 10731524096,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "solar-10.7b-instruct-v1.0.Q2_K.gguf",
+    "bytes": 4549016160,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "solar-10.7b-instruct-v1.0.Q3_K_S.gguf",
+    "bytes": 4664564320,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "solar-10.7b-instruct-v1.0.Q3_K_M.gguf",
+    "bytes": 5188328032,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "solar-10.7b-instruct-v1.0.Q3_K_L.gguf",
+    "bytes": 5650750048,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "solar-10.7b-instruct-v1.0.Q4_0.gguf",
+    "bytes": 6072384096,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "solar-10.7b-instruct-v1.0.Q4_K_S.gguf",
+    "bytes": 6103841376,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "solar-10.7b-instruct-v1.0.Q4_K_M.gguf",
+    "bytes": 6461667936,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "solar-10.7b-instruct-v1.0.Q5_0.gguf",
+    "bytes": 7397390944,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "solar-10.7b-instruct-v1.0.Q5_K_S.gguf",
+    "bytes": 7397390944,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "solar-10.7b-instruct-v1.0.Q5_K_M.gguf",
+    "bytes": 7597931104,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "solar-10.7b-instruct-v1.0.Q6_K.gguf",
+    "bytes": 8805210720,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "solar-10.7b-instruct-v1.0.Q8_0.gguf",
+    "bytes": 11404155488,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "sarvamai/sarvam-m",
+  "gguf_repo": "sarvamai/sarvam-m-gguf",
+  "selected_by": "lab",
+  "gguf_parameters": 23572403200,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "bf16",
+    "file": "sarvam-m-bf16.gguf",
+    "bytes": 47153519904,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "openai-community/gpt2-xl",
+  "gguf_repo": "mradermacher/gpt2-xl-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 1638022400,
+  "parameter_ratio": 1.0516,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq3_s",
+    "file": "gpt2-xl.IQ3_S.gguf",
+    "bytes": 907188160,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "gpt2-xl.IQ3_XS.gguf",
+    "bytes": 907188160,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "gpt2-xl.Q2_K.gguf",
+    "bytes": 907188160,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "gpt2-xl.Q3_K_S.gguf",
+    "bytes": 907188160,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "gpt2-xl.IQ4_XS.gguf",
+    "bytes": 966708160,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "gpt2-xl.IQ3_M.gguf",
+    "bytes": 976788160,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "gpt2-xl.Q3_K_M.gguf",
+    "bytes": 1037748160,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "gpt2-xl.Q3_K_L.gguf",
+    "bytes": 1103028160,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "gpt2-xl.Q4_K_S.gguf",
+    "bytes": 1113079552,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "gpt2-xl.Q4_K_M.gguf",
+    "bytes": 1191799552,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "gpt2-xl.Q5_K_S.gguf",
+    "bytes": 1233305248,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "gpt2-xl.Q5_K_M.gguf",
+    "bytes": 1381145248,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "gpt2-xl.Q6_K.gguf",
+    "bytes": 1630913760,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "gpt2-xl.Q8_0.gguf",
+    "bytes": 1749953760,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "gpt2-xl.f16.gguf",
+    "bytes": 3283124704,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+  "gguf_repo": "ggml-org/Mistral-Small-3.1-24B-Instruct-2503-GGUF",
+  "selected_by": "ggml-org",
+  "gguf_parameters": 23572403200,
+  "parameter_ratio": 0.9817,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq2_m",
+    "file": "Mistral-Small-3.1-24B-Instruct-2503-UD-IQ2_M.gguf",
+    "bytes": 8755975072,
+    "shards": 1
+   }
+  ]
  }
 ]
