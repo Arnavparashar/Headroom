@@ -55466,5 +55466,2535 @@
     "shards": 1
    }
   ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-1.5B-Base",
+  "gguf_repo": "mradermacher/Falcon-H1-1.5B-Base-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 1554859392,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-1.5B-Base.Q2_K.gguf",
+    "bytes": 612208288,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-1.5B-Base.Q3_K_S.gguf",
+    "bytes": 725366432,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-1.5B-Base.Q3_K_M.gguf",
+    "bytes": 765114016,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-1.5B-Base.Q3_K_L.gguf",
+    "bytes": 799979168,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-1.5B-Base.IQ4_XS.gguf",
+    "bytes": 875978400,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-1.5B-Base.Q4_K_S.gguf",
+    "bytes": 917765792,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-1.5B-Base.Q4_K_M.gguf",
+    "bytes": 944783008,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-1.5B-Base.Q5_K_S.gguf",
+    "bytes": 1091468960,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-1.5B-Base.Q5_K_M.gguf",
+    "bytes": 1107345056,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-1.5B-Base.Q6_K.gguf",
+    "bytes": 1280067232,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-1.5B-Base.Q8_0.gguf",
+    "bytes": 1656487584,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-1.5B-Base.f16.gguf",
+    "bytes": 3113598624,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-34B-Base",
+  "gguf_repo": "mradermacher/Falcon-H1-34B-Base-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 33642516224,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-34B-Base.Q2_K.gguf",
+    "bytes": 12664889280,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-34B-Base.Q3_K_S.gguf",
+    "bytes": 15000438720,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-34B-Base.Q3_K_M.gguf",
+    "bytes": 16259385280,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-34B-Base.Q3_K_L.gguf",
+    "bytes": 17336141760,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-34B-Base.IQ4_XS.gguf",
+    "bytes": 18465501120,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-34B-Base.Q4_K_S.gguf",
+    "bytes": 19415814080,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-34B-Base.Q4_K_M.gguf",
+    "bytes": 20336840640,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-34B-Base.Q5_K_S.gguf",
+    "bytes": 23328477120,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-34B-Base.Q5_K_M.gguf",
+    "bytes": 23867428800,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-34B-Base.Q6_K.gguf",
+    "bytes": 27618678720,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-34B-Base.Q8_0.gguf",
+    "bytes": 35765776320,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-7B-Instruct",
+  "gguf_repo": "tiiuae/Falcon-H1-7B-Instruct-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 7585654880,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_m",
+    "file": "Falcon-H1-7B-Instruct-IQ1_M.gguf",
+    "bytes": 1941239232,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Falcon-H1-7B-Instruct-IQ2_XXS.gguf",
+    "bytes": 2189460672,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xs",
+    "file": "Falcon-H1-7B-Instruct-IQ2_XS.gguf",
+    "bytes": 2394525888,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_s",
+    "file": "Falcon-H1-7B-Instruct-IQ2_S.gguf",
+    "bytes": 2483466752,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Falcon-H1-7B-Instruct-IQ2_M.gguf",
+    "bytes": 2682043904,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_s",
+    "file": "Falcon-H1-7B-Instruct-Q2_K_S.gguf",
+    "bytes": 2748154208,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-7B-Instruct-Q2_K.gguf",
+    "bytes": 2893693280,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Falcon-H1-7B-Instruct-IQ3_XXS.gguf",
+    "bytes": 3055212032,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "Falcon-H1-7B-Instruct-IQ3_XS.gguf",
+    "bytes": 3301984672,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-7B-Instruct-Q3_K_S.gguf",
+    "bytes": 3425528224,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_s",
+    "file": "Falcon-H1-7B-Instruct-IQ3_S.gguf",
+    "bytes": 3430123936,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "Falcon-H1-7B-Instruct-IQ3_M.gguf",
+    "bytes": 3482765728,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k",
+    "file": "Falcon-H1-7B-Instruct-Q3_K.gguf",
+    "bytes": 3687926176,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-7B-Instruct-Q3_K_M.gguf",
+    "bytes": 3687926176,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-7B-Instruct-Q3_K_L.gguf",
+    "bytes": 3916188064,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-7B-Instruct-IQ4_XS.gguf",
+    "bytes": 4160655808,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Falcon-H1-7B-Instruct-Q4_0.gguf",
+    "bytes": 4379778304,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Falcon-H1-7B-Instruct-IQ4_NL.gguf",
+    "bytes": 4384103968,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-7B-Instruct-Q4_K_S.gguf",
+    "bytes": 4403764480,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k",
+    "file": "Falcon-H1-7B-Instruct-Q4_K.gguf",
+    "bytes": 4598344960,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-7B-Instruct-Q4_K_M.gguf",
+    "bytes": 4598344960,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Falcon-H1-7B-Instruct-Q4_1.gguf",
+    "bytes": 4828837312,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "Falcon-H1-7B-Instruct-Q5_0.gguf",
+    "bytes": 5277896320,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-7B-Instruct-Q5_K_S.gguf",
+    "bytes": 5277896320,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k",
+    "file": "Falcon-H1-7B-Instruct-Q5_K.gguf",
+    "bytes": 5390491264,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-7B-Instruct-Q5_K_M.gguf",
+    "bytes": 5390491264,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "Falcon-H1-7B-Instruct-Q5_1.gguf",
+    "bytes": 5726955328,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-7B-Instruct-Q6_K.gguf",
+    "bytes": 6232146720,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-7B-Instruct-Q8_0.gguf",
+    "bytes": 8069006816,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "Falcon-H1-7B-Instruct-BF16.gguf",
+    "bytes": 15179433056,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-7B-Instruct-F16.gguf",
+    "bytes": 15179433056,
+    "shards": 1
+   },
+   {
+    "quant": "f32",
+    "file": "Falcon-H1-7B-Instruct-F32.gguf",
+    "bytes": 30348342720,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-Tiny-90M-Instruct",
+  "gguf_repo": "mradermacher/Falcon-H1-Tiny-90M-Instruct-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 91131072,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-Tiny-90M-Instruct.Q2_K.gguf",
+    "bytes": 41752448,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-Tiny-90M-Instruct.Q3_K_S.gguf",
+    "bytes": 47324288,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-Tiny-90M-Instruct.Q3_K_M.gguf",
+    "bytes": 49687680,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-Tiny-90M-Instruct.Q3_K_L.gguf",
+    "bytes": 51784832,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-Tiny-90M-Instruct.IQ4_XS.gguf",
+    "bytes": 55292288,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-Tiny-90M-Instruct.Q4_K_S.gguf",
+    "bytes": 57361792,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-Tiny-90M-Instruct.Q4_K_M.gguf",
+    "bytes": 58600832,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-Tiny-90M-Instruct.Q5_K_S.gguf",
+    "bytes": 66459008,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-Tiny-90M-Instruct.Q5_K_M.gguf",
+    "bytes": 67190144,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-Tiny-90M-Instruct.Q6_K.gguf",
+    "bytes": 76316288,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-Tiny-90M-Instruct.Q8_0.gguf",
+    "bytes": 98354560,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-Tiny-90M-Instruct.f16.gguf",
+    "bytes": 183664000,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-Tiny-Multilingual-100M-Instruct",
+  "gguf_repo": "mradermacher/Falcon-H1-Tiny-Multilingual-100M-Instruct-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 107908288,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.Q2_K.gguf",
+    "bytes": 57046720,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.Q3_K_S.gguf",
+    "bytes": 62618560,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.Q3_K_M.gguf",
+    "bytes": 64981952,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.Q3_K_L.gguf",
+    "bytes": 67079104,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.IQ4_XS.gguf",
+    "bytes": 70586560,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.Q4_K_S.gguf",
+    "bytes": 72656064,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.Q4_K_M.gguf",
+    "bytes": 73895104,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.Q5_K_S.gguf",
+    "bytes": 81753280,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.Q5_K_M.gguf",
+    "bytes": 82484416,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.Q6_K.gguf",
+    "bytes": 91610560,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.Q8_0.gguf",
+    "bytes": 117712064,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Instruct.f16.gguf",
+    "bytes": 218750144,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-0.5B-Base",
+  "gguf_repo": "mradermacher/Falcon-H1-0.5B-Base-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 521411104,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-0.5B-Base.Q2_K.gguf",
+    "bytes": 200912032,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-0.5B-Base.Q3_K_S.gguf",
+    "bytes": 239727136,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-0.5B-Base.Q3_K_M.gguf",
+    "bytes": 253444640,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-0.5B-Base.Q3_K_L.gguf",
+    "bytes": 265273888,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-0.5B-Base.IQ4_XS.gguf",
+    "bytes": 291280800,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-0.5B-Base.Q4_K_S.gguf",
+    "bytes": 305579424,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-0.5B-Base.Q4_K_M.gguf",
+    "bytes": 314805664,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-0.5B-Base.Q5_K_S.gguf",
+    "bytes": 365395360,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-0.5B-Base.Q5_K_M.gguf",
+    "bytes": 370722208,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-0.5B-Base.Q6_K.gguf",
+    "bytes": 430133536,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-0.5B-Base.Q8_0.gguf",
+    "bytes": 556315936,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-0.5B-Base.f16.gguf",
+    "bytes": 1044763936,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-1.5B-Deep-Base",
+  "gguf_repo": "DevQuasar/tiiuae.Falcon-H1-1.5B-Deep-Base-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 1555110336,
+  "parameter_ratio": 1.0002,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.Q2_K.gguf",
+    "bytes": 593782336,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.Q3_K_S.gguf",
+    "bytes": 707940032,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.Q3_K_M.gguf",
+    "bytes": 755945152,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.Q3_K_L.gguf",
+    "bytes": 797150912,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.Q4_K_S.gguf",
+    "bytes": 907273856,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.Q4_K_M.gguf",
+    "bytes": 939419776,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.Q5_K_S.gguf",
+    "bytes": 1086932096,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.Q5_K_M.gguf",
+    "bytes": 1105602176,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.Q6_K.gguf",
+    "bytes": 1282172032,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.Q8_0.gguf",
+    "bytes": 1658510976,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "tiiuae.Falcon-H1-1.5B-Deep-Base.f16.gguf",
+    "bytes": 3115311488,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-3B-Base",
+  "gguf_repo": "DevQuasar/tiiuae.Falcon-H1-3B-Base-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 3149666816,
+  "parameter_ratio": 1.0001,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "tiiuae.Falcon-H1-3B-Base.Q2_K.gguf",
+    "bytes": 1190254432,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "tiiuae.Falcon-H1-3B-Base.Q3_K_S.gguf",
+    "bytes": 1426286432,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "tiiuae.Falcon-H1-3B-Base.Q3_K_M.gguf",
+    "bytes": 1513940832,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "tiiuae.Falcon-H1-3B-Base.Q3_K_L.gguf",
+    "bytes": 1588488032,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "tiiuae.Falcon-H1-3B-Base.Q4_K_S.gguf",
+    "bytes": 1830336352,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "tiiuae.Falcon-H1-3B-Base.Q4_K_M.gguf",
+    "bytes": 1889728352,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "tiiuae.Falcon-H1-3B-Base.Q5_K_S.gguf",
+    "bytes": 2194716512,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "tiiuae.Falcon-H1-3B-Base.Q5_K_M.gguf",
+    "bytes": 2229532512,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "tiiuae.Falcon-H1-3B-Base.Q6_K.gguf",
+    "bytes": 2590574432,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "tiiuae.Falcon-H1-3B-Base.Q8_0.gguf",
+    "bytes": 3353065312,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "tiiuae.Falcon-H1-3B-Base.f16.gguf",
+    "bytes": 6304643168,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-7B-Base",
+  "gguf_repo": "mradermacher/Falcon-H1-7B-Base-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7585648736,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-7B-Base.Q2_K.gguf",
+    "bytes": 2893688640,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-7B-Base.Q3_K_S.gguf",
+    "bytes": 3425523264,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-7B-Base.Q3_K_M.gguf",
+    "bytes": 3687921216,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-7B-Base.Q3_K_L.gguf",
+    "bytes": 3916183104,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-7B-Base.IQ4_XS.gguf",
+    "bytes": 4190141760,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-7B-Base.Q4_K_S.gguf",
+    "bytes": 4403759424,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-7B-Base.Q4_K_M.gguf",
+    "bytes": 4598339904,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-7B-Base.Q5_K_S.gguf",
+    "bytes": 5277890880,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-7B-Base.Q5_K_M.gguf",
+    "bytes": 5390485824,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-7B-Base.Q6_K.gguf",
+    "bytes": 6232140864,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-7B-Base.Q8_0.gguf",
+    "bytes": 8068999488,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-7B-Base.f16.gguf",
+    "bytes": 15179419968,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-0.5B-Instruct",
+  "gguf_repo": "unsloth/Falcon-H1-0.5B-Instruct-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 521411104,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Falcon-H1-0.5B-Instruct-UD-IQ1_S.gguf",
+    "bytes": 137047328,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Falcon-H1-0.5B-Instruct-UD-IQ1_M.gguf",
+    "bytes": 146365984,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Falcon-H1-0.5B-Instruct-UD-IQ2_XXS.gguf",
+    "bytes": 161893664,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Falcon-H1-0.5B-Instruct-UD-IQ2_M.gguf",
+    "bytes": 192509216,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-0.5B-Instruct-Q2_K.gguf",
+    "bytes": 200913440,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "Falcon-H1-0.5B-Instruct-Q2_K_L.gguf",
+    "bytes": 208781600,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_xl",
+    "file": "Falcon-H1-0.5B-Instruct-UD-Q2_K_XL.gguf",
+    "bytes": 212453664,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Falcon-H1-0.5B-Instruct-UD-IQ3_XXS.gguf",
+    "bytes": 216501536,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-0.5B-Instruct-Q3_K_S.gguf",
+    "bytes": 239728544,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-0.5B-Instruct-Q3_K_M.gguf",
+    "bytes": 253446048,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "Falcon-H1-0.5B-Instruct-UD-Q3_K_XL.gguf",
+    "bytes": 262462496,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-0.5B-Instruct-IQ4_XS.gguf",
+    "bytes": 291020576,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Falcon-H1-0.5B-Instruct-Q4_0.gguf",
+    "bytes": 304991008,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Falcon-H1-0.5B-Instruct-IQ4_NL.gguf",
+    "bytes": 305056544,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-0.5B-Instruct-Q4_K_S.gguf",
+    "bytes": 305580832,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-0.5B-Instruct-Q4_K_M.gguf",
+    "bytes": 314807072,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_xl",
+    "file": "Falcon-H1-0.5B-Instruct-UD-Q4_K_XL.gguf",
+    "bytes": 318999328,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Falcon-H1-0.5B-Instruct-Q4_1.gguf",
+    "bytes": 334931744,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-0.5B-Instruct-Q5_K_S.gguf",
+    "bytes": 365396768,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-0.5B-Instruct-Q5_K_M.gguf",
+    "bytes": 370723616,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_xl",
+    "file": "Falcon-H1-0.5B-Instruct-UD-Q5_K_XL.gguf",
+    "bytes": 371734304,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-0.5B-Instruct-Q6_K.gguf",
+    "bytes": 430134944,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_xl",
+    "file": "Falcon-H1-0.5B-Instruct-UD-Q6_K_XL.gguf",
+    "bytes": 463410592,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-0.5B-Instruct-Q8_0.gguf",
+    "bytes": 556317344,
+    "shards": 1
+   },
+   {
+    "quant": "q8_k_xl",
+    "file": "Falcon-H1-0.5B-Instruct-UD-Q8_K_XL.gguf",
+    "bytes": 656249504,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "Falcon-H1-0.5B-Instruct-BF16.gguf",
+    "bytes": 1044765056,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-1.5B-Instruct",
+  "gguf_repo": "tiiuae/Falcon-H1-1.5B-Instruct-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 1554863488,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Falcon-H1-1.5B-Instruct-IQ1_S.gguf",
+    "bytes": 404075232,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Falcon-H1-1.5B-Instruct-IQ1_M.gguf",
+    "bytes": 432073440,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Falcon-H1-1.5B-Instruct-IQ2_XXS.gguf",
+    "bytes": 478737120,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xs",
+    "file": "Falcon-H1-1.5B-Instruct-IQ2_XS.gguf",
+    "bytes": 517640928,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_s",
+    "file": "Falcon-H1-1.5B-Instruct-IQ2_S.gguf",
+    "bytes": 541225920,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Falcon-H1-1.5B-Instruct-IQ2_M.gguf",
+    "bytes": 578556864,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_s",
+    "file": "Falcon-H1-1.5B-Instruct-Q2_K_S.gguf",
+    "bytes": 590732288,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-1.5B-Instruct-Q2_K.gguf",
+    "bytes": 612211712,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Falcon-H1-1.5B-Instruct-IQ3_XXS.gguf",
+    "bytes": 647959488,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "Falcon-H1-1.5B-Instruct-IQ3_XS.gguf",
+    "bytes": 708166880,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-1.5B-Instruct-Q3_K_S.gguf",
+    "bytes": 725370080,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_s",
+    "file": "Falcon-H1-1.5B-Instruct-IQ3_S.gguf",
+    "bytes": 727041248,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "Falcon-H1-1.5B-Instruct-IQ3_M.gguf",
+    "bytes": 737486048,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k",
+    "file": "Falcon-H1-1.5B-Instruct-Q3_K.gguf",
+    "bytes": 765117664,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-1.5B-Instruct-Q3_K_M.gguf",
+    "bytes": 765117664,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-1.5B-Instruct-Q3_K_L.gguf",
+    "bytes": 799982816,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-1.5B-Instruct-IQ4_XS.gguf",
+    "bytes": 871558560,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Falcon-H1-1.5B-Instruct-Q4_0.gguf",
+    "bytes": 913968352,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Falcon-H1-1.5B-Instruct-IQ4_NL.gguf",
+    "bytes": 915541472,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-1.5B-Instruct-Q4_K_S.gguf",
+    "bytes": 917769440,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k",
+    "file": "Falcon-H1-1.5B-Instruct-Q4_K.gguf",
+    "bytes": 944786656,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-1.5B-Instruct-Q4_K_M.gguf",
+    "bytes": 944786656,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Falcon-H1-1.5B-Instruct-Q4_1.gguf",
+    "bytes": 1002720608,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "Falcon-H1-1.5B-Instruct-Q5_0.gguf",
+    "bytes": 1091472864,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-1.5B-Instruct-Q5_K_S.gguf",
+    "bytes": 1091472864,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k",
+    "file": "Falcon-H1-1.5B-Instruct-Q5_K.gguf",
+    "bytes": 1107348960,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-1.5B-Instruct-Q5_K_M.gguf",
+    "bytes": 1107348960,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "Falcon-H1-1.5B-Instruct-Q5_1.gguf",
+    "bytes": 1180225120,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-1.5B-Instruct-Q6_K.gguf",
+    "bytes": 1280071424,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-1.5B-Instruct-Q8_0.gguf",
+    "bytes": 1656492736,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "Falcon-H1-1.5B-Instruct-BF16.gguf",
+    "bytes": 3113607616,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-1.5B-Instruct-F16.gguf",
+    "bytes": 3113607616,
+    "shards": 1
+   },
+   {
+    "quant": "f32",
+    "file": "Falcon-H1-1.5B-Instruct-F32.gguf",
+    "bytes": 6222119552,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-1.5B-Deep-Instruct",
+  "gguf_repo": "tiiuae/Falcon-H1-1.5B-Deep-Instruct-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 1554874768,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_m",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ1_M.gguf",
+    "bytes": 403274080,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ2_XXS.gguf",
+    "bytes": 452813536,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xs",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ2_XS.gguf",
+    "bytes": 494471776,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_s",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ2_S.gguf",
+    "bytes": 517506784,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ2_M.gguf",
+    "bytes": 557137504,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_s",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q2_K_S.gguf",
+    "bytes": 565057600,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q2_K.gguf",
+    "bytes": 592828480,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ3_XXS.gguf",
+    "bytes": 628503904,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ3_XS.gguf",
+    "bytes": 684867904,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_s",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ3_S.gguf",
+    "bytes": 706986304,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q3_K_S.gguf",
+    "bytes": 706986304,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ3_M.gguf",
+    "bytes": 722653504,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q3_K.gguf",
+    "bytes": 754991424,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q3_K_M.gguf",
+    "bytes": 754991424,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q3_K_L.gguf",
+    "bytes": 796197184,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ4_XS.gguf",
+    "bytes": 856285696,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q4_0.gguf",
+    "bytes": 902224000,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-IQ4_NL.gguf",
+    "bytes": 902224288,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q4_K_S.gguf",
+    "bytes": 906320000,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q4_K.gguf",
+    "bytes": 938465920,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q4_K_M.gguf",
+    "bytes": 938465920,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q4_1.gguf",
+    "bytes": 994101184,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q5_0.gguf",
+    "bytes": 1085978400,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q5_K_S.gguf",
+    "bytes": 1085978400,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q5_K.gguf",
+    "bytes": 1104648480,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q5_K_M.gguf",
+    "bytes": 1104648480,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q5_1.gguf",
+    "bytes": 1177855584,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q6_K.gguf",
+    "bytes": 1281218496,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-Q8_0.gguf",
+    "bytes": 1657558080,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-BF16.gguf",
+    "bytes": 3114360448,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-F16.gguf",
+    "bytes": 3114360448,
+    "shards": 1
+   },
+   {
+    "quant": "f32",
+    "file": "Falcon-H1-1.5B-Deep-Instruct-F32.gguf",
+    "bytes": 6222206112,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-3B-Instruct",
+  "gguf_repo": "unsloth/Falcon-H1-3B-Instruct-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 3149392384,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Falcon-H1-3B-Instruct-UD-IQ1_S.gguf",
+    "bytes": 794119968,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Falcon-H1-3B-Instruct-UD-IQ1_M.gguf",
+    "bytes": 852549408,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Falcon-H1-3B-Instruct-UD-IQ2_XXS.gguf",
+    "bytes": 947986208,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Falcon-H1-3B-Instruct-UD-IQ2_M.gguf",
+    "bytes": 1135685408,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-3B-Instruct-Q2_K.gguf",
+    "bytes": 1189138304,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "Falcon-H1-3B-Instruct-Q2_K_L.gguf",
+    "bytes": 1228460480,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_xl",
+    "file": "Falcon-H1-3B-Instruct-UD-Q2_K_XL.gguf",
+    "bytes": 1254121920,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Falcon-H1-3B-Instruct-UD-IQ3_XXS.gguf",
+    "bytes": 1286766368,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-3B-Instruct-Q3_K_S.gguf",
+    "bytes": 1425170560,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-3B-Instruct-Q3_K_M.gguf",
+    "bytes": 1512824960,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "Falcon-H1-3B-Instruct-UD-Q3_K_XL.gguf",
+    "bytes": 1563298240,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-3B-Instruct-IQ4_XS.gguf",
+    "bytes": 1736405440,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Falcon-H1-3B-Instruct-IQ4_NL.gguf",
+    "bytes": 1823650240,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Falcon-H1-3B-Instruct-Q4_0.gguf",
+    "bytes": 1824960960,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-3B-Instruct-Q4_K_S.gguf",
+    "bytes": 1829220800,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-3B-Instruct-Q4_K_M.gguf",
+    "bytes": 1888612800,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_xl",
+    "file": "Falcon-H1-3B-Instruct-UD-Q4_K_XL.gguf",
+    "bytes": 1917735360,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Falcon-H1-3B-Instruct-Q4_1.gguf",
+    "bytes": 2007315040,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-3B-Instruct-Q5_K_S.gguf",
+    "bytes": 2193601280,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-3B-Instruct-Q5_K_M.gguf",
+    "bytes": 2228417280,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_xl",
+    "file": "Falcon-H1-3B-Instruct-UD-Q5_K_XL.gguf",
+    "bytes": 2231192320,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-3B-Instruct-Q6_K.gguf",
+    "bytes": 2589459552,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_xl",
+    "file": "Falcon-H1-3B-Instruct-UD-Q6_K_XL.gguf",
+    "bytes": 2782464288,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-3B-Instruct-Q8_0.gguf",
+    "bytes": 3351951648,
+    "shards": 1
+   },
+   {
+    "quant": "q8_k_xl",
+    "file": "Falcon-H1-3B-Instruct-UD-Q8_K_XL.gguf",
+    "bytes": 3925806048,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "Falcon-H1-3B-Instruct-BF16.gguf",
+    "bytes": 6303534048,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-34B-Instruct",
+  "gguf_repo": "tiiuae/Falcon-H1-34B-Instruct-GGUF",
+  "selected_by": "lab",
+  "gguf_parameters": 33642516224,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Falcon-H1-34B-Instruct-IQ1_S.gguf",
+    "bytes": 7689386976,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Falcon-H1-34B-Instruct-IQ1_M.gguf",
+    "bytes": 8365380576,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Falcon-H1-34B-Instruct-IQ2_XXS.gguf",
+    "bytes": 9492036576,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xs",
+    "file": "Falcon-H1-34B-Instruct-IQ2_XS.gguf",
+    "bytes": 10422852576,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_s",
+    "file": "Falcon-H1-34B-Instruct-IQ2_S.gguf",
+    "bytes": 10791984096,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Falcon-H1-34B-Instruct-IQ2_M.gguf",
+    "bytes": 11693308896,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_s",
+    "file": "Falcon-H1-34B-Instruct-Q2_K_S.gguf",
+    "bytes": 11996177376,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-34B-Instruct-Q2_K.gguf",
+    "bytes": 12664890336,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Falcon-H1-34B-Instruct-IQ3_XXS.gguf",
+    "bytes": 13378730976,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xs",
+    "file": "Falcon-H1-34B-Instruct-IQ3_XS.gguf",
+    "bytes": 14415039456,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-34B-Instruct-Q3_K_S.gguf",
+    "bytes": 15000439776,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_s",
+    "file": "Falcon-H1-34B-Instruct-IQ3_S.gguf",
+    "bytes": 15025507296,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_m",
+    "file": "Falcon-H1-34B-Instruct-IQ3_M.gguf",
+    "bytes": 15282449376,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k",
+    "file": "Falcon-H1-34B-Instruct-Q3_K.gguf",
+    "bytes": 16259386336,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-34B-Instruct-Q3_K_M.gguf",
+    "bytes": 16259386336,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-34B-Instruct-Q3_K_L.gguf",
+    "bytes": 17336142816,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-34B-Instruct-IQ4_XS.gguf",
+    "bytes": 18310673376,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Falcon-H1-34B-Instruct-Q4_0.gguf",
+    "bytes": 19290641120,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Falcon-H1-34B-Instruct-IQ4_NL.gguf",
+    "bytes": 19314234336,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-34B-Instruct-Q4_K_S.gguf",
+    "bytes": 19415814880,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k",
+    "file": "Falcon-H1-34B-Instruct-Q4_K.gguf",
+    "bytes": 20336841440,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-34B-Instruct-Q4_K_M.gguf",
+    "bytes": 20336841440,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Falcon-H1-34B-Instruct-Q4_1.gguf",
+    "bytes": 21309559520,
+    "shards": 1
+   },
+   {
+    "quant": "q5_0",
+    "file": "Falcon-H1-34B-Instruct-Q5_0.gguf",
+    "bytes": 23328477920,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-34B-Instruct-Q5_K_S.gguf",
+    "bytes": 23328477920,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k",
+    "file": "Falcon-H1-34B-Instruct-Q5_K.gguf",
+    "bytes": 23867429600,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-34B-Instruct-Q5_K_M.gguf",
+    "bytes": 23867429600,
+    "shards": 1
+   },
+   {
+    "quant": "q5_1",
+    "file": "Falcon-H1-34B-Instruct-Q5_1.gguf",
+    "bytes": 25347396320,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-34B-Instruct-Q6_K.gguf",
+    "bytes": 27618679520,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-34B-Instruct-Q8_0.gguf",
+    "bytes": 35765777120,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "BF16/Falcon-H1-34B-Instruct-BF16-00001-of-00002.gguf",
+    "bytes": 67302929312,
+    "shards": 2
+   },
+   {
+    "quant": "f16",
+    "file": "F16/Falcon-H1-34B-Instruct-F16-00001-of-00002.gguf",
+    "bytes": 67302929312,
+    "shards": 2
+   },
+   {
+    "quant": "f32",
+    "file": "F32/Falcon-H1-34B-Instruct-F32-00001-of-00003.gguf",
+    "bytes": 134582187040,
+    "shards": 3
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1R-7B",
+  "gguf_repo": "unsloth/Falcon-H1R-7B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 7585648736,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "iq1_s",
+    "file": "Falcon-H1R-7B-UD-IQ1_S.gguf",
+    "bytes": 1906130272,
+    "shards": 1
+   },
+   {
+    "quant": "iq1_m",
+    "file": "Falcon-H1R-7B-UD-IQ1_M.gguf",
+    "bytes": 2047321696,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_xxs",
+    "file": "Falcon-H1R-7B-UD-IQ2_XXS.gguf",
+    "bytes": 2275943776,
+    "shards": 1
+   },
+   {
+    "quant": "iq2_m",
+    "file": "Falcon-H1R-7B-UD-IQ2_M.gguf",
+    "bytes": 2728074592,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1R-7B-Q2_K.gguf",
+    "bytes": 2893693024,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_l",
+    "file": "Falcon-H1R-7B-Q2_K_L.gguf",
+    "bytes": 2987327584,
+    "shards": 1
+   },
+   {
+    "quant": "q2_k_xl",
+    "file": "Falcon-H1R-7B-UD-Q2_K_XL.gguf",
+    "bytes": 3046641760,
+    "shards": 1
+   },
+   {
+    "quant": "iq3_xxs",
+    "file": "Falcon-H1R-7B-UD-IQ3_XXS.gguf",
+    "bytes": 3088414048,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1R-7B-Q3_K_S.gguf",
+    "bytes": 3425527648,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1R-7B-Q3_K_M.gguf",
+    "bytes": 3687925600,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_xl",
+    "file": "Falcon-H1R-7B-UD-Q3_K_XL.gguf",
+    "bytes": 3808427872,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1R-7B-IQ4_XS.gguf",
+    "bytes": 4173139552,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_nl",
+    "file": "Falcon-H1R-7B-IQ4_NL.gguf",
+    "bytes": 4384103008,
+    "shards": 1
+   },
+   {
+    "quant": "q4_0",
+    "file": "Falcon-H1R-7B-Q4_0.gguf",
+    "bytes": 4391574112,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1R-7B-Q4_K_S.gguf",
+    "bytes": 4403763808,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1R-7B-Q4_K_M.gguf",
+    "bytes": 4598344288,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_xl",
+    "file": "Falcon-H1R-7B-UD-Q4_K_XL.gguf",
+    "bytes": 4664367712,
+    "shards": 1
+   },
+   {
+    "quant": "q4_1",
+    "file": "Falcon-H1R-7B-Q4_1.gguf",
+    "bytes": 4828836448,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1R-7B-Q5_K_S.gguf",
+    "bytes": 5277895264,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1R-7B-Q5_K_M.gguf",
+    "bytes": 5390490208,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_xl",
+    "file": "Falcon-H1R-7B-UD-Q5_K_XL.gguf",
+    "bytes": 5395952224,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1R-7B-Q6_K.gguf",
+    "bytes": 6232145248,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k_xl",
+    "file": "Falcon-H1R-7B-UD-Q6_K_XL.gguf",
+    "bytes": 6675545440,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1R-7B-Q8_0.gguf",
+    "bytes": 8069003872,
+    "shards": 1
+   },
+   {
+    "quant": "q8_k_xl",
+    "file": "Falcon-H1R-7B-UD-Q8_K_XL.gguf",
+    "bytes": 9407167072,
+    "shards": 1
+   },
+   {
+    "quant": "bf16",
+    "file": "Falcon-H1R-7B-BF16.gguf",
+    "bytes": 15179424448,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-Tiny-90M-Instruct-Curriculum",
+  "gguf_repo": "mradermacher/Falcon-H1-Tiny-90M-Instruct-Curriculum-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 91131072,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.Q2_K.gguf",
+    "bytes": 41752512,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.Q3_K_S.gguf",
+    "bytes": 47324352,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.Q3_K_M.gguf",
+    "bytes": 49687744,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.Q3_K_L.gguf",
+    "bytes": 51784896,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.IQ4_XS.gguf",
+    "bytes": 55292352,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.Q4_K_S.gguf",
+    "bytes": 57361856,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.Q4_K_M.gguf",
+    "bytes": 58600896,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.Q5_K_S.gguf",
+    "bytes": 66459072,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.Q5_K_M.gguf",
+    "bytes": 67190208,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.Q6_K.gguf",
+    "bytes": 76316352,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.Q8_0.gguf",
+    "bytes": 98354624,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-Tiny-90M-Instruct-Curriculum.f16.gguf",
+    "bytes": 183664064,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-Tiny-90M-Base",
+  "gguf_repo": "mradermacher/Falcon-H1-Tiny-90M-Base-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 91131072,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-Tiny-90M-Base.Q2_K.gguf",
+    "bytes": 41749696,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-Tiny-90M-Base.Q3_K_S.gguf",
+    "bytes": 47321536,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-Tiny-90M-Base.Q3_K_M.gguf",
+    "bytes": 49684928,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-Tiny-90M-Base.Q3_K_L.gguf",
+    "bytes": 51782080,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-Tiny-90M-Base.IQ4_XS.gguf",
+    "bytes": 55289536,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-Tiny-90M-Base.Q4_K_S.gguf",
+    "bytes": 57359040,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-Tiny-90M-Base.Q4_K_M.gguf",
+    "bytes": 58598080,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-Tiny-90M-Base.Q5_K_S.gguf",
+    "bytes": 66456256,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-Tiny-90M-Base.Q5_K_M.gguf",
+    "bytes": 67187392,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-Tiny-90M-Base.Q6_K.gguf",
+    "bytes": 76313536,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-Tiny-90M-Base.Q8_0.gguf",
+    "bytes": 98351808,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-Tiny-90M-Base.f16.gguf",
+    "bytes": 183661248,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-Tiny-Tool-Calling-90M",
+  "gguf_repo": "mradermacher/Falcon-H1-Tiny-Tool-Calling-90M-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 91131072,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.Q2_K.gguf",
+    "bytes": 41751456,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.Q3_K_S.gguf",
+    "bytes": 47323296,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.Q3_K_M.gguf",
+    "bytes": 49686688,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.Q3_K_L.gguf",
+    "bytes": 51783840,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.IQ4_XS.gguf",
+    "bytes": 55291296,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.Q4_K_S.gguf",
+    "bytes": 57360800,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.Q4_K_M.gguf",
+    "bytes": 58599840,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.Q5_K_S.gguf",
+    "bytes": 66458016,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.Q5_K_M.gguf",
+    "bytes": 67189152,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.Q6_K.gguf",
+    "bytes": 76315296,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.Q8_0.gguf",
+    "bytes": 98353568,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-Tiny-Tool-Calling-90M.f16.gguf",
+    "bytes": 183663008,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-Tiny-Multilingual-100M-Base",
+  "gguf_repo": "mradermacher/Falcon-H1-Tiny-Multilingual-100M-Base-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 107908288,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.Q2_K.gguf",
+    "bytes": 57044960,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.Q3_K_S.gguf",
+    "bytes": 62616800,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.Q3_K_M.gguf",
+    "bytes": 64980192,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.Q3_K_L.gguf",
+    "bytes": 67077344,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.IQ4_XS.gguf",
+    "bytes": 70584800,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.Q4_K_S.gguf",
+    "bytes": 72654304,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.Q4_K_M.gguf",
+    "bytes": 73893344,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.Q5_K_S.gguf",
+    "bytes": 81751520,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.Q5_K_M.gguf",
+    "bytes": 82482656,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.Q6_K.gguf",
+    "bytes": 91608800,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.Q8_0.gguf",
+    "bytes": 117710304,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-Tiny-Multilingual-100M-Base.f16.gguf",
+    "bytes": 218748384,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-Tiny-R-90M",
+  "gguf_repo": "mradermacher/Falcon-H1-Tiny-R-90M-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 91131072,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-Tiny-R-90M.Q2_K.gguf",
+    "bytes": 41751392,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-Tiny-R-90M.Q3_K_S.gguf",
+    "bytes": 47323232,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-Tiny-R-90M.Q3_K_M.gguf",
+    "bytes": 49686624,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-Tiny-R-90M.Q3_K_L.gguf",
+    "bytes": 51783776,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-Tiny-R-90M.IQ4_XS.gguf",
+    "bytes": 55291232,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-Tiny-R-90M.Q4_K_S.gguf",
+    "bytes": 57360736,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-Tiny-R-90M.Q4_K_M.gguf",
+    "bytes": 58599776,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-Tiny-R-90M.Q5_K_S.gguf",
+    "bytes": 66457952,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-Tiny-R-90M.Q5_K_M.gguf",
+    "bytes": 67189088,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-Tiny-R-90M.Q6_K.gguf",
+    "bytes": 76315232,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-Tiny-R-90M.Q8_0.gguf",
+    "bytes": 98353504,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-Tiny-R-90M.f16.gguf",
+    "bytes": 183662944,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-Tiny-R-0.6B",
+  "gguf_repo": "mradermacher/Falcon-H1-Tiny-R-0.6B-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 622326880,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-Tiny-R-0.6B.Q2_K.gguf",
+    "bytes": 236726880,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-Tiny-R-0.6B.Q3_K_S.gguf",
+    "bytes": 283408224,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-Tiny-R-0.6B.Q3_K_M.gguf",
+    "bytes": 300050272,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-Tiny-R-0.6B.Q3_K_L.gguf",
+    "bytes": 314632032,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-Tiny-R-0.6B.IQ4_XS.gguf",
+    "bytes": 345695328,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-Tiny-R-0.6B.Q4_K_S.gguf",
+    "bytes": 362915936,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-Tiny-R-0.6B.Q4_K_M.gguf",
+    "bytes": 374177888,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-Tiny-R-0.6B.Q5_K_S.gguf",
+    "bytes": 435075168,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-Tiny-R-0.6B.Q5_K_M.gguf",
+    "bytes": 441585760,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-Tiny-R-0.6B.Q6_K.gguf",
+    "bytes": 513206624,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-Tiny-R-0.6B.Q8_0.gguf",
+    "bytes": 663808096,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-Tiny-R-0.6B.f16.gguf",
+    "bytes": 1246781536,
+    "shards": 1
+   }
+  ]
+ },
+ {
+  "repo_id": "tiiuae/Falcon-H1-Tiny-Coder-90M",
+  "gguf_repo": "mradermacher/Falcon-H1-Tiny-Coder-90M-GGUF",
+  "selected_by": "most downloaded",
+  "gguf_parameters": 91131072,
+  "parameter_ratio": 1.0,
+  "retrieved": "2026-12-15",
+  "files": [
+   {
+    "quant": "q2_k",
+    "file": "Falcon-H1-Tiny-Coder-90M.Q2_K.gguf",
+    "bytes": 41749600,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_s",
+    "file": "Falcon-H1-Tiny-Coder-90M.Q3_K_S.gguf",
+    "bytes": 47321440,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_m",
+    "file": "Falcon-H1-Tiny-Coder-90M.Q3_K_M.gguf",
+    "bytes": 49684832,
+    "shards": 1
+   },
+   {
+    "quant": "q3_k_l",
+    "file": "Falcon-H1-Tiny-Coder-90M.Q3_K_L.gguf",
+    "bytes": 51781984,
+    "shards": 1
+   },
+   {
+    "quant": "iq4_xs",
+    "file": "Falcon-H1-Tiny-Coder-90M.IQ4_XS.gguf",
+    "bytes": 55289440,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_s",
+    "file": "Falcon-H1-Tiny-Coder-90M.Q4_K_S.gguf",
+    "bytes": 57358944,
+    "shards": 1
+   },
+   {
+    "quant": "q4_k_m",
+    "file": "Falcon-H1-Tiny-Coder-90M.Q4_K_M.gguf",
+    "bytes": 58597984,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_s",
+    "file": "Falcon-H1-Tiny-Coder-90M.Q5_K_S.gguf",
+    "bytes": 66456160,
+    "shards": 1
+   },
+   {
+    "quant": "q5_k_m",
+    "file": "Falcon-H1-Tiny-Coder-90M.Q5_K_M.gguf",
+    "bytes": 67187296,
+    "shards": 1
+   },
+   {
+    "quant": "q6_k",
+    "file": "Falcon-H1-Tiny-Coder-90M.Q6_K.gguf",
+    "bytes": 76313440,
+    "shards": 1
+   },
+   {
+    "quant": "q8_0",
+    "file": "Falcon-H1-Tiny-Coder-90M.Q8_0.gguf",
+    "bytes": 98351712,
+    "shards": 1
+   },
+   {
+    "quant": "f16",
+    "file": "Falcon-H1-Tiny-Coder-90M.f16.gguf",
+    "bytes": 183661152,
+    "shards": 1
+   }
+  ]
  }
 ]

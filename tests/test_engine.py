@@ -862,3 +862,18 @@ def test_nemotron_nas_kv_heads_split_each_group_by_its_own_count():
     assert tensor_parallel_problem(model, 2) is None
     one = kv_bytes(kv_elements(model, 1_000), 1, 16)
     assert one.value == 94_976 * 1_000 * 2
+
+
+def test_falcon_h1_counts_its_attention_kv_and_is_labelled_like_granite_hybrid():
+    # Falcon-H1-7B: 44 layers, each attention + Mamba; attention is 2 KV heads x head_dim 128,
+    # so 2 x 2 x 128 = 512 per layer and 44 x 512 = 22,528 per token. The fixed Mamba state is not counted.
+    falcon = kv_elements(fixture_record("falcon_h1_7b"), 1_000)
+    assert falcon.value == 44 * 512 * 1_000 == 22_528_000
+    # Tiny-90M: 24 layers x (2 x 2 x 64 = 256) = 6,144 per token.
+    assert per_token("falcon_h1_tiny_90m") == 24 * 256 == 6_144
+    # Same label and same warning as Granite 4.0-H, whose Mamba layers are separate from its attention layers.
+    granite = kv_elements(fixture_record("granite_4_0_h_micro"), 1_000)
+    assert falcon.exactness == granite.exactness == APPROXIMATE
+    assert falcon.warnings[0] == granite.warnings[0] and "fixed-size state" in falcon.warnings[0]
+    # Tensor parallelism uses the layer's KV heads (2): two GPUs hold one head each, four would replicate.
+    assert tensor_parallel_problem(fixture_record("falcon_h1_7b"), 2) is None

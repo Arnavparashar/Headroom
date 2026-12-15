@@ -348,6 +348,7 @@ function attentionSummary(model) {
     let name = {
       full: "full", sliding: "sliding window", chunked: "chunked", mla: "MLA",
       linear_or_recurrent: "linear or recurrent", no_cache: "no cache",
+      full_with_state: "full + recurrent state",
     }[layer.type] || "unknown";
     if (layer.window_size) name += ` (${whole(layer.window_size)})`;
     if (layer.chunk_size) name += ` (${whole(layer.chunk_size)})`;

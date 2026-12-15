@@ -608,3 +608,12 @@ def test_nemotron_nas_windows_and_bad_groups_are_not_guessed():
     short["block_configs"] = short["block_configs"][:10]
     with pytest.raises(UnsupportedArchitecture, match="block_configs"):
         normalize(short)
+
+
+def test_falcon_h1_layers_are_attention_plus_a_fixed_state():
+    fields, warnings = normalize(load("falcon_h1_7b"))
+    check(fields, num_layers=44, num_kv_heads=2, head_dim=128, moe=None)
+    assert fields["attention_layers"] == [{"type": "full_with_state"}] * 44 and warnings == []
+    # A leftover window key is refused, as for the plain families.
+    windowed = normalize({**load("falcon_h1_7b"), "sliding_window": 4096})[0]["attention_layers"]
+    assert windowed[0]["type"] == "unknown" and "sliding_window" in windowed[0]["reason"]

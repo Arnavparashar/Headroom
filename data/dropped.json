@@ -8526,41 +8526,6 @@
     "reason": "no_config: repository has no config.json"
   },
   {
-    "repo_id": "tiiuae/Falcon-H1-1.5B-Base",
-    "downloads": 1962,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-34B-Base",
-    "downloads": 917,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-7B-Instruct",
-    "downloads": 9622,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-90M-Instruct",
-    "downloads": 12393,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-Multilingual-100M-Instruct",
-    "downloads": 2328,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
     "repo_id": "tiiuae/falcon-rw-1b",
     "downloads": 3854,
     "model_type": "falcon",
@@ -8729,153 +8694,6 @@
     "reason": "weights unavailable: parameter count not reliable: Quantization method 'bitnet': parameter count not verified."
   },
   {
-    "repo_id": "tiiuae/Falcon-H1-0.5B-Base",
-    "downloads": 7738,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-1.5B-Deep-Base",
-    "downloads": 551,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-3B-Base",
-    "downloads": 1950,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-7B-Base",
-    "downloads": 1843,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-0.5B-Instruct",
-    "downloads": 7143,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-1.5B-Instruct",
-    "downloads": 4075,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-1.5B-Deep-Instruct",
-    "downloads": 5018,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-3B-Instruct",
-    "downloads": 4298,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-34B-Instruct",
-    "downloads": 4699,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-0.5B-Instruct-GPTQ-Int4",
-    "downloads": 163,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-0.5B-Instruct-GPTQ-Int8",
-    "downloads": 173,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-1.5B-Instruct-GPTQ-Int4",
-    "downloads": 153,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-1.5B-Instruct-GPTQ-Int8",
-    "downloads": 153,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-1.5B-Deep-Instruct-GPTQ-Int4",
-    "downloads": 161,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-1.5B-Deep-Instruct-GPTQ-Int8",
-    "downloads": 167,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-3B-Instruct-GPTQ-Int4",
-    "downloads": 249,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-3B-Instruct-GPTQ-Int8",
-    "downloads": 197,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-7B-Instruct-GPTQ-Int4",
-    "downloads": 239,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-7B-Instruct-GPTQ-Int8",
-    "downloads": 170,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-34B-Instruct-GPTQ-Int4",
-    "downloads": 177,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-34B-Instruct-GPTQ-Int8",
-    "downloads": 181,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
     "repo_id": "tiiuae/Falcon-H1-1.5B-Instruct-GGUF",
     "downloads": 5024,
     "model_type": null,
@@ -8890,13 +8708,6 @@
     "reason": "no_config: repository has no config.json"
   },
   {
-    "repo_id": "tiiuae/Falcon-H1R-7B",
-    "downloads": 3621,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
     "repo_id": "tiiuae/Falcon-H1R-7B-GGUF",
     "downloads": 4345,
     "model_type": null,
@@ -8904,81 +8715,11 @@
     "reason": "no_config: repository has no config.json"
   },
   {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-90M-Instruct-Curriculum",
-    "downloads": 300,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-90M-Instruct-pre-DPO",
-    "downloads": 300,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-90M-Base",
-    "downloads": 1764,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-90M-Instruct-Curriculum-pre-DPO",
-    "downloads": 340,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-Tool-Calling-90M",
-    "downloads": 2170,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-Multilingual-100M-Base",
-    "downloads": 394,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-R-90M",
-    "downloads": 2472,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-R-0.6B",
-    "downloads": 2430,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-R-0.6B-pre-GRPO",
-    "downloads": 2066,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
-    "repo_id": "tiiuae/Falcon-H1-Tiny-Coder-90M",
-    "downloads": 441,
-    "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
-  },
-  {
     "repo_id": "tiiuae/Falcon-H1R-7B-FP8",
     "downloads": 207,
     "model_type": "falcon_h1",
-    "status": "unsupported_architecture",
-    "reason": "unsupported_architecture: model_type 'falcon_h1' is not supported"
+    "status": "ok",
+    "reason": "weights unavailable: parameter count not reliable: Quantization method 'modelopt': parameter count not verified."
   },
   {
     "repo_id": "ibm-granite/granite-switch-4.1-3b-preview",

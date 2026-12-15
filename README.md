@@ -96,7 +96,9 @@ Model types with layer rules: `llama`, `mistral`, `mixtral`, `qwen2`, `qwen3`,
 `lfm3` and, added in Tier B, the text decoders of the vision-language models
 `qwen2_vl`, `qwen2_5_vl` (flat hub configs), `qwen3_vl` and `qwen3_vl_moe`,
 `granitemoehybrid` (Granite 4.0-H: Mamba layers keep a fixed state, only the few attention
-layers grow) and Llama-Nemotron's `nemotron-nas` (per-layer KV heads, layers without attention
+layers grow), `falcon_h1` (every layer is attention plus a Mamba mixer: layer type
+`full_with_state`, KV counted like a full layer, labelled approximate with the same
+"fixed-size state is not included" warning as Granite 4.0-H) and Llama-Nemotron's `nemotron-nas` (per-layer KV heads, layers without attention
 have no cache; the rules come from the repository's own modeling code at a pinned
 revision, cited in `scraper/normalize.py`). For the vision-language models the weights are
 the whole checkpoint (the vision encoder is loaded by servers) and the KV cache comes from the
@@ -104,8 +106,7 @@ text decoder only. Each rule is read from the transformers 5.27.1 modeling code,
 comments in `scraper/normalize.py` cite the file and lines. Anything else
 (`gemma2` and `bloom` among them) is not supported and goes to
 `data/dropped.json`. Other vision wrappers (`glm4v`, ...),
-hybrids with state-space layers beyond those above (`falcon_h1`, which runs attention and a
-Mamba mixer in the same layer and is waiting on a decision, `falcon_mamba`, `olmo_hybrid`)
+hybrids with state-space layers beyond those above (`falcon_mamba`, `olmo_hybrid`)
 and other models that need custom code are not supported yet.
 
 A plain family whose `config.json` sets `sliding_window` or
@@ -113,13 +114,13 @@ A plain family whose `config.json` sets `sliding_window` or
 transformers would still build a sliding cache from the leftover attribute, so
 the layers are marked unknown and the KV figure is unavailable.
 
-**Coverage of the 2026-12-15 scrape** (it changes whenever the scraper is rerun): 1,010 models
+**Coverage of the 2026-12-15 scrape** (it changes whenever the scraper is rerun): 1,047 models
 (Qwen 297, nvidia 176, allenai 112, ibm-granite 97, LiquidAI 67, microsoft 65, deepseek-ai 58,
 zai-org 40, HuggingFaceTB 32, tiiuae 17, meta-llama 13, mistralai 13, google 8, openai 4,
 moonshotai 3, MiniMaxAI 3, and one to two each from openai-community, 01-ai, upstage and sarvamai
-through `data/include.txt`). 1,391 repositories are dropped: 351 unsupported architecture (93 model
-types, the largest being `falcon_h1` 38, `qwen` 20 and `nemotron_labs_sigma` 14), 416 gated,
-351 with no usable weights (for example no safetensors metadata, or an unverified quantization),
+through `data/include.txt`). 1,354 repositories are dropped: 313 unsupported architecture (92 model
+types, the largest being `qwen` 20, `nemotron_labs_sigma` 14 and `glm4v` 8), 416 gated,
+352 with no usable weights (for example no safetensors metadata, or an unverified quantization),
 188 without a `config.json` and 85 excluded by name.
 Every dropped repository and its reason is in `data/dropped.json`.
 

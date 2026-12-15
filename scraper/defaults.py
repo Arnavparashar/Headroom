@@ -295,6 +295,11 @@ DEFAULTS: dict[str, dict] = {
         "num_attention_heads": 32, "max_position_embeddings": 2048, "num_local_experts": 8,
         "num_experts_per_tok": 2, "shared_intermediate_size": 1024,
     },
+    # configuration_falcon_h1.py:55-77
+    "falcon_h1": {
+        "hidden_size": 4096, "intermediate_size": 14336, "num_hidden_layers": 32,
+        "num_attention_heads": 32, "num_key_value_heads": 8, "max_position_embeddings": 8192,
+    },
     # Remote code (DeciLM): every field comes from config.json, its block_configs, or nothing.
     "nemotron-nas": {},
     "opt": {

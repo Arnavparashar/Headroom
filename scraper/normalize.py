@@ -319,6 +319,22 @@ def _derived_layers(r: _Reader, layers: int) -> list[dict]:
         # "linear_attention", i.e. a Mamba layer with a fixed-size state and no growing cache.
         return [{"type": "linear_or_recurrent"}] * layers
 
+    if model_type == "falcon_h1":
+        # Every Falcon-H1 decoder layer runs an attention block and a Mamba mixer side by side
+        # (modeling_falcon_h1.py:979-1049); layers_block_type is "hybrid" for all of them, whatever
+        # the config says (configuration_falcon_h1.py:132-134), and a "hybrid" layer gets a
+        # LinearAttentionAndFullAttentionLayer cache (cache_utils.py:1533, mapping :1734): a KV
+        # cache that grows with the context plus a fixed-size state. Attention is full:
+        # head_dim = getattr(config, "head_dim", hidden // heads) (modeling_falcon_h1.py:176), KV heads =
+        # num_key_value_heads (:177, :186), cache.update at :216, no sliding window. A config that
+        # sets sliding_window or attention_chunk_size anyway is refused, as for the plain families.
+        for key in ("sliding_window", "attention_chunk_size"):
+            if r.config.get(key) is not None:
+                return [_unknown(
+                    f"config.json sets {key}={r.config[key]!r}, which falcon_h1 ignores in its "
+                    "attention but transformers would still use to build the cache")] * layers
+        return [{"type": "full_with_state"}] * layers
+
     if model_type in PLAIN_FULL_TYPES:
         # See PLAIN_FULL_TYPES. These classes do not read sliding_window or
         # attention_chunk_size, but transformers stores any leftover config key as an attribute

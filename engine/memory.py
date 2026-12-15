@@ -170,6 +170,9 @@ def model_weight_bytes(model: dict, fmt: WeightFormat, include_mtp: bool = True)
     return Result(weight_bytes(total, fmt), exactness, merge(warnings))
 
 
+FIXED_STATE_NOTE = "Linear-attention/recurrent layers have a fixed-size state that is not included."
+
+
 def kv_elements(model: dict, context_tokens: int) -> KVElements:
     """Total cached elements for one sequence, summed layer by layer."""
     if context_tokens < 0:
@@ -185,7 +188,7 @@ def kv_elements(model: dict, context_tokens: int) -> KVElements:
 
     for number, layer in enumerate(layers):
         kind = layer["type"]
-        if kind in ("full", "sliding", "chunked"):
+        if kind in ("full", "sliding", "chunked", "full_with_state"):
             # Layers may override the model's head count and size (Gemma 4 full layers).
             heads = layer.get("num_kv_heads", model["num_kv_heads"])
             heads_dim = heads * layer.get("head_dim", model["head_dim"])
@@ -197,6 +200,11 @@ def kv_elements(model: dict, context_tokens: int) -> KVElements:
                 exactness = APPROXIMATE
                 warnings.append(assumption("Chunked-attention layers are approximated as capped at the chunk size."))
             attention[heads] = attention.get(heads, 0) + 2 * heads_dim * tokens  # keys and values
+            if kind == "full_with_state":
+                # Falcon-H1: full attention plus a Mamba mixer in the same layer. The KV part is
+                # exact for the layer, but the fixed state is left out, as for Granite 4.0-H.
+                exactness = APPROXIMATE
+                warnings.append(FIXED_STATE_NOTE)
         elif kind == "mla":
             mla = model.get("mla")
             if not mla:
@@ -217,9 +225,7 @@ def kv_elements(model: dict, context_tokens: int) -> KVElements:
             continue  # a layer with no attention state (Nemotron-H MoE/MLP, Gemma 4 KV reuse)
         elif kind == "linear_or_recurrent":
             exactness = APPROXIMATE
-            warnings.append(
-                "Linear-attention/recurrent layers have a fixed-size state that is not included."
-            )
+            warnings.append(FIXED_STATE_NOTE)
         else:
             return _no_kv(f"layer {number} has unknown attention type: {layer.get('reason')}")
 

@@ -61,6 +61,8 @@ REPOS = {
     "nemotron_nas_super_49b": "nvidia/Llama-3_3-Nemotron-Super-49B-v1",
     "nemotron_nas_51b": "nvidia/Llama-3_1-Nemotron-51B-Instruct",
     "nemotron_nas_ultra_253b": "nvidia/Llama-3_1-Nemotron-Ultra-253B-v1",
+    "falcon_h1_7b": "tiiuae/Falcon-H1-7B-Instruct",
+    "falcon_h1_tiny_90m": "tiiuae/Falcon-H1-Tiny-90M-Instruct",
     # Phase 9 families
     "lfm2_1_2b": "LiquidAI/LFM2-1.2B",
     "lfm2_8b_a1b": "LiquidAI/LFM2-8B-A1B",
