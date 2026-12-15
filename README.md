@@ -526,3 +526,8 @@ The doubling is the double-data-rate formula in NVIDIA's blog "How to Implement 
   size and excluded; Gemma 4's sliding layers, like all others, count the
   window rather than window minus one token.
 - Cost is not included.
+
+## Licence
+
+MIT, copyright 2026 Arnav Parashar: see `LICENSE`. The self-hosted fonts keep their own licences
+(SIL Open Font License), published next to them in `web/fonts/`.
