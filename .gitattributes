@@ -1,0 +1,4 @@
+# Generated files are compared byte for byte (python -m scripts.export_web --check, the vectors'
+# hash), so Git must not change their line endings on any machine.
+web/data/** -text
+tests/vectors.json -text
