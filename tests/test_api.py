@@ -309,3 +309,13 @@ def test_api_never_imports_hugging_face_or_the_scraper():
                 if isinstance(node, (ast.Import, ast.ImportFrom)):
                     names = [a.name for a in node.names] + [getattr(node, "module", None) or ""]
                     assert not any(n.split(".")[0] in ("huggingface_hub", "scraper") for n in names), path
+
+
+def test_page_files_are_revalidated_so_edits_show_on_a_plain_refresh():
+    from api.main import WEB_DIR
+
+    real = TestClient(create_app(DATA_DIR, WEB_DIR))   # the real page files, not the placeholder
+    for path in ("/", "/style.css", "/app.js"):
+        response = real.get(path)
+        assert response.status_code == 200 and response.headers["cache-control"] == "no-cache"
+        assert response.headers.get("etag")   # so an unchanged file costs a 304, not a download

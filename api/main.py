@@ -114,7 +114,16 @@ def create_app(data_dir: Path = DATA_DIR, web_dir: Path = WEB_DIR) -> FastAPI:
         return estimate(model, chosen, body)
 
     # Last, so the API routes take precedence.
-    app.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
+    class RevalidatingStaticFiles(StaticFiles):
+        """Page files are checked with the server on every load (cheap: they carry an ETag),
+        so an edited stylesheet or script shows up on a plain refresh."""
+
+        async def get_response(self, path, scope):
+            response = await super().get_response(path, scope)
+            response.headers["Cache-Control"] = "no-cache"
+            return response
+
+    app.mount("/", RevalidatingStaticFiles(directory=web_dir, html=True), name="web")
     return app
 
 
