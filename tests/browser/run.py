@@ -2,8 +2,9 @@
 
     python tests/browser/run.py [screenshots-folder] [--api]
 
-By default web/ is served by a plain static file server (Python's http.server): no API, no
-engine, nothing but files, which is how the site is hosted. With --api the FastAPI app serves it
+By default web/ is served by a plain static file server (Python's http.server) with the headers of
+web/_headers, including the Content-Security-Policy: no API, no engine, nothing but files, which is
+how the site is hosted. With --api the FastAPI app serves it
 instead (the local development server).
 
 Needs Node, the playwright-core package (resolved through NODE_PATH or node_modules) and a Chromium
@@ -34,12 +35,31 @@ mimetypes.add_type("text/css", ".css")
 mimetypes.add_type("application/json", ".json")
 
 
+def site_headers() -> list[tuple[str, str]]:
+    """The headers web/_headers gives every path (the "/*" block), so the checks run under the real policy."""
+    out, active = [], False
+    for line in (project / "web" / "_headers").read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line[0].isspace():
+            active = line.strip() == "/*"
+        elif active:
+            name, _, value = line.strip().partition(":")
+            out.append((name.strip(), value.strip()))
+    return out
+
+
+SITE_HEADERS = site_headers()
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
+        for name, value in SITE_HEADERS:
+            self.send_header(name, value)
         super().end_headers()
 
 

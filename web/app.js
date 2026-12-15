@@ -267,6 +267,17 @@ function writeUrl() {
   if (app.gpuCategory !== "all") params.set("cat", app.gpuCategory);
   if (app.fitsOnly) params.set("fits", "1");
   history.replaceState(null, "", `${location.pathname}?${params}`);
+  reportLink();
+}
+
+// "Report a wrong number" opens a GitHub issue; this adds the current view's address to it, so
+// the report says which model and settings were on screen.
+let reportBase = null;
+function reportLink() {
+  const link = document.querySelector("a.report-link");
+  if (!link) return;
+  if (reportBase === null) reportBase = link.getAttribute("href");
+  link.setAttribute("href", `${reportBase}${encodeURIComponent(`\nLink: ${location.href}\n`)}`);
 }
 
 function changed(delay) {

@@ -1,0 +1,6 @@
+{
+  "_about": "The places a launch value is filled in. Edit this file, then run: python -m scripts.apply_site. A value that starts with TODO is not decided yet; `python -m scripts.apply_site --todo` lists them.",
+  "github_url": "https://github.com/Arnavparashar/Headroom",
+  "preview_image_url": "TODO: the preview image's full address, the site address followed by /og-image.png (for example https://<address>/og-image.png)",
+  "licence": "TODO: the code licence (MIT, Apache-2.0 or other)"
+}

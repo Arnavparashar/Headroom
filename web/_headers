@@ -1,0 +1,17 @@
+# Response headers for Cloudflare Pages (https://developers.cloudflare.com/pages/configuration/headers/).
+# The browser checks (tests/browser/run.py) serve the site with exactly these headers, so a page that
+# breaks the policy fails there.
+#
+# Content-Security-Policy: scripts only from this site and the Cloudflare analytics script; no inline
+# script or style, no frames, no forms, nothing from any other site. If analytics other than Cloudflare's
+# is chosen, change the two Cloudflare addresses (script-src, connect-src), or remove them for none.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# The data changes with each weekly scrape: always check with the server (an unchanged file is a cheap 304).
+/data/*
+  Cache-Control: no-cache
